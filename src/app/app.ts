@@ -1,8 +1,30 @@
-import { Component } from '@angular/core';
+import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { emptyProjection } from './core/projections/state';
+import { ReplayControls } from './features/replay/replay-controls';
+import { ReplaySource } from './features/replay/replay-source';
+import { loadScenario } from './features/replay/scenario';
+import { Overview } from './features/overview/overview';
+import { Topology } from './features/topology/topology';
+import { Communications } from './features/communications/communications';
+import { Tasks } from './features/tasks/tasks';
+import { selectViews } from './shared/ui/view-selectors';
 
 @Component({
   selector: 'app-root',
+  imports: [ReplayControls, Overview, Topology, Communications, Tasks],
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
-export class App {}
+export class App {
+  readonly source = signal<ReplaySource | null>(null);
+  readonly error = signal(false);
+  readonly views = computed(() => selectViews(this.source()?.projection() ?? emptyProjection()));
+
+  constructor() {
+    const destroy = inject(DestroyRef);
+    destroy.onDestroy(() => this.source()?.close());
+    void loadScenario().then(scenario => {
+      if (!destroy.destroyed) this.source.set(new ReplaySource(scenario));
+    }).catch(() => { if (!destroy.destroyed) this.error.set(true); });
+  }
+}

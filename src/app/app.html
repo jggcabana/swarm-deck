@@ -1,4 +1,17 @@
 <header class="shell-header">
   <h1>SwarmDeck</h1>
   <p class="replay-label">SIMULATION / REPLAY</p>
+  @if (source(); as replay) { <app-replay-controls [source]="replay" /> }
+  @else { <p role="status">{{ error() ? 'Replay unavailable. Reload to retry.' : 'Loading synthetic replay…' }}</p> }
 </header>
+<a class="skip" href="#overview">Skip to overview</a>
+<nav aria-label="Views">
+  <a href="#overview">Overview</a><a href="#topology">Topology</a>
+  <a href="#communications">Communications</a><a href="#tasks">Tasks & leases</a>
+</nav>
+<main>
+  <section id="overview" tabindex="-1" aria-label="Overview"><app-overview [kpis]="views().kpis" /></section>
+  <section id="topology" tabindex="-1" aria-label="Topology"><app-topology [controller]="views().controller" [machines]="views().machines" /></section>
+  <section id="communications" tabindex="-1" aria-label="Communications"><app-communications [events]="views().communications" [machines]="views().machines" /></section>
+  <section id="tasks" tabindex="-1" aria-label="Tasks and leases"><app-tasks [tasks]="views().tasks" /></section>
+</main>
