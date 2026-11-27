@@ -122,7 +122,8 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
     .list { position: fixed; inset: var(--masthead, 9.5rem) auto auto var(--space-4); margin: 0; padding: var(--space-2);
       max-inline-size: min(26rem, calc(100vw - 2rem)); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink);
       box-shadow: var(--shadow-overlay); }
-    @supports (position-area: block-end) { .list { inset: auto; position-area: block-end; margin-block-start: var(--space-1); } }
+    @supports (position-area: block-end) { .list { inset: auto; position-area: block-end span-inline-end;
+      position-try-fallbacks: block-end span-inline-start; margin-block-start: var(--space-1); } }
     ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
     .list button { display: flex; align-items: center; gap: var(--space-2); color: var(--tone); inline-size: 100%; min-block-size: 2rem; padding: var(--space-1) var(--space-2);
       border: 0; border-radius: var(--radius-control); background: none; font: inherit; text-align: start; cursor: pointer; }
