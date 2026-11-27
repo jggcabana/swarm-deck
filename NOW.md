@@ -20,6 +20,8 @@ state: paused after milestone
 
 ## Decisions
 
+- 2026-11-27: Adopted plan 12. The scope fields and agent rules are in place, and the open briefs were backfilled with out_of_scope, expected_diff and origin. Ported swarm-relay's accepted REL-019 scope check, hook and CI step byte-for-byte (DCK-007, merged c424ac9: 140 tests, ng build, scope tests 38/38 and mirror PASS; independent review Accept). The REL-019 P3s are inherited; fix them upstream, then re-port. Reversible.
+
 - 2026-11-27: DCK-004 accepted by independent review (no P1 or P2; 140 tests) and the orchestrator browser check (105-event, 3-machine, 7-agent replay; stall, offline, requeue, exhaustion, approval pending then resolved, Communications populated). The orchestrator fixed inline the orphaned '/ worker' label, now 'Worker state:'. Merged.
 
 - 2026-11-27: DCK-004 scope expansion approved: public/demo/** for the scenario enrichment, and src/app/app.* for injecting view config. The brief body anticipated scenario edits but omitted the path. Reversible.
