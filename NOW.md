@@ -1,8 +1,8 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: none (DCK-006 merged)
-branch: main
-state: Deck MVP reached: the recorded Relay fleet run replays by default, and the recovery and synthetic scenarios are selectable
+assignment: DCK-009 (operator design system and redesign briefs)
+branch: feat/dck-009-design-system
+state: Deck MVP reached; operator UX redesign with Impeccable in progress (design phase)
 
 ## Done this assignment
 
@@ -19,6 +19,17 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: DCK-009, the operator UX redesign with Impeccable, was approved by the owner as a plan in session. Impeccable skill v4.11.1 (engine 0.1.31) was installed by the owner globally, with no hooks and with telemetry off. Live Mode is never used, because its Apply can spawn an agent with bypassed permissions.
+  - PRODUCT.md is written, with inferred facts labelled. The init interview and the direction decision page were not presented: CLAUDE.md delegates both choices.
+  - The Impeccable roll (seed a995b8b795266c85) assigned a transit-information world, and the assigned direction was taken. The challengers' verdicts and raises are recorded in `.impeccable/surfaces/src-app-app-html.md`.
+  - ADR 0002 supersedes plan 05's Monospace Web direction. Briefs DCK-010 to DCK-017 are written.
+  - Plan corrections:
+    - DESIGN.md is written from the built world at the end of DCK-012, not before the build, as Impeccable's new-work rule requires.
+    - No baseline DESIGN.md was written; the baseline critique stands in for it.
+    - The redesign no longer waits for Next items 1 and 2. Item 1 is upstream Relay work. For item 2, Relay main has REL-022 merged, but Relay's working tree holds uncommitted changes to the recovery recording, so the re-import stays queued until Relay commits them. The wire contract is unchanged, so neither item blocks UI work.
+  - Rejected: a project-level Impeccable install (it breaks the sync-skills mirror), installing hooks, and polishing the old look.
+  - Reversible.
 
 - 2026-11-28: DCK-006 independent review Accept (no P1/P2; 229 tests, build, smoke, mirror, diff check). The orchestrator fixed P3-1 inline: the spec now pins the Relay commit, sha256 and stream id as literals. Merged. Recordings come from Relay main (fleet REL-018 @ ddc9d69, 148 events; recovery REL-009 @ 326b354, 97 events), not from the unmerged REL-022 re-records. The brief was amended: the default is the REL-018 fleet run, not REL-009. Scope expansion approved under delegation: app shell scenario switcher, validator, import script, smoke and launch config. Recordings use `synthetic: false` (real Relay output; the label says simulated workers). Found contract drift: Relay emits commander acks with commander/commander context, and Deck accepts that exact pair besides omitted context, with nothing else loosened. Rejected: editing docs/contracts here, or rewriting the recording. The deferred reducer P3s stay deferred, because no recorded data exercises them. Reversible.
 
