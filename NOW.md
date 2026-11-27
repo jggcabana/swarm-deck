@@ -1,6 +1,6 @@
 # NOW
-updated: 2026-11-27T12:05+08:00   by: orchestrator
-assignment: DCK-005 (docs/assignments/DCK-005.md), not started
+updated: 2026-11-27T22:15+08:00   by: orchestrator
+assignment: DCK-006 (docs/assignments/DCK-006.md), not started
 branch: main
 state: paused after milestone
 
@@ -10,15 +10,15 @@ state: paused after milestone
 
 ## Next (in order)
 
-1. Paused at the owner's request after the Saturday-evening milestone. See swarm-relay docs/handoffs/SESSION-2026-11-27-b.md.
-2. DCK-005 labeled static build and local smoke.
-3. DCK-006 replay the recorded Relay run (swarm-relay demo/recordings/events.jsonl at source 326b354). Refresh the contract copy (additive exhausted, error codes) and handle the deferred reducer P3s.
+1. DCK-006: replay the Relay REL-018 fleet recording (swarm-relay demo/recordings/fleet/events.jsonl, source ddc9d69) as the default scenario, with REL-009 and synthetic selectable. Amend the brief first: it names the REL-009 recording. The reducer already accepts the fleet events (DCK-008). Deferred reducer P3s ride along.
 
-## Open questions / decisions (recommended default in brackets)
+Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-27: DCK-005 (labeled static build and smoke) and DCK-008 (contract copy refresh from Relay c2ea7a2 plus fleet reducer) accepted by independent review and merged. Main: 220 tests, ng build, smoke, mirror. Reversible.
 
 - 2026-11-27: Adopted plan 12. The scope fields and agent rules are in place, and the open briefs were backfilled with out_of_scope, expected_diff and origin. Ported swarm-relay's accepted REL-019 scope check, hook and CI step byte-for-byte (DCK-007, merged c424ac9: 140 tests, ng build, scope tests 38/38 and mirror PASS; independent review Accept). The REL-019 P3s are inherited; fix them upstream, then re-port. Reversible.
 
