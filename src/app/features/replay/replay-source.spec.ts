@@ -395,7 +395,9 @@ describe('replay bar and route strip', () => {
     click('[data-action=step]'); click('[data-action=step]');
     expect(source.cursor()).toBe(2);
     expect(q('[data-position]').textContent).toContain('Event 2 / 105');
+    const seek = vi.spyOn(source, 'seek');
     click('[data-action=back]');
+    expect(seek).toHaveBeenCalledWith(1);
     expect(source.cursor()).toBe(1);
     for (const speed of [2, 5, 1]) {
       click(`[data-speed="${speed}"]`);
@@ -412,6 +414,7 @@ describe('replay bar and route strip', () => {
   it('announces politely on pause, seek and end, never per event while playing', async () => {
     const { fixture, clock, source, q, click, press, said } = await bar();
     expect(q('[data-announcer]').getAttribute('role')).toBe('status');
+    expect(getComputedStyle(fixture.nativeElement).position).toBe('sticky');
     expect(said()).toBe('');
     click('[data-action=toggle]');
     clock.advance(5000); fixture.detectChanges();
