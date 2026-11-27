@@ -54,10 +54,10 @@ const OWN_KEYS = 'input, textarea, select, [contenteditable]:not([contenteditabl
       border-block-end: 1px solid var(--hairline); background: var(--panel); }
     .transport { grid-area: transport; }
     .position { display: contents; }
-    .num { grid-area: position; display: flex; align-items: baseline; gap: var(--space-2); font-weight: var(--weight-semibold); }
+    .num { grid-area: position; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); font-weight: var(--weight-semibold); }
     app-replay-time { grid-area: time; color: var(--ink-2); }
     .speed { grid-area: speed; }
-    .keys { grid-area: keys; padding: 0 var(--space-2); }
+    .keys { grid-area: keys; justify-self: end; padding: 0 var(--space-2); }
     .narrow { display: none; }
     .transport, .speed { display: flex; align-items: center; gap: var(--space-1); }
     .toggle { min-inline-size: 5.5rem; }
