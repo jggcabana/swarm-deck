@@ -5,8 +5,19 @@ SwarmRelay events. The views derive status, counts and charts from an
 ordered event stream through a pure reducer.
 
 **SIMULATION / REPLAY.** Overview, topology, communications and task/lease views
-share a header identifying the scenario source. The bundled scenario is original
-synthetic data: a fleet controller and three-machine recovery. Replay controls
+share a header identifying the scenario source. Three scenarios ship in
+`public/demo`, selectable from the header or with `?scenario=<id>`:
+
+| id | Source | Events |
+|---|---|---|
+| `fleet` (default) | Recorded Relay run @ `ddc9d69` (REL-018): two simulated controller machines, process loss and lease recovery, usage exhaustion, commander inbox | 148 |
+| `recovery` | Recorded Relay run @ `326b354` (REL-009): worker process loss and lease expiry recovery | 97 |
+| `synthetic` | Original hand-written story: a fleet controller and three-machine recovery, with approvals | 105 |
+
+The recordings are Relay's `events.jsonl` copied verbatim by
+`node scripts/import-recording.mjs <events.jsonl> <provenance.json> <out.json> <name>`,
+which checks the file's sha256 against Relay's provenance. Every recorded event
+was emitted by a real Relay process; the workers were simulated. Replay controls
 step, play, pause and reset the ordered events; no real work is dispatched.
 
 **Public GitHub Pages is not published.** This build is for local use.

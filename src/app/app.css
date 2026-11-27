@@ -43,3 +43,5 @@ section { padding: 1.5rem; border-bottom: 1px solid var(--border); min-width: 0;
   section { padding: 1rem; }
   #topology { border-right: 0; }
 }
+nav.scenarios { padding: 0; border: 0; gap: .5rem; }
+nav.scenarios a[aria-current=page] { color: var(--fg); border: 1px solid var(--fg); }

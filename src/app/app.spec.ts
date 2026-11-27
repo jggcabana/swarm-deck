@@ -9,6 +9,15 @@ describe('SwarmDeck views', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  it('loads the recorded fleet run by default and links every scenario', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/fleet.json');
+    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav.scenarios a')];
+    expect(links.map(a => a.getAttribute('href'))).toEqual(['?scenario=fleet', '?scenario=recovery', '?scenario=synthetic']);
+    expect(links[0].getAttribute('aria-current')).toBe('page');
+  });
+
   it('loads a labeled replay, wires controls, and renders KPIs from the reducer selectors', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();

@@ -121,7 +121,11 @@ export function validateEvent(input: unknown): ValidationResult {
   if (type === 'AgentMessageSent' && !fleetMessage(input, payload)) return fail('invalid-payload', 'Invalid fleet message');
   if (type === 'MessageAcknowledged') {
     const commander = payload['recipientId'] === 'commander';
-    if (commander ? input['machineId'] != null || input['agentId'] != null :
+    // The contract says commander acks omit context; recorded Relay runs (REL-018 @ ddc9d69) carry the
+    // reserved commander/commander pair that commander sends use. Accept either, nothing else.
+    const commanderContext = (input['machineId'] == null && input['agentId'] == null) ||
+      (input['machineId'] === 'commander' && input['agentId'] === 'commander');
+    if (commander ? !commanderContext :
       !text(input['machineId']) || !text(input['agentId']) || input['machineId'] !== payload['recipientId']) {
       return fail('invalid-payload', 'Invalid acknowledgement context');
     }

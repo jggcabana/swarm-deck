@@ -1,8 +1,13 @@
 <header class="shell-header">
   <h1>SwarmDeck</h1>
   <p class="replay-label">SIMULATION / REPLAY</p>
+  <nav class="scenarios" aria-label="Scenario">
+    @for (entry of scenarios; track entry.id) {
+      <a [href]="'?scenario=' + entry.id" [attr.aria-current]="entry.id === scenario.id ? 'page' : null">{{ entry.name }}</a>
+    }
+  </nav>
   @if (source(); as replay) { <app-replay-controls [source]="replay" /> }
-  @else { <p role="status">{{ error() ? 'Replay unavailable. Reload to retry.' : 'Loading synthetic replay…' }}</p> }
+  @else { <p role="status">{{ error() ? 'Replay unavailable. Reload to retry.' : 'Loading ' + scenario.name + '…' }}</p> }
 </header>
 <a class="skip" href="#overview">Skip to overview</a>
 <nav aria-label="Views">
