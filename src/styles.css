@@ -112,7 +112,7 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* Monospace is for data identifiers only (#seq, IDs, commits, timestamps). */
-.data { font-family: var(--font-data); font-size: 0.93em; font-variant-numeric: tabular-nums slashed-zero; }
+.data { font-family: var(--font-data); font-size: max(0.93em, var(--text-xs)); font-variant-numeric: tabular-nums slashed-zero; }
 .num { font-variant-numeric: tabular-nums; }
 
 .visually-hidden {

@@ -1,15 +1,16 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { replayOffset, shortId } from './format';
+import { replayOffset, shortId, UNKNOWN } from './format';
 
 /** Replay-relative time; the absolute ISO time is the title and the datetime. */
 @Component({
   selector: 'app-replay-time',
-  template: `@if (at(); as iso) { <time class="data" [attr.datetime]="iso" [title]="iso">{{ offset() }}</time> } @else { unknown }`,
+  template: `@if (at(); as iso) { <time class="data" [attr.datetime]="iso" [title]="iso">{{ offset() }}</time> } @else { {{ unknown }} }`,
 })
 export class ReplayTime {
   readonly at = input.required<string | null | undefined>();
   readonly origin = input.required<string | null | undefined>();
   protected readonly offset = computed(() => replayOffset(this.at(), this.origin()));
+  protected readonly unknown = UNKNOWN;
 }
 
 /** The first 8 characters of an ID, the full ID as the title, and a copy affordance. */
@@ -20,7 +21,7 @@ export class ReplayTime {
       <span class="data" [title]="full">{{ short() }}</span>
       <button type="button" class="copy" (click)="copy(full)">Copy<span class="visually-hidden"> ID {{ full }}</span></button>
       <span class="note" role="status">{{ note() }}</span>
-    } @else { unknown }
+    } @else { {{ unknown }} }
   `,
   styles: `
     :host { display: inline-flex; align-items: baseline; gap: var(--space-1); }
@@ -33,6 +34,7 @@ export class ReplayTime {
 export class ShortId {
   readonly id = input.required<string | null | undefined>();
   protected readonly short = computed(() => shortId(this.id()));
+  protected readonly unknown = UNKNOWN;
   protected readonly note = signal('');
 
   async copy(full: string): Promise<void> {

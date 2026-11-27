@@ -26,7 +26,7 @@ export function meterBand(value: number | null | undefined, limit: number): Mete
     :host { --fill: var(--ink); display: inline-flex; align-items: center; gap: var(--space-2); min-inline-size: 8rem; }
     :host([data-band=high]) { --fill: var(--state-warning); }
     :host([data-band=limit]) { --fill: var(--state-error); }
-    .track { position: relative; flex: 1; block-size: .375rem; background: var(--hairline); }
+    .track { position: relative; flex: 1; block-size: .375rem; background: var(--edge); }
     .track::after { content: ''; position: absolute; inset-block: -.125rem; inset-inline-start: 80%; inline-size: 1px; background: var(--ink-2); }
     .fill { display: block; block-size: 100%; background: var(--fill); transform-origin: left;
       transition: transform var(--duration) var(--ease-out); }
