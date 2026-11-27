@@ -34,7 +34,7 @@ Answer "where is task X, who holds its lease, and what happened to it", and show
   - Approvals: request, impact and resolution, marked "read-only: Relay has no approval endpoint".
   - The attempt history as a vertical route strip: each attempt is a stop with lease id, owner, acquired and finished times and status. Superseded and expired attempts are struck through, the current attempt is reversed, and late telemetry is labelled "no authority".
   - Verification legs on completion.
-  - The line "Fence: unavailable in the v0.1 stream".
+  - The line "Fence: not carried by the v0.1 event stream".
   - Selection in the URL: `#/tasks?task=<id>`.
 
 ## States
