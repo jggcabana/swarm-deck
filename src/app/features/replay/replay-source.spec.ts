@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { TestBed } from '@angular/core/testing';
 import { RelayEvent } from '../../core/events/event';
+import { selectViews } from '../../shared/ui/view-selectors';
 import { validateEvent } from '../../core/events/validate-event';
 import { agentKey, attemptKey } from '../../core/projections/state';
 import { ReplayClock, TransportSnapshot } from '../../core/transports/event-transport';
@@ -35,6 +36,22 @@ const rawScenario = (): unknown => JSON.parse(readFileSync('public/demo/scenario
 const scenario = () => parseScenario(rawScenario());
 const finish = (source: ReplaySource): void => { while (source.playback() !== 'ended') source.step(); };
 
+const timingScenario = () => parseScenario({
+  metadata: { label: 'Synthetic transport clock fixture', synthetic: true },
+  events: [
+    { eventType: 'MachineRegistered', payload: { name: 'Clock fixture', capabilities: [] } },
+    { eventType: 'AgentRegistered', agentId: 'clock', payload: { role: 'clock', runtime: 'synthetic', capabilities: [] } },
+    { eventType: 'HeartbeatReceived', payload: { simulated: true } },
+    { eventType: 'AgentStatusChanged', agentId: 'clock', payload: { status: 'idle' } },
+    { eventType: 'HeartbeatReceived', payload: { simulated: true } },
+    { eventType: 'HeartbeatReceived', payload: { simulated: true } },
+    { eventType: 'HeartbeatReceived', payload: { simulated: true } },
+    { eventType: 'HeartbeatReceived', payload: { simulated: true } },
+    { eventType: 'HeartbeatReceived', payload: { simulated: true } },
+  ].map((event, i) => ({ ...event, schemaVersion: 1, streamId: 'clock-fixture', eventId: `clock-${i + 1}`,
+    sequence: i + 1, machineId: 'clock-machine', timestamp: `2026-01-01T00:00:0${[0, 0, 0, 1, 1, 1, 2, 3, 4][i]}Z` })),
+});
+
 describe('static synthetic scenario', () => {
   it('validates every event against DCK-001 and represents the recovery story', () => {
     const data = scenario();
@@ -42,25 +59,76 @@ describe('static synthetic scenario', () => {
     expect(data.metadata.label).toContain('Synthetic');
     for (const event of data.events) expect(validateEvent(event).kind).toBe('accept');
     const source = new ReplaySource(data);
-    const milestones: string[] = [];
-    while (source.playback() !== 'ended') {
+    const milestones = new Set<string>();
+    const completed = new Set<string>();
+    const exhausted = new Set<string>();
+    const registered = new Map<string, string[]>();
+    const dependencies = new Map<string, string[]>();
+    const requirements = new Map<string, string[]>();
+    let messages = 0;
+    for (const event of data.events) {
+      if (event.eventType === 'AgentRegistered') registered.set(agentKey(event.machineId, event.agentId), event.payload.capabilities);
+      if (event.eventType === 'TaskCreated') {
+        dependencies.set(event.taskId, event.payload.dependsOn);
+        requirements.set(event.taskId, event.payload.requiredCapabilities);
+      }
+      if (event.eventType === 'WorkerStateChanged' && event.payload.state === 'exhausted') exhausted.add(agentKey(event.machineId, event.agentId));
+      if (event.eventType === 'TaskAssigned') {
+        const owner = agentKey(event.machineId, event.agentId);
+        expect(exhausted.has(owner)).toBe(false);
+        expect(dependencies.get(event.taskId)!.every(id => completed.has(id))).toBe(true);
+        expect(requirements.get(event.taskId)!.every(cap => registered.get(owner)!.includes(cap))).toBe(true);
+      }
+      if (event.eventType === 'TaskCompleted') completed.add(event.taskId);
+      if (event.eventType === 'AgentMessageSent') messages++;
       source.step();
       const state = source.snapshot().state;
+      const views = selectViews(source.projection());
       expect(state.diagnostics).toEqual([]);
       expect(state.gap).toBeNull();
-      if (state.agents.get(agentKey('alpha', 'worker'))?.status === 'stalled') milestones.push('stall');
-      if (state.tasks.get('demo-task')?.status === 'awaiting approval') milestones.push('approval');
+      // Every consumed original event remains readable, including before the first message.
+      expect(views.communications).toHaveLength(event.sequence);
+      expect(views.communications.at(-1)?.summary.trim().length).toBeGreaterThan(0);
+      if (event.eventId === 'qa-stall-heartbeat') {
+        const laptop = views.machines.find(m => m.id === 'laptop')!;
+        expect(laptop.status).toBe('online');
+        expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('stalled');
+        milestones.add('stall');
+      }
+      if (state.tasks.get('review')?.status === 'awaiting approval') milestones.add('approval');
     }
     const state = source.snapshot().state;
-    expect(milestones).toContain('stall');
-    expect(milestones).toContain('approval');
-    expect(state.machines.get('alpha')?.status).toBe('offline');
-    expect(state.attempts.get(attemptKey('demo-task', 'attempt-1'))?.status).toBe('expired');
-    expect(state.attempts.get(attemptKey('demo-task', 'attempt-2'))?.status).toBe('completed');
-    expect(state.tasks.get('demo-task')?.status).toBe('completed');
-    expect(state.agents.get(agentKey('beta', 'worker'))?.workerState).toBe('exhausted');
-    expect(state.approvals.get('demo-approval')?.resolution?.decision).toBe('approved');
-    expect(state.usage.get(agentKey('beta', 'worker'))?.[0].source).toBe('simulated');
+    const views = selectViews(source.projection());
+    expect([...milestones].sort()).toEqual(['approval', 'stall']);
+    expect([...state.machines.keys()].sort()).toEqual(['desktop', 'laptop', 'relay-vm']);
+    expect([...state.agents.values()].map(a => a.id).sort()).toEqual(['contract', 'deliver', 'ingest', 'lead', 'qa', 'rescue', 'review']);
+    expect(views.controller.stream).toBe('synthetic-fleet-controller-v1');
+    expect(Object.fromEntries(views.machines.map(m => [m.id, m.status])))
+      .toEqual({ desktop: 'online', 'relay-vm': 'offline', laptop: 'online' });
+    expect(Object.fromEntries(views.machines.flatMap(m => m.agents.map(a => [a.id, a.status]))))
+      .toEqual({ lead: 'idle', contract: 'idle', rescue: 'idle', ingest: 'offline', deliver: 'offline', review: 'idle', qa: 'idle' });
+    expect(Object.fromEntries([...state.tasks.values()].map(t => [t.id, t.dependsOn])))
+      .toEqual({ contract: [], ingest: ['contract'], delivery: ['contract', 'ingest'],
+        review: ['contract', 'ingest'], qa: ['delivery', 'review'], package: ['qa'] });
+    expect(state.machines.get('relay-vm')?.status).toBe('offline');
+    expect(state.attempts.get(attemptKey('delivery', 'delivery-1'))?.status).toBe('expired');
+    expect(state.attempts.get(attemptKey('delivery', 'delivery-2'))?.status).toBe('completed');
+    expect([...completed].sort()).toEqual(['contract', 'delivery', 'ingest', 'package', 'qa', 'review']);
+    expect([...state.tasks.values()].every(t => t.status === 'completed')).toBe(true);
+    expect(state.agents.get(agentKey('laptop', 'review'))?.workerState).toBe('exhausted');
+    expect(state.approvals.get('contract-change')?.resolution?.decision).toBe('approved');
+    expect(state.usage.get(agentKey('laptop', 'review'))?.[0].source).toBe('simulated');
+    // Independently counted from the six-task story: two online machines, five idle survivors,
+    // two offline VM agents, no pending work or approvals, and nine handoff/controller messages.
+    expect(views.kpis.machines).toEqual({ online: 2, offline: 1, unknown: 0 });
+    expect(views.kpis.agents).toEqual({ idle: 5, initializing: 0, busy: 0, 'awaiting approval': 0,
+      blocked: 0, stalled: 0, failed: 0, offline: 2 });
+    expect(views.kpis.tasks).toEqual({ queued: 0, leased: 0, running: 0, blocked: 0,
+      'awaiting approval': 0, completed: 6, failed: 0, cancelled: 0 });
+    expect(views.kpis.pendingApprovals).toBe(0);
+    expect(views.kpis.utilization.label).toBe('0/5');
+    expect(messages).toBe(9);
+    expect(views.kpis.messages).toBe(9);
   });
 
   it('rejects invalid, unknown, gapped, duplicate, mixed-stream and backwards-time input', () => {
@@ -108,7 +176,7 @@ describe('deterministic replay transport', () => {
 
   it('never schedules a non-finite delay if timestamp parsing fails defensively', () => {
     const clock = new FakeClock();
-    const source = new ReplaySource(scenario(), clock);
+    const source = new ReplaySource(timingScenario(), clock);
     source.step();
     const original = Date.parse;
     const parse = vi.spyOn(Date, 'parse');
@@ -165,7 +233,7 @@ describe('deterministic replay transport', () => {
 
   it.each([1, 2, 5] as const)('plays at %ix with idempotent play and no wall-clock dependency', speed => {
     const clock = new FakeClock();
-    const source = new ReplaySource(scenario(), clock);
+    const source = new ReplaySource(timingScenario(), clock);
     source.setSpeed(speed);
     source.play(); source.play();
     clock.advance(0);
@@ -184,7 +252,7 @@ describe('deterministic replay transport', () => {
 
   it('preserves fractional delay across pause and speed changes; step pauses and reset cancels', () => {
     const clock = new FakeClock();
-    const source = new ReplaySource(scenario(), clock);
+    const source = new ReplaySource(timingScenario(), clock);
     source.play(); clock.advance(250); source.pause();
     clock.advance(10000);
     expect(source.cursor()).toBe(3);
@@ -238,7 +306,7 @@ describe('replay header and controls', () => {
       const button = [...element.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!;
       button.click(); fixture.detectChanges();
     };
-    expect(element.querySelector('header')?.textContent).toContain('Synthetic two-worker recovery');
+    expect(element.querySelector('header')?.textContent).toContain('Synthetic fleet controller and three-machine recovery');
     expect(element.querySelector('header')?.textContent).toContain('paused');
     click('Play'); expect(source.playback()).toBe('playing');
     expect(element.querySelector('header')?.textContent).toContain('playing');

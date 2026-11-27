@@ -1,25 +1,61 @@
-import { agentStatus, fleetKpis, machineStatus, ReplayClock } from '../../core/projections/selectors';
-import { attemptKey, ProjectionState } from '../../core/projections/state';
+import { agentStatus, agentUsage, fleetKpis, machineStatus, ReplayClock } from '../../core/projections/selectors';
+import { RelayEvent } from '../../core/events/event';
+import { ReplayViewState } from './replay-view-state';
+import { DEFAULT_FRESHNESS, FreshnessConfig } from './view-config';
+import { attemptKey } from '../../core/projections/state';
 
 /** Freshness advances with the ordered replay, never the browser wall clock. */
-export function selectViews(state: ProjectionState) {
+export function selectViews(state: ReplayViewState, freshness: FreshnessConfig = DEFAULT_FRESHNESS) {
   const clock: ReplayClock = { now: state.asOf ? Date.parse(state.asOf) : 0,
-    heartbeatTimeoutMs: 30000, stallTimeoutMs: 15000, usageStaleMs: 60000 };
+    ...freshness };
   return {
     kpis: fleetKpis(state, clock),
-    controller: { stream: state.streamId, sequence: state.lastSequence, asOf: state.asOf },
+    controller: { stream: state.streamId, sequence: state.lastSequence, asOf: state.asOf, gap: state.gap, snapshotRequired: state.snapshotRequired },
     machines: [...state.machines.values()].map(machine => ({ ...machine,
       status: machineStatus(machine, clock),
       agents: [...state.agents.values()].filter(agent => agent.machineId === machine.id)
-        .map(agent => ({ ...agent, status: agentStatus(state, agent, clock) })) })),
+        .map(agent => {
+          const usage = agentUsage(state, agent.machineId, agent.id, clock);
+          return { ...agent, status: agentStatus(state, agent, clock), usage,
+            usageBand: usage.windowPercent === null ? 'unknown' : usage.windowPercent >= 100 ? 'exhausted' :
+              usage.windowPercent >= 80 ? 'high' : 'available',
+            newLeases: agent.workerState === 'exhausted' ? 'stopped: usage exhausted' :
+              agentStatus(state, agent, clock) === 'offline' ? 'stopped: offline' :
+              agent.workerState === 'paused' || agent.workerState === 'draining' ? 'stopped: worker control' : 'not restricted by worker state' };
+        }) })),
     tasks: [...state.tasks.values()].map(task => ({ ...task,
+      approvals: [...state.approvals.values()].filter(a => a.taskId === task.id),
       attempts: [...state.attempts.values()].filter(attempt => attempt.taskId === task.id)
         .map(attempt => ({ ...attempt, current: task.currentAttempt === attemptKey(task.id, attempt.id), fence: null })) })),
-    communications: [...state.messages, ...state.controls, ...state.violations, ...state.rejectedResults]
+    communications: [...new Map([...(state.timeline ?? []), ...state.messages, ...state.controls, ...state.violations, ...state.rejectedResults,
+      ...[...state.attempts.values()].flatMap(a => a.events)].map(e => [e.eventId, e])).values()]
       .sort((a, b) => a.sequence - b.sequence)
       .map(event => ({ id: event.eventId, sequence: event.sequence, timestamp: event.timestamp,
         machineId: event.machineId ?? '', agentId: event.agentId ?? '', type: event.eventType,
-        summary: 'summary' in event.payload ? event.payload.summary : event.payload.action })),
+        summary: describeEvent(event) })),
   };
+}
+function describeEvent(event: RelayEvent): string {
+  const context = [event.taskId, event.attemptId].filter(Boolean);
+  let detail: string;
+  switch (event.eventType) {
+    case 'AgentMessageSent':
+      detail = `To ${event.payload.recipientType} ${event.payload.recipientId}: ${event.payload.summary}`; break;
+    case 'ApprovalRequested':
+      detail = `${event.payload.simulated ? 'Simulated approval' : 'Recorded approval'} requested: ${event.payload.summary} / ${event.payload.impact}`; break;
+    case 'ApprovalResolved':
+      detail = `${event.payload.simulated ? 'Simulated approval' : 'Recorded approval'}: ${event.payload.decision}`; break;
+    case 'UsageReported':
+      detail = `Usage ${event.payload.windowPercent ?? 'unknown'}% / ${event.payload.source}; tokens in ${event.payload.inputTokens ?? 'unknown'}, out ${event.payload.outputTokens ?? 'unknown'}`; break;
+    case 'TaskCreated': detail = event.payload.title; break;
+    case 'HeartbeatReceived': detail = 'Machine heartbeat received'; break;
+    default: {
+      const p = event.payload;
+      detail = 'summary' in p ? p.summary : 'reason' in p && p.reason ? p.reason : 'action' in p ? p.action :
+        'leaseId' in p ? `Lease ${p.leaseId}${'expiresAt' in p ? ` expires ${p.expiresAt}` : ''}` :
+        'state' in p ? p.state : 'status' in p ? p.status : 'name' in p ? p.name : 'role' in p ? p.role : event.eventType;
+    }
+  }
+  return [...context, detail].join(' / ');
 }
 export type DeckViews = ReturnType<typeof selectViews>;

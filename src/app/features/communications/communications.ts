@@ -7,17 +7,17 @@ import { DeckViews } from '../../shared/ui/view-selectors';
   template: `
     <h2>03 / Communications</h2>
     <div class="filters">
-      <label>Machine <select [value]="machine()" (change)="machine.set($any($event.target).value); agent.set('')">
+      <label>Machine <select #machineFilter [value]="machine()" (change)="machine.set(machineFilter.value); agent.set('')">
         <option value="">All machines</option>
         @for (item of machines(); track item.id) { <option [value]="item.id">{{ item.id }}</option> }
       </select></label>
-      <label>Agent <select [value]="agent()" (change)="agent.set($any($event.target).value)">
+      <label>Agent <select #agentFilter [value]="agent()" (change)="agent.set(agentFilter.value)">
         <option value="">All agents</option>
         @for (id of agentIds(); track id) { <option [value]="id">{{ id }}</option> }
       </select></label>
       <button (click)="paused.set(!paused())" [attr.aria-pressed]="paused()">Pause auto-scroll</button>
     </div>
-    <p>Auto-scroll {{ paused() ? 'paused' : 'following' }}. Messages, controls, policy and rejected results in sequence order.</p>
+    <p>Auto-scroll {{ paused() ? 'paused' : 'following' }}. Lifecycle, messages, approvals, usage and controls in sequence order.</p>
     <div #timeline class="timeline" tabindex="0" role="region" aria-label="Communications timeline">
       <ol>
         @for (event of filtered(); track event.id) {

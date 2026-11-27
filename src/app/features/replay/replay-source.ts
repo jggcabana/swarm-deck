@@ -1,14 +1,21 @@
 import { computed, signal } from '@angular/core';
 import { reduceEvent } from '../../core/projections/reducer';
-import { emptyProjection, ProjectionState } from '../../core/projections/state';
+import { emptyProjection } from '../../core/projections/state';
 import { browserClock, EventTransport, ReplayClock, TransportObserver, TransportSnapshot } from '../../core/transports/event-transport';
+import { ReplayViewState } from '../../shared/ui/replay-view-state';
 import { parseScenario, Scenario } from './scenario';
 
-export interface ReplayPosition { cursor: number; state: ProjectionState }
+export interface ReplayPosition { cursor: number; state: ReplayViewState }
 /** The same pure step powers both manual and timed playback. */
 export function stepReplay(position: ReplayPosition, scenario: Scenario): ReplayPosition {
   const event = scenario.events[position.cursor];
-  return event ? { cursor: position.cursor + 1, state: reduceEvent(position.state, event) } : position;
+  if (!event) return position;
+  const { timeline: previousTimeline = [], ...projection } = position.state;
+  const state = reduceEvent(projection, event);
+  // Only accepted events enter the feed, under the same ordered watermark as the reducer.
+  const timeline = state.lastSequence === event.sequence && state.seenIds.get(event.eventId) === event.sequence
+    ? [...previousTimeline, structuredClone(event)] : previousTimeline;
+  return { cursor: position.cursor + 1, state: { ...state, timeline } };
 }
 
 export class ReplaySource implements EventTransport {
