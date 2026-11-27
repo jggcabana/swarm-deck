@@ -18,7 +18,7 @@ export function meterBand(value: number | null | undefined, limit: number): Mete
     @if (band() === 'unknown') { <span><span class="visually-hidden">{{ label() }}: </span>unknown</span> }
     @else {
       <span class="track" role="meter" [attr.aria-label]="label()" aria-valuemin="0" [attr.aria-valuemax]="limit()"
-        [attr.aria-valuenow]="value()" [attr.aria-valuetext]="text()"><span class="fill" [style.transform]="scale()"></span></span>
+        [attr.aria-valuenow]="clamped()" [attr.aria-valuetext]="text()"><span class="fill" [style.transform]="scale()"></span></span>
       <span class="num" aria-hidden="true">{{ text() }}</span>
     }
   `,
@@ -38,7 +38,9 @@ export class Meter {
   readonly limit = input(100);
   readonly label = input.required<string>();
   protected readonly band = computed(() => meterBand(this.value(), this.limit()));
-  protected readonly scale = computed(() => `scaleX(${Math.min(1, Math.max(0, (this.value() ?? 0) / this.limit()))})`);
+  /** aria-valuenow stays inside 0..limit; aria-valuetext carries the true figure. */
+  protected readonly clamped = computed(() => Math.min(this.limit(), Math.max(0, this.value() ?? 0)));
+  protected readonly scale = computed(() => `scaleX(${this.clamped() / this.limit()})`);
   protected readonly text = computed(() => {
     const band = this.band();
     const figure = `${number.format(this.value() ?? 0)} of ${number.format(this.limit())}`;

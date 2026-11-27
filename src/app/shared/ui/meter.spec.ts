@@ -27,7 +27,9 @@ describe('Meter', () => {
     expect(meter.getAttribute('aria-valuemax')).toBe('100');
     expect(meter.getAttribute('aria-valuetext')).toBe('85 of 100, high');
     expect(host.querySelector<HTMLElement>('.fill')!.style.transform).toBe('scaleX(0.85)');
-    expect(render(120).querySelector('.num')?.textContent).toBe('120 of 100, limit reached');
+    const over = render(120);
+    expect(over.querySelector('.num')?.textContent).toBe('120 of 100, limit reached');
+    expect(over.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('100');
     expect(render(0, 3).querySelector('.num')?.textContent).toBe('0 of 3');
   });
 
