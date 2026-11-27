@@ -18,6 +18,8 @@ state: in-progress
 
 ## Decisions
 
+- 2026-11-27: DCK-004 scope expansion approved: public/demo/** for the scenario enrichment, and src/app/app.* for injecting view config. The brief body anticipated scenario edits but omitted the path. Reversible.
+
 - 2026-11-27: DCK-003 accepted by independent review (no P1 or P2; 131 tests). The orchestrator's browser check PASSED for replay, KPIs, topology and task/lease history, but found two demo gaps: Communications is empty at the end of the replay, and the scenario is thin (2 machines, 1 task, both agents named 'worker'). Both are added to DCK-004 scope, with the review P3s (literal freshness thresholds, untyped $any). Kept the honest 'fence unavailable' display until the contract carries the token. Merged. Reversible.
 
 - 2026-11-27: DCK-002 accepted by independent review (no P1 or P2; 127 tests, 27 scenario events validate). Merged. Two code P3s moved to DCK-003, within its src/app/features/** paths. Pre-approved scope for DCK-003: src/app/features/replay/** for those P3s.

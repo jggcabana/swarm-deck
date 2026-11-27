@@ -18,6 +18,7 @@ import { ReplaySource } from './replay-source';
       <p>SIMULATION / REPLAY · {{ source().sourceLabel }}{{ source().synthetic ? ' · Synthetic' : '' }}</p>
       <p role="status">{{ source().playback() }} · {{ source().connection() }} · Event {{ source().cursor() }} / {{ source().total }}</p>
     </header>
+    @if (source().connection() === 'closed') { <p role="alert">Replay disconnected. Reload to reconnect.</p> }
     <div role="group" aria-label="Replay controls">
       <button (click)="source().play()" [disabled]="source().playback() !== 'paused' || source().connection() === 'closed'">Play</button>
       <button (click)="source().pause()" [disabled]="source().playback() !== 'playing'">Pause</button>
