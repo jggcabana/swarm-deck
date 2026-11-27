@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27T22:15+08:00   by: orchestrator
-assignment: DCK-006 (docs/assignments/DCK-006.md), not started
+updated: 2026-11-28   by: orchestrator
+assignment: none (DCK-006 merged)
 branch: main
-state: paused after milestone
+state: Deck MVP reached: the recorded Relay fleet run replays by default, and the recovery and synthetic scenarios are selectable
 
 ## Done this assignment
 
@@ -10,13 +10,17 @@ state: paused after milestone
 
 ## Next (in order)
 
-1. DCK-006: replay the Relay REL-018 fleet recording (swarm-relay demo/recordings/fleet/events.jsonl, source ddc9d69) as the default scenario, with REL-009 and synthetic selectable. Amend the brief first: it names the REL-009 recording. The reducer already accepts the fleet events (DCK-008). Deferred reducer P3s ride along.
+1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
+2. When REL-022 merges, re-import its re-recorded runs with scripts/import-recording.mjs (the wire contract is unchanged; the labels and literals in recorded.spec.ts change).
+3. Pages publication (parked; see below), then the roadmap's Sunday polish (READMEs, fresh-clone smoke).
 
 Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: DCK-006 independent review Accept (no P1/P2; 229 tests, build, smoke, mirror, diff check). The orchestrator fixed P3-1 inline: the spec now pins the Relay commit, sha256 and stream id as literals. Merged. Recordings come from Relay main (fleet REL-018 @ ddc9d69, 148 events; recovery REL-009 @ 326b354, 97 events), not from the unmerged REL-022 re-records. The brief was amended: the default is the REL-018 fleet run, not REL-009. Scope expansion approved under delegation: app shell scenario switcher, validator, import script, smoke and launch config. Recordings use `synthetic: false` (real Relay output; the label says simulated workers). Found contract drift: Relay emits commander acks with commander/commander context, and Deck accepts that exact pair besides omitted context, with nothing else loosened. Rejected: editing docs/contracts here, or rewriting the recording. The deferred reducer P3s stay deferred, because no recorded data exercises them. Reversible.
 
 - 2026-11-27: Hosted CI had failed on every push since the REL-021 scripts landed. The new lowercase-drive hook case throws on the Linux runner. The orchestrator had checked only local gates and did not check hosted CI after pushing; that is corrected, and hosted CI is now checked after every push. Fix: the case is a no-op off Windows; local 55/55. Gitleaks and commit-identity passed throughout. Reversible.
 
