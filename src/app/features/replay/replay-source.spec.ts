@@ -9,6 +9,7 @@ import { ReplayControls } from './replay-controls';
 import { ReplaySource } from './replay-source';
 import { loadScenario, parseScenario } from './scenario';
 import { selectIncidents } from './incidents';
+import { clusterStops, UNMEASURED_WIDTH } from './route-strip';
 import { replayOffset } from '../../shared/ui/format';
 
 class FakeClock implements ReplayClock {
@@ -371,6 +372,7 @@ describe('replay bar and route strip', () => {
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const q = <T extends HTMLElement = HTMLElement>(selector: string) => element.querySelector<T>(selector)!;
+    const all = (selector: string) => [...element.querySelectorAll<HTMLElement>(selector)];
     const click = (selector: string): void => { q(selector).click(); fixture.detectChanges(); };
     const press = (key: string, target: EventTarget = document.body, init: KeyboardEventInit = {}): KeyboardEvent => {
       const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
@@ -378,11 +380,11 @@ describe('replay bar and route strip', () => {
       return event;
     };
     const said = () => q('[data-announcer]').textContent!.trim();
-    return { fixture, clock, source, q, click, press, said };
+    return { fixture, clock, source, q, all, click, press, said };
   }
 
-  it('plays and pauses from one toggle, steps both ways, resets and sets speed', async () => {
-    const { fixture, source, q, click } = await bar();
+  it('plays and pauses from one toggle, steps both ways, resets, sets speed and replays from the start once ended', async () => {
+    const { fixture, source, q, click, press } = await bar();
     const toggle = q<HTMLButtonElement>('[data-action=toggle]');
     expect(toggle.textContent!.trim()).toBe('Play');
     click('[data-action=toggle]');
@@ -406,15 +408,22 @@ describe('replay bar and route strip', () => {
     }
     click('[data-action=reset]');
     expect(source.cursor()).toBe(0);
+    expect(q('[data-ended]')).toBeNull();
     source.seek(source.total); fixture.detectChanges();
-    expect(toggle.disabled && q<HTMLButtonElement>('[data-action=step]').disabled).toBe(true);
+    expect(q('[data-ended]').textContent).toBe('Ended');
+    expect([toggle.disabled, toggle.textContent!.trim(), q<HTMLButtonElement>('[data-action=step]').disabled])
+      .toEqual([false, 'Replay from start', true]);
+    click('[data-action=toggle]');
+    expect([source.cursor(), source.playback()]).toEqual([0, 'playing']);
+    source.seek(source.total); fixture.detectChanges();
+    press(' ');
+    expect([source.cursor(), source.playback()]).toEqual([0, 'playing']);
     fixture.destroy(); source.close();
   });
 
   it('announces politely on pause, seek and end, never per event while playing', async () => {
     const { fixture, clock, source, q, click, press, said } = await bar();
     expect(q('[data-announcer]').getAttribute('role')).toBe('status');
-    expect(getComputedStyle(fixture.nativeElement).position).toBe('sticky');
     expect(said()).toBe('');
     click('[data-action=toggle]');
     clock.advance(5000); fixture.detectChanges();
@@ -436,7 +445,7 @@ describe('replay bar and route strip', () => {
     fixture.destroy(); source.close();
   });
 
-  it('takes Space, Left, Right and Home outside fields, and lists them in the shortcuts popover', async () => {
+  it('takes Space, Left, Right, [ and ] outside fields, leaves Home to the page, and lists them in the shortcuts popover', async () => {
     const { fixture, source, q, press } = await bar();
     press(' ');
     expect(source.playback()).toBe('playing');
@@ -450,16 +459,19 @@ describe('replay bar and route strip', () => {
     const select = document.createElement('select');
     document.body.append(field, select);
     for (const target of [field, select]) expect(press('ArrowRight', target).defaultPrevented).toBe(false);
+    field.remove(); select.remove();
     press('ArrowRight', document.body, { ctrlKey: true });
     press(' ', q('[data-action=step]'));
     expect([source.cursor(), source.playback()]).toEqual([2, 'paused']);
-    press('Home');
-    expect(source.cursor()).toBe(0);
-    field.remove(); select.remove();
+    // Synthetic incidents fall at #56, #59, #61, #72, #75 and #87.
+    const jumps = ([']', ']', '[', '[', '[', ']'] as const).map(key => (press(key), source.cursor()));
+    expect(jumps).toEqual([56, 59, 56, 56, 56, 59]);
+    expect(press('Home').defaultPrevented).toBe(false);
+    expect(source.cursor()).toBe(59);
     expect(q('[data-action=shortcuts]').getAttribute('popovertarget')).toBe('replay-shortcuts');
     expect(q('#replay-shortcuts').hasAttribute('popover')).toBe(true);
     expect([...q('#replay-shortcuts').querySelectorAll('kbd')].map(k => k.textContent))
-      .toEqual(['Space', 'Left arrow', 'Right arrow', 'Home']);
+      .toEqual(['Space', 'Left arrow', 'Right arrow', '[', ']']);
     fixture.destroy(); source.close();
   });
 
@@ -483,19 +495,48 @@ describe('replay bar and route strip', () => {
     fixture.destroy(); source.close();
   });
 
-  it('places a labelled, focusable stop for each incident event and seeks to it', async () => {
-    const { fixture, source, q, click } = await bar('fleet.json');
-    const stops = [...fixture.nativeElement.querySelectorAll('[data-incident]')] as HTMLButtonElement[];
-    expect(stops.map(stop => stop.getAttribute('aria-label'))).toEqual([
-      'Task work-1 lease expired; Controller synthetic-controller-fleet-one stalled, event 65',
-      'Task work-2 lease expired, event 67', 'Task work-3 lease expired, event 69',
-      'Controller synthetic-controller-fleet-one exhausted, event 117']);
-    expect(stops.map(stop => stop.getAttribute('data-tone'))).toEqual(['warning', 'warning', 'warning', 'error']);
-    expect(stops.every(stop => stop.tagName === 'BUTTON' && !stop.disabled)).toBe(true);
-    expect(parseFloat((stops[3].parentElement as HTMLElement).style.left)).toBeCloseTo(117 / 148 * 100, 3);
-    click('[data-incident="117"]');
-    expect([source.cursor(), source.playback()]).toEqual([117, 'paused']);
-    expect(q('[role=slider]').getAttribute('aria-valuenow')).toBe('117');
+  it('clusters stops that would sit closer than one 24 px target, by the measured strip width', () => {
+    const shape = (file: string, width: number) => clusterStops(selectIncidents(parseScenario(JSON.parse(
+      readFileSync(`public/demo/${file}`, 'utf8'))).events), file === 'fleet.json' ? 148 : 105, width)
+      .map(stop => `${stop.sequence}x${stop.items.length}`);
+    expect(shape('fleet.json', 1300)).toEqual(['65x3', '69x1', '117x1']);
+    expect(shape('fleet.json', 700)).toEqual(['65x4', '117x1']);
+    expect(shape('fleet.json', 0)).toEqual(shape('fleet.json', UNMEASURED_WIDTH));
+    expect(shape('scenario.json', 1300)).toEqual(['56x1', '59x1', '61x1', '72x1', '75x1', '87x1']);
+    expect(shape('scenario.json', 300)).toEqual(['56x3', '72x2', '87x1']);
+  });
+
+  it('draws the signature route: termini, passed and hollow stops, clusters with a list, and a next-stop caption', async () => {
+    const { fixture, source, q, all, click } = await bar('fleet.json');
+    const caption = () => q('[data-caption]').textContent!.trim();
+    expect(all('.terminus').map(t => t.textContent)).toEqual(['#1', '#148']);
+    expect(all('.terminus').every(t => t.classList.contains('data'))).toBe(true);
+    expect(caption()).toBe('Next stop #65 · Task work-1 lease expired');
+    const stops = all('[data-stop]') as HTMLButtonElement[];
+    expect(stops.map(s => [s.dataset['stop'], s.getAttribute('aria-label'), s.dataset['tone'], s.textContent!.trim()])).toEqual([
+      ['65', '4 incidents, events 65 to 69', 'warning', '4'],
+      ['117', 'Controller synthetic-controller-fleet-one exhausted, event 117', 'error', '']]);
+    expect(stops[0].getAttribute('popovertarget')).toBe('stop-65');
+    expect(q('#stop-65').hasAttribute('popover')).toBe(true);
+    expect(all('#stop-65 [data-incident]').map(b => [b.dataset['incident'], b.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([
+      ['65', '#65 Task work-1 lease expired'], ['65', '#65 Controller synthetic-controller-fleet-one stalled'],
+      ['67', '#67 Task work-2 lease expired'], ['69', '#69 Task work-3 lease expired']]);
+    click('#stop-65 [data-incident="67"]');
+    expect([source.cursor(), source.playback()]).toEqual([67, 'paused']);
+    expect(stops.map(s => s.dataset['passed'])).toEqual(['true', 'false']);
+    expect(caption()).toBe('#67 · Task work-2 lease expired');
+    stops[1].dispatchEvent(new FocusEvent('focus')); fixture.detectChanges();
+    expect(caption()).toBe('#117 · Controller synthetic-controller-fleet-one exhausted');
+    expect(q('[data-caption]').dataset['tone']).toBe('error');
+    stops[0].dispatchEvent(new Event('pointerenter')); fixture.detectChanges();
+    expect(caption()).toBe('#65 · Task work-1 lease expired, and 3 more');
+    stops[0].dispatchEvent(new Event('pointerleave')); fixture.detectChanges();
+    click('[data-stop="117"]');
+    expect([source.cursor(), stops[1].dataset['passed']]).toEqual([117, 'true']);
+    // The cursor is placed by left (nothing translates a full-width box past the line), and the stops paint after it.
+    expect(parseFloat(q('.cursor').style.left)).toBeCloseTo(117 / 148 * 100, 3);
+    expect(all('[style*=translate]')).toEqual([]);
+    expect(q('[role=slider]').compareDocumentPosition(q('ol.stops')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fixture.destroy(); source.close();
   });
 });

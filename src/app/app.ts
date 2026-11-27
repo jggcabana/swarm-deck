@@ -1,13 +1,14 @@
-import { Location } from '@angular/common';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Location, PlatformLocation } from '@angular/common';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DeckState, scenarioHref } from './app.state';
 import { ReplayControls } from './features/replay/replay-controls';
 import { Icon } from './shared/ui/icon';
 
-type Count = 'fleet' | 'tasks' | 'inbox' | 'events';
-interface RailItem { path: string; label: string; count?: Count; unit?: string; hideZero?: boolean }
+type Count = 'fleet' | 'tasks' | 'inbox';
+/** An alert count asks for the operator and hides at zero; an inventory count is plain context. */
+interface RailItem { path: string; label: string; count?: Count; unit?: string; alert?: boolean }
 
 @Component({
   selector: 'app-root',
@@ -19,13 +20,15 @@ interface RailItem { path: string; label: string; count?: Count; unit?: string; 
 export class App {
   readonly deck = inject(DeckState);
   readonly menuOpen = signal(false);
+  /** The scenario picked in the select; nothing loads until Load is pressed (no change of context on input). */
+  readonly choice = signal(this.deck.scenario.id);
   readonly rail: readonly RailItem[] = [
     { path: '/overview', label: 'Overview' },
     { path: '/fleet', label: 'Fleet', count: 'fleet', unit: 'machines' },
-    { path: '/tasks', label: 'Tasks', count: 'tasks', unit: 'need attention', hideZero: true },
-    { path: '/inbox', label: 'Inbox', count: 'inbox', unit: 'unacknowledged', hideZero: true },
+    { path: '/tasks', label: 'Tasks', count: 'tasks', unit: 'need attention', alert: true },
+    { path: '/inbox', label: 'Inbox', count: 'inbox', unit: 'unacknowledged', alert: true },
     { path: '/usage', label: 'Usage' },
-    { path: '/events', label: 'Events', count: 'events', unit: 'replayed' },
+    { path: '/events', label: 'Events' },
   ];
   /** "Relay ddc9d69 · 148 events" for a recorded run, "Synthetic · 105 events" otherwise. */
   readonly provenance = computed(() => {
@@ -35,7 +38,9 @@ export class App {
     return `${origin} · ${source.total} events`;
   });
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
+  private readonly masthead = viewChild.required<ElementRef<HTMLElement>>('masthead');
   private readonly location = inject(Location);
+  private readonly platform = inject(PlatformLocation);
 
   constructor() {
     const router = inject(Router);
@@ -46,18 +51,31 @@ export class App {
       // Replay position updates replace the query only; a real route change moves focus to the new view.
       if (path !== null && next !== path) {
         this.menuOpen.set(false);
-        this.main().nativeElement.focus();
+        this.main().nativeElement.focus({ preventScroll: true });
       }
       path = next;
+    });
+    // The sticky masthead's height places the rail and keeps a focused or scrolled-to view clear of it.
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(() =>
+        host.style.setProperty('--masthead', `${this.masthead().nativeElement.offsetHeight}px`));
+      observer.observe(this.masthead().nativeElement);
+      destroy.onDestroy(() => observer.disconnect());
     });
   }
 
   count(item: RailItem): number | null {
     const value = item.count ? this.deck.counts()[item.count] : null;
-    return value === null || (item.hideZero && value === 0) ? null : value;
+    return value === null || (item.alert && value === 0) ? null : value;
   }
-  changeScenario(id: string): void {
-    this.navigate(scenarioHref(id, globalThis.location.pathname, this.location.path()));
+  load(event: Event): void {
+    event.preventDefault();
+    if (this.choice() !== this.deck.scenario.id) {
+      this.navigate(scenarioHref(this.choice(), this.platform.pathname, this.location.path()));
+    }
   }
   /** A full load: the scenario selects the data file. */
   navigate(url: string): void { globalThis.location.assign(url); }

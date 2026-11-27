@@ -1,6 +1,7 @@
-import { Location } from '@angular/common';
+import { Location, PlatformLocation } from '@angular/common';
 import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
-import { Router } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { messageReceipts } from './core/projections/selectors';
 import { emptyProjection } from './core/projections/state';
 import { SCENARIOS, selectScenario } from './core/transports/scenarios';
@@ -10,9 +11,14 @@ import { loadScenario } from './features/replay/scenario';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 import { selectViews } from './shared/ui/view-selectors';
 
-/** `?scenario=` lives in location.search because it picks the data file and reloads; the hash keeps the route only. */
-export function scenarioHref(id: string, pathname: string, routePath: string): string {
-  return `${pathname}?scenario=${encodeURIComponent(id)}#${routePath.split('?')[0] || '/overview'}`;
+/**
+ * `?scenario=` lives in location.search because it picks the data file, so loading one is a full load. The
+ * hash keeps the route and a well-formed `?at=`; the new scenario drops it on load if it is past its last event.
+ */
+export function scenarioHref(id: string, pathname: string, path: string): string {
+  const [route, query = ''] = path.split('?');
+  const at = parseAt(new URLSearchParams(query).get('at'), Number.MAX_SAFE_INTEGER);
+  return `${pathname}?scenario=${encodeURIComponent(id)}#${route || '/overview'}${at ? `?at=${at}` : ''}`;
 }
 
 /** A positive whole event number from `?at=`, or null; anything else is ignored. */
@@ -25,7 +31,7 @@ export function parseAt(value: string | null, total: number): number | null {
 @Injectable()
 export class DeckState {
   readonly scenarios = SCENARIOS;
-  readonly scenario = selectScenario(globalThis.location?.search ?? '');
+  readonly scenario = selectScenario(inject(PlatformLocation).search);
   readonly source = signal<ReplaySource | null>(null);
   readonly incidents = signal<readonly Incident[]>([]);
   readonly error = signal(false);
@@ -45,7 +51,6 @@ export class DeckState {
       fleet: this.views().machines.length,
       tasks: tasks.failed + tasks.blocked + tasks['awaiting approval'],
       inbox: source ? messageReceipts(source.projection()).filter(receipt => receipt.acknowledged === false).length : 0,
-      events: source?.cursor() ?? 0,
     };
   });
 
@@ -64,6 +69,17 @@ export class DeckState {
       const at = this.at();
       if (this.source()) untracked(() => this.writeAt(at));
     });
+    let trigger = 'imperative';
+    this.router.events.pipe(takeUntilDestroyed(destroy)).subscribe(event => {
+      if (event instanceof NavigationStart) trigger = event.navigationTrigger ?? 'imperative';
+      const source = this.source();
+      if (!(event instanceof NavigationEnd) || !source) return;
+      const wanted = parseAt(this.router.parseUrl(this.location.path()).queryParamMap.get('at'), source.total);
+      // An in-app link that names a position moves the replay. Back, Forward and hash edits never rewind it
+      // silently: the URL is rewritten to the position the deck shows.
+      if (trigger === 'imperative' && wanted !== null && wanted !== source.cursor()) source.seek(wanted);
+      else this.writeAt(this.at());
+    });
   }
 
   private writeAt(at: number | null): void {
@@ -71,6 +87,6 @@ export class DeckState {
     const { at: current, ...rest } = tree.queryParams;
     if ((current ?? null) === (at === null ? null : String(at))) return;
     tree.queryParams = at === null ? rest : { ...rest, at: String(at) };
-    void this.router.navigateByUrl(tree, { replaceUrl: true });
+    void this.router.navigateByUrl(tree, { replaceUrl: true, scroll: 'manual' });
   }
 }

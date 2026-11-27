@@ -1,44 +1,55 @@
-:host { display: block; min-block-size: 100dvh; }
+:host { --masthead: 9.5rem; display: block; min-block-size: 100dvh; }
 
 .skip { position: absolute; z-index: 10; inset-block-start: var(--space-2); inset-inline-start: var(--space-4);
   padding: var(--space-2) var(--space-3); background: var(--panel); color: var(--ink); font-weight: var(--weight-semibold);
   translate: 0 -200%; }
 .skip:focus { translate: none; }
 
+/* Band and replay bar are one sticky masthead, so provenance and position never scroll away. */
+.masthead { position: sticky; top: 0; z-index: 3; }
 .band { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5);
   min-block-size: var(--band-height); padding: var(--space-2) var(--space-4);
   border-block-end: 1px solid var(--band-edge); background: var(--band); color: var(--band-ink); }
 .band :focus-visible { outline-color: var(--band-focus); }
 .wordmark { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); }
 .scenario { display: flex; align-items: center; gap: var(--space-2); color: var(--band-ink-2); font-size: var(--text-sm); }
-.scenario select { min-block-size: 2rem; min-inline-size: 0; max-inline-size: 100%; padding: 0 var(--space-2);
-  border: 1px solid var(--band-ink-2); border-radius: var(--radius-control); background: var(--band); color: var(--band-ink);
-  font: inherit; font-size: var(--text-base); color-scheme: dark; cursor: pointer; }
+.scenario select, .load { min-block-size: 2rem; border: 1px solid var(--band-ink-2); border-radius: var(--radius-control);
+  font: inherit; font-size: var(--text-base); cursor: pointer; }
+.scenario select { min-inline-size: 0; max-inline-size: 100%; padding: 0 var(--space-2); background: var(--band);
+  color: var(--band-ink); color-scheme: dark; }
 .scenario select:hover { border-color: var(--band-ink); }
+.load { padding: 0 var(--space-3); border-color: var(--band-ink); background: var(--band-ink); color: var(--band);
+  font-weight: var(--weight-semibold); }
+.load:disabled { border-color: var(--band-ink-2); background: none; color: var(--band-ink-2); cursor: default; }
 /* The mode plate is a sign, not a control: type on the band, no box. */
 .plate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 var(--space-2);
   margin: 0 0 0 auto; color: var(--band-ink-2); font-size: var(--text-sm); }
 .plate strong { color: var(--band-ink); font-weight: var(--weight-bold); letter-spacing: 0.06em; }
 .menu { display: none; }
 
-.frame { display: grid; grid-template-columns: var(--rail) minmax(0, 1fr); align-items: start; }
-.rail { position: sticky; top: 0; min-block-size: calc(100dvh - var(--band-height)); padding: var(--space-3) var(--space-2);
-  border-inline-end: 1px solid var(--hairline); }
+.rail { position: fixed; inset-block: var(--masthead) 0; inset-inline-start: 0; inline-size: var(--rail); overflow-y: auto;
+  padding: var(--space-3) var(--space-2); border-inline-end: 1px solid var(--hairline); background: var(--ground); }
 .rail ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.rail a { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); min-block-size: var(--row);
-  padding: 0 var(--space-3); border-radius: var(--radius-control); color: var(--ink); font-weight: var(--weight-semibold);
-  text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out); }
+.rail a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2);
+  min-block-size: var(--row); padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); color: var(--ink);
+  font-weight: var(--weight-semibold); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out); }
 .rail a:hover { background: var(--hairline); }
 .rail a.current { background: var(--ink); color: var(--panel); }
-.count { color: var(--ink-2); font-weight: var(--weight-regular); }
+/* Inventory counts are context in secondary ink; alert counts carry the warning tone and its diamond mark. */
+.count { color: var(--ink-2); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.count[data-alert] { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--state-warning);
+  font-weight: var(--weight-semibold); }
+.count[data-alert]::before { content: ''; inline-size: 0.4375rem; block-size: 0.4375rem; background: currentColor; rotate: 45deg; }
 .current .count { color: inherit; }
 
-.work { min-inline-size: 0; }
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4);
   border-block-end: 1px solid var(--hairline); background: var(--panel); }
 .notice p { margin: 0; color: var(--state-error); font-weight: var(--weight-semibold); }
-main { padding: var(--space-5); }
+main { margin-inline-start: var(--rail); padding: var(--space-5); scroll-margin-block-start: var(--masthead); }
 main:focus-visible { outline-offset: -2px; }
+
+/* The dark band is near the dark ground, so it takes a visible control edge instead of a matching one. */
+@media (prefers-color-scheme: dark) { .band { border-block-end-color: var(--edge); } }
 
 @media (max-width: 767.98px) {
   .band { padding-inline: var(--space-3); column-gap: var(--space-3); }
@@ -46,11 +57,11 @@ main:focus-visible { outline-offset: -2px; }
     border: 1px solid var(--band-ink-2); border-radius: var(--radius-control); background: none; color: var(--band-ink); cursor: pointer; }
   .menu[aria-expanded=true] { background: var(--band-ink); color: var(--band); }
   .plate { flex-direction: column; align-items: flex-end; font-size: var(--text-xs); }
-  .scenario { order: 1; flex-basis: 100%; }
+  .scenario { display: none; order: 1; flex-basis: 100%; }
   .scenario select { flex: 1; }
-  .frame { display: block; }
-  .rail { display: none; position: static; min-block-size: 0; border-inline-end: 0; border-block-end: 1px solid var(--hairline);
-    background: var(--panel); }
-  .rail[data-open=true] { display: block; }
-  main { padding: var(--space-3); }
+  .rail { display: none; position: static; inline-size: auto; overflow: visible; border-inline-end: 0;
+    border-block-end: 1px solid var(--hairline); background: var(--panel); }
+  .masthead[data-open=true] .scenario { display: flex; }
+  .masthead[data-open=true] .rail { display: block; }
+  main { margin-inline-start: 0; padding: var(--space-3); }
 }

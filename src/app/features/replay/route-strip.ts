@@ -1,17 +1,32 @@
-import { Component, computed, input, output } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { replayOffset } from '../../shared/ui/format';
-import { STATUS_MARKS } from '../../shared/ui/status-label';
 import { Incident } from './incidents';
 import { ReplaySource } from './replay-source';
 
-export interface IncidentStop { readonly sequence: number; readonly tone: Incident['tone']; readonly label: string }
+/** One stop on the line: an incident, or the incidents drawn closer together than one target. */
+export interface IncidentStop {
+  readonly sequence: number; readonly tone: Incident['tone']; readonly items: readonly Incident[]; readonly label: string;
+}
 
-/** Incidents at one event share a stop, marked with the worst tone and named by every sentence. */
-export function incidentStops(incidents: readonly Incident[]): IncidentStop[] {
-  const groups = new Map<number, Incident[]>();
-  for (const incident of incidents) groups.set(incident.sequence, [...(groups.get(incident.sequence) ?? []), incident]);
-  return [...groups].map(([sequence, group]) => ({ sequence, tone: group.some(i => i.tone === 'error') ? 'error' : 'warning',
-    label: `${group.map(i => i.sentence).join('; ')}, event ${sequence}` }));
+/** The strip width assumed until it is measured (and in tests without layout), in px. */
+export const UNMEASURED_WIDTH = 640;
+const TARGET = 24;
+
+/** Stops whose centres would sit less than one 24 px target apart merge into one stop at the earliest event. */
+export function clusterStops(incidents: readonly Incident[], total: number, width: number): IncidentStop[] {
+  const perEvent = (width > 0 ? width : UNMEASURED_WIDTH) / Math.max(1, total);
+  const groups: Incident[][] = [];
+  for (const incident of incidents) {
+    const group = groups.at(-1);
+    if (group && (incident.sequence - group[0].sequence) * perEvent < TARGET) group.push(incident);
+    else groups.push([incident]);
+  }
+  return groups.map(items => {
+    const first = items[0].sequence, last = items[items.length - 1].sequence;
+    return { sequence: first, items, tone: items.some(i => i.tone === 'error') ? 'error' : 'warning',
+      label: items.length === 1 ? items[0].label
+        : `${items.length} incidents, ${first === last ? `event ${first}` : `events ${first} to ${last}`}` };
+  });
 }
 
 /** "Event 40 of 148, +00:12.3": the position as read aloud and shown in the bar. */
@@ -21,44 +36,89 @@ export function positionText(source: ReplaySource): string {
 
 const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 10, PageDown: -10 };
 
-/** The replay scrubber drawn as a route: the line is the run, the cursor is the position, the stops are incidents. */
+/**
+ * The replay drawn as a route: termini #1 and #total, the run up to the cursor, incident stops filled once
+ * passed, and a next-stop caption. The line is a slider; the stops are buttons beside it, painted above the cursor.
+ */
 @Component({
   selector: 'app-route-strip',
   template: `
-    <div class="track" role="slider" tabindex="0" aria-label="Replay position" aria-valuemin="0"
-      [attr.aria-valuemax]="source().total" [attr.aria-valuenow]="source().cursor()" [attr.aria-valuetext]="valueText()"
-      [attr.aria-disabled]="closed() || null" (keydown)="key($event)" (pointerdown)="press($event)" (pointermove)="drag($event)">
-      <span class="line"></span><span class="run" [style.transform]="'scaleX(' + ratio() + ')'"></span>
-      <span class="carriage" [style.transform]="'translateX(' + ratio() * 100 + '%)'"><span class="cursor"></span></span>
+    <div class="route">
+      <span class="terminus data" aria-hidden="true">#1</span>
+      <div class="line" #line>
+        <div class="track" role="slider" tabindex="0" aria-label="Replay position" aria-valuemin="0"
+          [attr.aria-valuemax]="source().total" [attr.aria-valuenow]="source().cursor()" [attr.aria-valuetext]="valueText()"
+          [attr.aria-disabled]="closed() || null" (keydown)="key($event)" (pointerdown)="press($event)" (pointermove)="drag($event)">
+          <span class="rule"></span><span class="run" [style.transform]="'scaleX(' + ratio() + ')'"></span>
+          <span class="cursor" [style.left.%]="ratio() * 100"></span>
+        </div>
+        <ol class="stops" aria-label="Incidents">
+          @for (stop of stops(); track stop.sequence) {
+            @let cluster = stop.items.length > 1;
+            <li [style.left.%]="stop.sequence / source().total * 100">
+              <button type="button" class="stop" [attr.aria-label]="stop.label" [attr.data-stop]="stop.sequence"
+                [attr.data-tone]="stop.tone" [attr.data-passed]="stop.sequence <= source().cursor()" [disabled]="closed()"
+                [attr.popovertarget]="cluster ? 'stop-' + stop.sequence : null" [style.anchor-name]="'--stop-' + stop.sequence"
+                (click)="cluster || go(stop.sequence)" (focus)="near.set(stop)" (blur)="near.set(null)"
+                (pointerenter)="near.set(stop)" (pointerleave)="near.set(null)">@if (cluster) { <span>{{ stop.items.length }}</span> }</button>
+              @if (cluster) {
+                <div class="list" popover [id]="'stop-' + stop.sequence" [style.position-anchor]="'--stop-' + stop.sequence">
+                  <ul>
+                    @for (item of stop.items; track $index) {
+                      <li><button type="button" [attr.data-incident]="item.sequence" (click)="go(item.sequence, $event)">
+                        <span class="data">#{{ item.sequence }}</span> {{ item.sentence }}</button></li>
+                    }
+                  </ul>
+                </div>
+              }
+            </li>
+          }
+        </ol>
+      </div>
+      <span class="terminus data" aria-hidden="true">#{{ source().total }}</span>
     </div>
-    <ol class="stops" aria-label="Incidents">
-      @for (stop of stops(); track stop.sequence) {
-        <li [style.left.%]="stop.sequence / source().total * 100">
-          <button type="button" [attr.aria-label]="stop.label" [title]="stop.label" [attr.data-incident]="stop.sequence"
-            [attr.data-tone]="stop.tone" [disabled]="closed()" (click)="go(stop.sequence)">
-            <svg viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[stop.tone]" /></svg></button>
-        </li>
-      }
-    </ol>
+    <p class="caption" data-caption [attr.data-tone]="caption().tone">{{ caption().text }}</p>
   `,
   styles: `
-    :host { display: block; position: relative; block-size: 1.75rem; margin-inline: .75rem; }
+    :host { display: contents; }
+    .route { grid-area: strip; display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }
+    .terminus { flex: none; color: var(--ink-2); font-size: var(--text-xs); }
+    .line { position: relative; flex: 1; min-inline-size: 0; block-size: 1.75rem; margin-inline: var(--space-3); }
     .track { position: absolute; inset: 0; cursor: pointer; touch-action: none; border-radius: var(--radius-control); }
     .track[aria-disabled=true] { cursor: default; }
-    .line, .run { position: absolute; inset-inline: 0; top: 50%; block-size: 2px; margin-block-start: -1px; background: var(--edge); }
-    .run { block-size: 4px; margin-block-start: -2px; background: var(--ink); transform-origin: left center; }
-    .carriage { position: absolute; inset: 0; pointer-events: none; }
-    .run, .carriage { transition: transform var(--duration-fast) var(--ease-out); }
-    .cursor { position: absolute; inset-block: 2px; inset-inline-start: -2px; inline-size: 4px; border-radius: 2px; background: var(--ink); }
-    .stops { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; pointer-events: none; }
-    li { position: absolute; top: 50%; translate: -50% -50%; }
-    button { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 0;
-      border-radius: var(--radius-round); background: none; color: var(--state-warning); cursor: pointer; pointer-events: auto; }
-    button[data-tone=error] { color: var(--state-error); }
-    button:disabled { color: var(--state-unknown); cursor: default; }
-    svg { inline-size: .75rem; block-size: .75rem; overflow: visible; transition: scale var(--duration-fast) var(--ease-out); }
-    path { fill: currentColor; stroke: var(--panel); stroke-width: 1.5; paint-order: stroke; }
-    button:not(:disabled):hover svg { scale: 1.3; }
+    .rule, .run { position: absolute; inset-inline: 0; top: 50%; block-size: 2px; margin-block-start: -1px; background: var(--edge); }
+    .run { block-size: 4px; margin-block-start: -2px; background: var(--ink); transform-origin: left center;
+      transition: transform var(--duration-fast) var(--ease-out); }
+    /* Placed by left, not by translating a full-width box, so nothing in the strip reaches past the line. */
+    .cursor { position: absolute; inset-block: 2px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px;
+      background: var(--ink); transition: left var(--duration-fast) var(--ease-out); }
+    .stops { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
+    .stops > li { position: absolute; top: 50%; translate: -50% -50%; }
+    .stop { --tone: var(--state-warning); display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0;
+      border: 0; border-radius: var(--radius-round); background: none; color: var(--tone); font: inherit;
+      font-size: var(--text-xs); font-weight: var(--weight-bold); cursor: pointer; pointer-events: auto; }
+    .stop[data-tone=error] { --tone: var(--state-error); }
+    .stop:disabled { --tone: var(--state-unknown); cursor: default; }
+    .stop::before, .stop span { grid-area: 1 / 1; }
+    /* Hollow ahead of the cursor, filled once passed; the panel ring keeps a passed stop readable on the run. */
+    .stop::before { content: ''; inline-size: .75rem; block-size: .75rem; border: 2px solid var(--tone); border-radius: var(--radius-round);
+      background: var(--panel); box-shadow: 0 0 0 2px var(--panel); transition: scale var(--duration-fast) var(--ease-out); }
+    .stop[popovertarget]::before { inline-size: 1.25rem; block-size: 1.25rem; }
+    .stop[data-passed=true]::before { background: var(--tone); }
+    .stop[data-passed=true] span { color: var(--panel); }
+    .stop:not(:disabled):hover::before { scale: 1.2; }
+    .list { position: fixed; inset: var(--masthead, 9.5rem) auto auto var(--space-4); margin: 0; padding: var(--space-2);
+      max-inline-size: min(26rem, calc(100vw - 2rem)); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink);
+      box-shadow: var(--shadow-overlay); }
+    @supports (position-area: block-end) { .list { inset: auto; position-area: block-end; margin-block-start: var(--space-1); } }
+    ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+    .list button { display: flex; gap: var(--space-2); inline-size: 100%; min-block-size: 2rem; padding: var(--space-1) var(--space-2);
+      border: 0; border-radius: var(--radius-control); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+    .list button:hover { background: var(--hairline); }
+    .caption { grid-area: caption; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+    .caption[data-tone]::before { content: ''; display: inline-block; inline-size: .5rem; block-size: .5rem; margin-inline-end: var(--space-2);
+      border-radius: var(--radius-round); background: var(--state-warning); }
+    .caption[data-tone=error]::before { background: var(--state-error); }
   `,
 })
 export class RouteStrip {
@@ -66,11 +126,35 @@ export class RouteStrip {
   readonly incidents = input.required<readonly Incident[]>();
   /** A stop moved the position. Slider moves are not re-emitted: assistive tech reads the slider's own value text. */
   readonly jumped = output<number>();
-  protected readonly marks = STATUS_MARKS;
-  protected readonly stops = computed(() => incidentStops(this.incidents()));
+  protected readonly near = signal<IncidentStop | null>(null);
+  private readonly width = signal(0);
+  private readonly line = viewChild.required<ElementRef<HTMLElement>>('line');
+  protected readonly stops = computed(() => clusterStops(this.incidents(), this.source().total, this.width()));
   protected readonly closed = computed(() => this.source().connection() === 'closed');
   protected readonly ratio = computed(() => this.source().cursor() / this.source().total);
   protected readonly valueText = computed(() => positionText(this.source()));
+  /** Next-stop display: the stop under focus or pointer, else the last incident passed, else the first ahead. */
+  protected readonly caption = computed((): { text: string; tone?: Incident['tone'] } => {
+    const near = this.near();
+    if (near) {
+      const more = near.items.length > 1 ? `, and ${near.items.length - 1} more` : '';
+      return { text: `#${near.sequence} · ${near.items[0].sentence}${more}`, tone: near.tone };
+    }
+    const passed = this.incidents().filter(i => i.sequence <= this.source().cursor()).at(-1);
+    const next = this.incidents()[0];
+    return passed ? { text: `#${passed.sequence} · ${passed.sentence}`, tone: passed.tone }
+      : next ? { text: `Next stop #${next.sequence} · ${next.sentence}`, tone: next.tone } : { text: 'No incidents in this run' };
+  });
+
+  constructor() {
+    const destroy = inject(DestroyRef);
+    afterNextRender(() => {
+      if (typeof ResizeObserver === 'undefined') return;
+      const observer = new ResizeObserver(([entry]) => this.width.set(Math.round(entry.contentRect.width)));
+      observer.observe(this.line().nativeElement);
+      destroy.onDestroy(() => observer.disconnect());
+    });
+  }
 
   protected key(event: KeyboardEvent): void {
     const source = this.source();
@@ -88,7 +172,8 @@ export class RouteStrip {
   protected drag(event: PointerEvent): void {
     if (event.buttons === 1 && (event.currentTarget as HTMLElement).hasPointerCapture?.(event.pointerId)) this.point(event);
   }
-  protected go(sequence: number): void {
+  protected go(sequence: number, event?: Event): void {
+    (event?.target as HTMLElement | undefined)?.closest<HTMLElement>('[popover]')?.hidePopover?.();
     this.move(sequence);
     this.jumped.emit(sequence);
   }
