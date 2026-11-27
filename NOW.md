@@ -1,8 +1,8 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: DCK-009 (operator design system and redesign briefs)
-branch: feat/dck-009-design-system
-state: Deck MVP reached; operator UX redesign with Impeccable in progress (design phase)
+assignment: DCK-010 (design tokens and shared UI primitives)
+branch: feat/dck-010-tokens
+state: Deck MVP reached; operator UX redesign with Impeccable in progress (DCK-009 design merged; building DCK-010)
 
 ## Done this assignment
 
@@ -19,6 +19,8 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: DCK-009 merged at 8fd05a4. The independent review accepted it with fixes and found no P1. The orchestrator fixed all three P2s before the merge: a blank CRLF line at the end of .gitignore, the review gates missing from the briefs, and expected_diff budgets that were too low. It also fixed the five P3s. Baseline critique: 19/40, Poor, with one P0 (the overview reads healthy while the fleet is not). Its findings are folded into the DCK-010 to DCK-017 acceptance. Reversible.
 
 - 2026-11-28: DCK-009, the operator UX redesign with Impeccable, was approved by the owner as a plan in session. Impeccable skill v4.11.1 (engine 0.1.31) was installed by the owner globally, with no hooks and with telemetry off. Live Mode is never used, because its Apply can spawn an agent with bypassed permissions.
   - PRODUCT.md is written, with inferred facts labelled. The init interview and the direction decision page were not presented: CLAUDE.md delegates both choices.
