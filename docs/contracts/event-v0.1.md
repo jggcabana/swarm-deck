@@ -33,7 +33,7 @@ The ID names in the table are abbreviations for the corresponding envelope field
 | --- | --- | --- |
 | `MachineRegistered` | machine | `name`, `capabilities[]` |
 | `AgentRegistered` | machine, agent | `role`, `runtime`, `capabilities[]` |
-| `HeartbeatReceived` | machine. Renewal also requires agent, task and attempt. | `cpuPercent?`, `ramPercent?`, `simulated` (boolean), `renewal?: { leaseId, expiresAt }` |
+| `HeartbeatReceived` | machine. Renewal also requires agent, task and attempt. | `cpuPercent?`, `ramPercent?`, `simulated` (boolean), `exhausted?` (boolean), `renewal?: { leaseId, expiresAt }` |
 | `MachineDisconnected` | machine | `reason` |
 | `AgentStatusChanged` | machine, agent | `status`, `reason?` |
 | `TaskCreated` | task | `title`, `dependsOn[]`, `requiredCapabilities[]` |
@@ -64,6 +64,8 @@ A usage interval has `intervalStart < intervalEnd`. Intervals are half-open and 
 
 A successful fenced renewal includes `renewal` with the authoritative expiry. Apply it to the matching live attempt and lease. A heartbeat with an absent or rejected proof omits renewal and leaves projected lease state unchanged.
 
+`HeartbeatReceived.payload.exhausted` is an optional boolean reporting worker availability; Relay includes `agentId` for this worker-specific fact. `true` reports exhaustion and `false` clears it. Omission preserves the prior availability and is compatible with earlier producers. Relay journals the retained availability when the heartbeat request omits or supplies an invalid exhaustion value. Operator control takes precedence over exhaustion, and offline state is derived from heartbeat age; neither clears the stored exhaustion fact. This additive field keeps `schemaVersion: 1`.
+
 ## Producer consistency and consumer replay
 
 - Write authoritative state and its events in the same durable SQLite transaction. Committed events use consecutive sequence numbers starting at 1 per stream. Assign the sequence and event ID in the same transaction so a rollback or rejected write without an audit event leaves the next number available. An identical accepted retry returns the original result without emitting an event or consuming a sequence.
@@ -75,3 +77,20 @@ A successful fenced renewal includes `renewal` with the authoritative expiry. Ap
 ## Fixtures
 
 [Valid cases](fixtures/valid.json) and [invalid cases](fixtures/invalid.json) contain standalone envelopes and expected outcomes for C# serialization and TypeScript runtime validation. Entries have `name`, `expected` and `event`. These are independent cases and may reuse a sequence or an event ID. The expected outcomes `accept`, `skip-unknown-event`, `invalid-envelope`, `invalid-payload` and `unsupported-version` classify parsing and validation; they are not HTTP error codes. Replay tests must additionally exercise duplication, a sequence gap, a stream replacement, stale attempts and projection reset across an ordered series.
+
+## Additive fleet payloads (ADR 0003)
+
+The HTTP [fleet surface](task-lease-v0.1.md#additive-fleet-surface-adr-0003) defines capacity, load, pointers and messaging validation. schemaVersion remains 1. Optional fleet fields are omitted for legacy producers; when present they must validate (explicit null is invalid).
+
+| Event | Additive payload fields and identity |
+| --- | --- |
+| `AgentRegistered` | `leaseCapacity?`: integer 1..16, effective capacity; omission means 1. Role may be `controller`; existing role strings remain valid. Capacity changes are metadata updates. |
+| `HeartbeatReceived` | `load?`: accepted load object. Existing `simulated` remains required. Invalid load is diagnosed before journaling. Exactly one event per heartbeat carries load once; plural proofs use `renewals?: [{ leaseId, taskId, attemptId, expiresAt }]` (possibly empty) with machine/agent context. Never combine renewal and renewals; singular renewal retains its existing identity rules. |
+| `TaskProgressReported` | `subagentId?`: sanitized opaque identifier; controller retains the envelope agent identity. |
+| `TaskCreated` | `boardRef?`: sanitized opaque board item identifier. |
+| `AgentMessageSent` | Fleet producers retain `recipientType`, `recipientId`, `summary` and add required-together `messageId`, `senderId`, `type`, optional `taskId`, `boardRef`, `senderMachineId`. Targets and types use the closed HTTP vocabularies. Worker sends require machine and agent context; commander sends require reserved machineId `commander` and agentId `commander`. senderMachineId, when present, matches envelope machineId and gives the reply target without a worker lookup. The pointers belong in payload even if taskId is also in the envelope. |
+| `MessageAcknowledged` | `messageId`, `recipientId` (machine ID or commander). Machine recipients include machine and agent context from the acknowledging token; commander omits both. No task or attempt context required. |
+
+Legacy `AgentMessageSent` events containing only the original three payload fields remain accepted unchanged, including historical recipient types such as `agent`. Presence of any new fleet field selects the full fleet shape; do not mix an incomplete fleet shape into legacy traffic. Fleet sends never emit CONTROL. Message body byte limits apply to HTTP input, not to the larger journal envelope. Only `MessageAcknowledged` is a new event type. Consumers derive per-recipient receipt state from message and acknowledgement IDs; receipt never advances a task state.
+
+[Fleet cases](fixtures/fleet.json) cover additive event payloads and HTTP field shapes, independently of existing fixture files. HTTP classification cases test wire shape only; later controller assignments verify authentication, redaction, persistence and size enforcement against raw request bytes.
