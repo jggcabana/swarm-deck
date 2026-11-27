@@ -18,6 +18,8 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-27: Hosted CI had failed on every push since the REL-021 scripts landed. The new lowercase-drive hook case throws on the Linux runner. The orchestrator had checked only local gates and did not check hosted CI after pushing; that is corrected, and hosted CI is now checked after every push. Fix: the case is a no-op off Windows; local 55/55. Gitleaks and commit-identity passed throughout. Reversible.
+
 - 2026-11-27: DCK-005 (labeled static build and smoke) and DCK-008 (contract copy refresh from Relay c2ea7a2 plus fleet reducer) accepted by independent review and merged. Main: 220 tests, ng build, smoke, mirror. Reversible.
 
 - 2026-11-27: Adopted plan 12. The scope fields and agent rules are in place, and the open briefs were backfilled with out_of_scope, expected_diff and origin. Ported swarm-relay's accepted REL-019 scope check, hook and CI step byte-for-byte (DCK-007, merged c424ac9: 140 tests, ng build, scope tests 38/38 and mirror PASS; independent review Accept). The REL-019 P3s are inherited; fix them upstream, then re-port. Reversible.
