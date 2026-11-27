@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Verify skill mirrors
+        shell: pwsh
+        run: ./scripts/sync-skills.ps1 -Check
+      - name: Restore packages
+        run: npm ci
+      - name: Unit tests (headless)
+        run: npm test -- --watch=false
+      - name: Production build
+        run: npx ng build

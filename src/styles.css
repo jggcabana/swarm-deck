@@ -1,0 +1,24 @@
+:root {
+  color-scheme: dark;
+  --bg: #111111;
+  --fg: #D4D4D4;
+  --border: #555555;
+  --muted: #808080;
+  --success: #86B99B;
+  --running: #87A9CA;
+  --warning: #D4B477;
+  --error: #C77C7C;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 280px;
+  line-height: 1.5;
+}
