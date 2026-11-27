@@ -1,24 +1,145 @@
+/* Operator world tokens (ADR 0002). Light is the designed theme; dark is a token remap. Colour carries state only. */
 :root {
-  color-scheme: dark;
-  --bg: #111111;
-  --fg: #D4D4D4;
-  --border: #555555;
-  --muted: #808080;
-  --success: #86B99B;
-  --running: #87A9CA;
-  --warning: #D4B477;
-  --error: #C77C7C;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
-  background: var(--bg);
-  color: var(--fg);
+  color-scheme: light;
+  --ground: #EDF0F3;
+  --panel: #FFFFFF;
+  --band: #111418;
+  --band-ink: #FFFFFF;
+  --band-ink-2: #B4BCC4;
+  --band-edge: #111418;
+  --ink: #15191E;
+  --ink-2: #4F5965;
+  --hairline: #D3D8DE;
+  --edge: #7D8792;
+  --state-in-service: #18713A;
+  --state-running: #1D5FB8;
+  --state-warning: #8A5300;
+  --state-error: #B3261E;
+  --state-unknown: #5F6975;
+  --selection: var(--ink);
+  --selection-ink: var(--panel);
+  --focus: var(--ink);
+  --band-focus: var(--band-ink);
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-data: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.4375rem;
+  --text-2xl: 1.75rem;
+  --weight-regular: 400;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --leading: 1.4286;
+  --leading-tight: 1.25;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --row: 2.25rem;
+  --rail: 13rem;
+  --band-height: 3rem;
+  --radius-control: 3px;
+  --radius-round: 999px;
+  --shadow-overlay: 0 8px 24px rgb(17 20 24 / 0.18), 0 2px 6px rgb(17 20 24 / 0.1);
+  --duration-fast: 150ms;
+  --duration: 200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Legacy names: kept so the pre-redesign views render until DCK-011 onward replace them. */
+  --bg: var(--ground);
+  --fg: var(--ink);
+  --border: var(--edge);
+  --muted: var(--ink-2);
+  --success: var(--state-in-service);
+  --running: var(--state-running);
+  --warning: var(--state-warning);
+  --error: var(--state-error);
 }
 
-* {
-  box-sizing: border-box;
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ground: #121519;
+    --panel: #1A1E23;
+    --band: #050607;
+    --band-ink: #FFFFFF;
+    --band-ink-2: #A7B0B9;
+    --band-edge: #2F363D;
+    --ink: #E6EAEE;
+    --ink-2: #A3ADB7;
+    --hairline: #2C333A;
+    --edge: #69737E;
+    --state-in-service: #4CC37C;
+    --state-running: #78AEFF;
+    --state-warning: #E3A63C;
+    --state-error: #FF8A80;
+    --state-unknown: #9BA5AF;
+    --shadow-overlay: 0 8px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.4);
+  }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --duration-fast: 0ms; --duration: 0ms; }
+  * { scroll-behavior: auto; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--ground); scrollbar-color: var(--edge) var(--ground); }
 
 body {
   margin: 0;
   min-width: 280px;
-  line-height: 1.5;
+  font: var(--weight-regular) var(--text-base) / var(--leading) var(--font-ui);
+  color: var(--ink);
+  background: var(--ground);
+  caret-color: var(--ink);
+  accent-color: var(--ink);
 }
+
+h1, h2, h3 { line-height: var(--leading-tight); text-wrap: balance; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+::selection { background: var(--selection); color: var(--selection-ink); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* Monospace is for data identifiers only (#seq, IDs, commits, timestamps). */
+.data { font-family: var(--font-data); font-size: 0.93em; font-variant-numeric: tabular-nums slashed-zero; }
+.num { font-variant-numeric: tabular-nums; }
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2rem;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--edge);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+.button:hover { border-color: var(--ink); }
+.button:disabled { border-color: var(--hairline); color: var(--ink-2); cursor: default; }
+.button-quiet { min-inline-size: 2rem; justify-content: center; padding: 0; border-color: transparent; background: transparent; }
+.button-quiet:hover { border-color: var(--edge); }
