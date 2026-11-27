@@ -1,0 +1,5 @@
+{
+  "buildPath": "code",
+  "telemetry": false,
+  "hook": { "enabled": false }
+}
