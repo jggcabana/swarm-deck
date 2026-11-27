@@ -5,6 +5,13 @@ import { Agent, AgentStatus, agentKey, Attempt, attemptKey, emptyProjection, Pro
 const terminal = (task: Task): boolean => ['completed', 'failed', 'cancelled'].includes(task.status);
 const live = (attempt: Attempt): boolean => attempt.status === 'leased' || attempt.status === 'running';
 const statuses: AgentStatus[] = ['idle', 'initializing', 'busy', 'awaiting approval', 'blocked', 'stalled', 'failed', 'offline'];
+function refreshOwner(state: ProjectionState, machineId: string, agentId: string): void {
+  const owner = state.agents.get(agentKey(machineId, agentId));
+  if (!owner) return;
+  owner.activeAttempt = [...state.attempts].find(([key, attempt]) => live(attempt) &&
+    attempt.machineId === machineId && attempt.agentId === agentId && state.tasks.get(attempt.taskId)?.currentAttempt === key)?.[0];
+  owner.status = owner.workerState === 'offline' ? 'offline' : owner.activeAttempt ? 'busy' : 'idle';
+}
 
 function diagnostic(state: ProjectionState, code: string, reason: string, sequence?: number): ProjectionState {
   return { ...state, diagnostics: [...state.diagnostics, { code, reason, sequence }] };
@@ -63,7 +70,8 @@ function project(state: ProjectionState, event: RelayEvent): void {
     'ApprovalRequested', 'ApprovalResolved', 'PolicyViolationDetected'].includes(event.eventType);
   const taskScoped = taskOnly || event.eventType.startsWith('Task') || event.eventType === 'ResultRejected';
   // Optional correlation IDs do not by themselves announce entities or their lifecycle.
-  if (event.machineId && !taskOnly) {
+  const commanderSend = event.eventType === 'AgentMessageSent' && event.payload.senderId === 'commander';
+  if (event.machineId && !taskOnly && !commanderSend && event.eventType !== 'MessageAcknowledged') {
     if (!state.machines.has(event.machineId)) state.machines.set(event.machineId, { id: event.machineId, status: 'unknown', capabilities: [] });
     if (event.agentId && event.eventType !== 'MachineRegistered' && event.eventType !== 'MachineDisconnected') {
       const key = agentKey(event.machineId, event.agentId);
@@ -77,17 +85,14 @@ function project(state: ProjectionState, event: RelayEvent): void {
   }
   const key = event.taskId && event.attemptId ? attemptKey(event.taskId, event.attemptId) : undefined;
   const attempt = key ? state.attempts.get(key) : undefined;
-  if (attempt) attempt.events.push(event);
+  if (attempt && event.eventType !== 'MessageAcknowledged') attempt.events.push(event);
   const current = !!attempt && live(attempt) && task?.currentAttempt === key &&
     attempt.machineId === event.machineId && attempt.agentId === event.agentId;
   const release = (status: Attempt['status']): void => {
     if (attempt && current) {
       attempt.status = status;
       attempt.finishedAt = event.timestamp;
-      if (agent && agent.activeAttempt === key) {
-        delete agent.activeAttempt;
-        agent.status = agent.workerState === 'offline' ? 'offline' : 'idle';
-      }
+      refreshOwner(state, attempt.machineId, attempt.agentId);
     }
   };
   const retireTask = (status: Attempt['status']): void => {
@@ -95,11 +100,7 @@ function project(state: ProjectionState, event: RelayEvent): void {
     if (active && live(active)) {
       active.status = status;
       active.finishedAt = event.timestamp;
-      const owner = state.agents.get(agentKey(active.machineId, active.agentId));
-      if (owner && owner.activeAttempt === task!.currentAttempt) {
-        delete owner.activeAttempt;
-        owner.status = owner.workerState === 'offline' ? 'offline' : 'idle';
-      }
+      refreshOwner(state, active.machineId, active.agentId);
     }
   };
   switch (event.eventType) {
@@ -114,6 +115,7 @@ function project(state: ProjectionState, event: RelayEvent): void {
       agent!.role = event.payload.role;
       agent!.runtime = event.payload.runtime;
       agent!.capabilities = event.payload.capabilities;
+      agent!.leaseCapacity = event.payload.leaseCapacity ?? 1;
       if (agent!.status === 'initializing') agent!.status = 'idle';
       break;
     case 'HeartbeatReceived': {
@@ -124,9 +126,20 @@ function project(state: ProjectionState, event: RelayEvent): void {
       machine.resources = { cpuPercent: event.payload.cpuPercent ?? null, ramPercent: event.payload.ramPercent ?? null,
         simulated: event.payload.simulated, asOf: event.timestamp };
       if (agent) agent.lastHeartbeat = event.timestamp;
+      if (agent && event.payload.load) {
+        agent.load = event.payload.load;
+        agent.loadAsOf = event.timestamp;
+      }
       if (current && event.payload.renewal?.leaseId === attempt!.leaseId &&
         compareUtcTimestamps(event.payload.renewal.expiresAt, attempt!.expiresAt) >= 0) {
         attempt!.expiresAt = event.payload.renewal.expiresAt;
+      }
+      for (const renewal of event.payload.renewals ?? []) {
+        const renewalKey = attemptKey(renewal.taskId, renewal.attemptId);
+        const owned = state.attempts.get(renewalKey);
+        if (owned && live(owned) && state.tasks.get(renewal.taskId)?.currentAttempt === renewalKey &&
+          owned.machineId === event.machineId && owned.agentId === event.agentId && owned.leaseId === renewal.leaseId &&
+          compareUtcTimestamps(renewal.expiresAt, owned.expiresAt) >= 0) owned.expiresAt = renewal.expiresAt;
       }
       break;
     }
@@ -156,6 +169,7 @@ function project(state: ProjectionState, event: RelayEvent): void {
       task!.title = event.payload.title;
       task!.dependsOn = event.payload.dependsOn;
       task!.requiredCapabilities = event.payload.requiredCapabilities;
+      task!.boardRef = event.payload.boardRef;
       break;
     case 'TaskAssigned': {
       if (terminal(task!) || state.attempts.has(key!)) break;
@@ -167,6 +181,7 @@ function project(state: ProjectionState, event: RelayEvent): void {
       delete task!.reason;
       delete task!.progressPercent;
       delete task!.summary;
+      delete task!.subagentId;
       agent!.activeAttempt = key;
       agent!.lastProgress = event.timestamp;
       agent!.status = 'busy';
@@ -181,6 +196,7 @@ function project(state: ProjectionState, event: RelayEvent): void {
     case 'TaskProgressReported':
       if (current && !terminal(task!)) {
         task!.summary = event.payload.summary; task!.progressPercent = event.payload.progressPercent ?? null;
+        task!.subagentId = event.payload.subagentId;
         attempt!.lastProgress = event.timestamp; agent!.lastProgress = event.timestamp;
       }
       break;
@@ -215,6 +231,10 @@ function project(state: ProjectionState, event: RelayEvent): void {
       break;
     case 'ResultRejected': state.rejectedResults.push(event); break;
     case 'AgentMessageSent': state.messages.push(event); break;
+    case 'MessageAcknowledged':
+      if (!state.acknowledgements.some(ack => ack.payload.messageId === event.payload.messageId &&
+        ack.payload.recipientId === event.payload.recipientId)) state.acknowledgements.push(event);
+      break;
     case 'PolicyViolationDetected': state.violations.push(event); break;
     case 'ApprovalRequested': {
       const old = state.approvals.get(event.payload.approvalId);

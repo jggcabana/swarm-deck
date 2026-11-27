@@ -67,3 +67,27 @@ export function fleetUsage(state: ProjectionState, clock: ReplayClock) {
     missingAgents: readings.filter(r => r.freshness === 'missing').length,
     staleAgents: readings.filter(r => r.freshness === 'stale').length, asOf: state.asOf };
 }
+
+/** Lease authority comes from current live attempts, never the reported load counts. */
+export function agentFleet(state: ProjectionState, machineId: string, agentId: string) {
+  const agent = state.agents.get(agentKey(machineId, agentId));
+  const activeLeases = [...state.attempts].filter(([key, attempt]) =>
+    attempt.machineId === machineId && attempt.agentId === agentId &&
+    (attempt.status === 'leased' || attempt.status === 'running') && state.tasks.get(attempt.taskId)?.currentAttempt === key)
+    .map(([, attempt]) => attempt);
+  return { leaseCapacity: agent?.leaseCapacity ?? 1, activeLeases,
+    load: agent?.load ?? null, loadAsOf: agent?.loadAsOf ?? null,
+    idleWithWork: { value: activeLeases.length > 0 && agent?.load?.activeSubagents === 0, label: 'idle-with-work (heuristic)' } };
+}
+
+export function messageReceipts(state: ProjectionState) {
+  return state.messages.map(message => {
+    // Broadcast audience membership is not in the event contract; expose observed receipts only.
+    const acknowledgements = message.payload.messageId === undefined ? [] : state.acknowledgements
+      .filter(ack => ack.payload.messageId === message.payload.messageId &&
+        (message.payload.recipientType === 'broadcast' || ack.payload.recipientId === message.payload.recipientId))
+      .map(ack => ({ recipientId: ack.payload.recipientId, acknowledgedAt: ack.timestamp }));
+    return { message, acknowledgements,
+      acknowledged: message.payload.messageId === undefined || message.payload.recipientType === 'broadcast' ? null : acknowledgements.length > 0 };
+  });
+}
