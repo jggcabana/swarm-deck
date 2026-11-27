@@ -31,10 +31,14 @@ describe('recorded Relay runs', () => {
 
   it('replays the REL-018 fleet recording without rejections and matches its provenance', () => {
     const scenario = load('fleet');
-    const provenance = (scenario.metadata as unknown as { source: { eventCount: number } }).source;
+    const source = (scenario.metadata as unknown as { source: Record<string, unknown> }).source;
+    // Literals copied from SwarmRelay main:demo/recordings/fleet/provenance.json, not from this file.
+    expect(source).toMatchObject({ commit: 'ddc9d696f9ba288a6d93e81e2269d7f0a7cbd07f', assignment: 'REL-018',
+      eventsSha256: '43dd0a9befda0575a44877151a2f05402c688210d6f25ae8177118fe66d2ec17' });
+    expect(scenario.events).toHaveLength(148);
+    expect(new Set(scenario.events.map(e => e.streamId))).toEqual(new Set(['2820001ea7bd42d798de019c0b2b9e3a']));
     const state = replay(scenario);
     expect(state.lastSequence).toBe(148);
-    expect(provenance.eventCount).toBe(148);
     expect(state.diagnostics).toEqual([]);
     expect(tally(state.machines.values())).toEqual({ online: 2 });
     expect([...state.agents.values()].map(a => [a.id, a.role, a.leaseCapacity, a.status])).toEqual([
