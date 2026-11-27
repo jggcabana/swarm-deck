@@ -24,7 +24,7 @@ import { DeckViews } from '../../shared/ui/view-selectors';
               <span class="status" [attr.data-status]="agent.status">{{ agent.status }}</span>
               @if (agent.status === 'stalled') { <p role="status">Warning: no task progress. Machine heartbeat: {{ machine.status }}.</p> }
               @if (agent.reason) { <p>{{ agent.reason }}</p> }
-              @if (agent.workerState) { <span> / worker {{ agent.workerState }}</span> }
+              @if (agent.workerState) { <p>Worker state: {{ agent.workerState }}</p> }
             <p>Usage: {{ agent.usageBand }} / {{ agent.usage.windowPercent === null ? 'unknown' : agent.usage.windowPercent + '%' }}
                 / {{ agent.usage.source }} / {{ agent.usage.freshness }}</p>
               <p>Tokens in / out: {{ agent.usage.inputTokens ?? 'unknown' }} / {{ agent.usage.outputTokens ?? 'unknown' }}.

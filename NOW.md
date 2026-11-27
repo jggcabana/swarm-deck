@@ -1,7 +1,7 @@
 # NOW
 updated: 2026-11-27   by: orchestrator
-assignment: DCK-004 (docs/assignments/DCK-004.md)
-branch: feat/dck-004-failure-states   base: main after DCK-003 merge
+assignment: DCK-005 (docs/assignments/DCK-005.md), not started
+branch: main
 state: in-progress
 
 ## Done this assignment
@@ -10,13 +10,14 @@ state: in-progress
 
 ## Next (in order)
 
-1. DCK-004 failure and approval states. Also: enrich public/demo/scenario.json to the plan topology (controller plus 3 machines, about 6-8 distinctly named agents, several tasks with dependencies, handoff MessageSent events, stall while the heartbeat stays healthy, disconnect and requeue, usage exhausted, one approval pending mid-run then resolved). Make Communications show a readable chronological feed, including lifecycle events or enough message events that it is never empty mid-run. Move the freshness thresholds to the injected config. Type the communications filter target.
 
 ## Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-27: DCK-004 accepted by independent review (no P1 or P2; 140 tests) and the orchestrator browser check (105-event, 3-machine, 7-agent replay; stall, offline, requeue, exhaustion, approval pending then resolved, Communications populated). The orchestrator fixed inline the orphaned '/ worker' label, now 'Worker state:'. Merged.
 
 - 2026-11-27: DCK-004 scope expansion approved: public/demo/** for the scenario enrichment, and src/app/app.* for injecting view config. The brief body anticipated scenario edits but omitted the path. Reversible.
 
