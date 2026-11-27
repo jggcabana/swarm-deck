@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-27   by: orchestrator
+updated: 2026-11-27T12:05+08:00   by: orchestrator
 assignment: DCK-005 (docs/assignments/DCK-005.md), not started
 branch: main
-state: in-progress
+state: paused after milestone
 
 ## Done this assignment
 
@@ -10,6 +10,9 @@ state: in-progress
 
 ## Next (in order)
 
+1. Paused at the owner's request after the Saturday-evening milestone. See swarm-relay docs/handoffs/SESSION-2026-11-27-b.md.
+2. DCK-005 labeled static build and local smoke.
+3. DCK-006 replay the recorded Relay run (swarm-relay demo/recordings/events.jsonl at source 326b354). Refresh the contract copy (additive exhausted, error codes) and handle the deferred reducer P3s.
 
 ## Open questions / decisions (recommended default in brackets)
 
