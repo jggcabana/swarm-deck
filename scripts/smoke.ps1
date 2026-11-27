@@ -83,6 +83,14 @@ http.createServer((req, res) => {
         [string]::IsNullOrWhiteSpace($scenario.metadata.label) -or -not $scenario.events.Count) {
         throw 'Synthetic scenario check failed.'
     }
+    foreach ($recorded in 'demo/fleet.json', 'demo/recovery.json') {
+        $run = Invoke-RestMethod -Uri ([uri]::new($base, $recorded)) -TimeoutSec 10
+        if ($run.metadata.synthetic -ne $false -or $run.metadata.label -notmatch '^Recorded Relay run @ [0-9a-f]{7} ' -or
+            $run.events.Count -ne $run.metadata.source.eventCount) {
+            throw "Recorded scenario check failed: $recorded"
+        }
+        Write-Host "PASS: recorded scenario '$($run.metadata.label)' ($($run.events.Count) events)."
+    }
     Write-Host "PASS: static page, $($assets.Count) assets, scenario '$($scenario.metadata.label)' ($($scenario.events.Count) events)."
 } finally {
     if ($server) {
