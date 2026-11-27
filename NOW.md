@@ -1,7 +1,7 @@
 # NOW
 updated: 2026-11-27   by: orchestrator
-assignment: DCK-002 (docs/assignments/DCK-002.md)
-branch: feat/dck-002-replay-engine   base: main after DCK-001 merge
+assignment: DCK-003 (docs/assignments/DCK-003.md)
+branch: feat/dck-003-views   base: main after DCK-002 merge
 state: in-progress
 
 ## Done this assignment
@@ -10,13 +10,15 @@ state: in-progress
 
 ## Next (in order)
 
-1. DCK-002 replay engine (in review). DCK-003 views, which also wire the replay controls, state and scenario label into the root header. DCK-004 failure states. DCK-005 labeled static build. DCK-006 recorded Relay run.
+1. DCK-003 views. Also wire the replay controls, state and scenario label into the root header, and take two DCK-002 review P3s: avoid the per-change deep clone in replay-source.ts projection, and guard nextDelay against an unparseable timestamp (NaN). DCK-004 failure states. DCK-005 labeled static build. DCK-006 recorded Relay run.
 
 ## Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-27: DCK-002 accepted by independent review (no P1 or P2; 127 tests, 27 scenario events validate). Merged. Two code P3s moved to DCK-003, within its src/app/features/** paths. Pre-approved scope for DCK-003: src/app/features/replay/** for those P3s.
 
 - 2026-11-27: DCK-002 header wiring (replay state and scenario label in the root shell) moved to DCK-003, which owns src/app/app.*. Rejected expanding DCK-002 scope because DCK-003 edits those files next anyway. Reversible.
 
