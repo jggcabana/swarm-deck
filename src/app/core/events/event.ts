@@ -17,7 +17,7 @@ export interface Usage {
 export interface Payloads {
   MachineRegistered: { name: string; capabilities: string[] };
   AgentRegistered: { role: string; runtime: string; capabilities: string[] };
-  HeartbeatReceived: { cpuPercent?: number | null; ramPercent?: number | null; simulated: boolean;
+  HeartbeatReceived: { cpuPercent?: number | null; ramPercent?: number | null; simulated: boolean; exhausted?: boolean;
     renewal?: { leaseId: string; expiresAt: string } };
   MachineDisconnected: { reason: string };
   AgentStatusChanged: { status: string; reason?: string };

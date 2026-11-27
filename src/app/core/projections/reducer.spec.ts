@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { reduceEvent } from './reducer';
 import { agentKey, attemptKey, emptyProjection, ProjectionState } from './state';
-import { agentStatus, agentUsage, fleetKpis, fleetUsage, ReplayClock } from './selectors';
+import { agentStatus, agentUsage, fleetKpis, fleetUsage, machineStatus, ReplayClock } from './selectors';
 
 const fixtures: { name: string; event: Record<string, unknown> }[] = JSON.parse(readFileSync('docs/contracts/fixtures/valid.json', 'utf8'));
 const clock: ReplayClock = { now: Date.parse('2026-11-28T09:00:20Z'), heartbeatTimeoutMs: 60_000, stallTimeoutMs: 30_000, usageStaleMs: 60_000 };
@@ -19,6 +19,11 @@ function active(): ProjectionState {
 function append(state: ProjectionState, name: string, changes: Record<string, unknown> = {}) {
   return reduceEvent(state, wire(name, state.lastSequence + 1, changes));
 }
+// Cursor/audit history may advance for rejected telemetry; business authority must not.
+function authority(state: ProjectionState) {
+  return { tasks: state.tasks, agents: state.agents,
+    attempts: new Map([...state.attempts].map(([key, { events, ...attempt }]) => [key, attempt])) };
+}
 
 describe('ordered pure event projection', () => {
   it('replays every valid fixture with contiguous synthetic identities and derives counts from entities', () => {
@@ -29,11 +34,6 @@ describe('ordered pure event projection', () => {
         intervalStart: '2026-11-28T09:01:12Z', intervalEnd: '2026-11-28T09:02:12Z' } } : {};
       state = reduceEvent(state, wire(f.name, i + 1, changes));
       expect(state.lastSequence).toBe(i + 1);
-      const kpis = fleetKpis(state, clock);
-      expect(Object.values(kpis.machines).reduce((a, b) => a + b, 0)).toBe(state.machines.size);
-      expect(Object.values(kpis.agents).reduce((a, b) => a + b, 0)).toBe(state.agents.size);
-      for (const [status, value] of Object.entries(kpis.tasks)) expect(value).toBe([...state.tasks.values()].filter(t => t.status === status).length);
-      expect(kpis.pendingApprovals).toBe([...state.approvals.values()].filter(a => !a.resolution).length);
     });
     expect(state.messages).toHaveLength(1);
     expect(state.violations).toHaveLength(1);
@@ -41,6 +41,49 @@ describe('ordered pure event projection', () => {
     expect(state.controls).toHaveLength(1);
     expect(state.tasks.get('WEB-002')?.status).toBe('completed');
     expect(state.diagnostics.some(d => d.code === 'skip-unknown-event')).toBe(true);
+    // The last heartbeat restores machine connectivity. Completion released the agent;
+    // later failed/expired/cancelled telemetry cannot overturn the completed task.
+    const expectedMachines = [['desktop-01', 'online']];
+    const expectedAgents = [[owner, 'idle']];
+    expect([...state.machines].map(([id, machine]) => [id, machineStatus(machine, clock)])).toEqual(expectedMachines);
+    expect([...state.agents].map(([id, agent]) => [id, agentStatus(state, agent, clock)])).toEqual(expectedAgents);
+    const kpis = fleetKpis(state, clock);
+    expect(kpis).toEqual({
+      asOf: '2026-11-28T09:00:12Z',
+      machines: { online: 1, offline: 0, unknown: 0 },
+      agents: { idle: 1, initializing: 0, busy: 0, 'awaiting approval': 0, blocked: 0, stalled: 0, failed: 0, offline: 0 },
+      tasks: { queued: 0, leased: 0, running: 0, blocked: 0, 'awaiting approval': 0, completed: 1, failed: 0, cancelled: 0 },
+      pendingApprovals: 0, messages: 1, utilization: { busy: 0, online: 1, value: 0, label: '0/1' },
+    });
+    for (const [status, value] of Object.entries(kpis.machines)) expect(value).toBe(expectedMachines.filter(([, s]) => s === status).length);
+    for (const [status, value] of Object.entries(kpis.agents)) expect(value).toBe(expectedAgents.filter(([, s]) => s === status).length);
+  });
+  it.each(['task-started', 'task-lease-expired'])('fences stale leaseId on %s for a live leased attempt', name => {
+    const state = replay(['machine-registered', 'agent-registered', 'simulated-heartbeat', 'task-created', 'task-assigned']);
+    expect(state.tasks.get('WEB-002')?.status).toBe('leased');
+    const next = append(state, name, { payload: { leaseId: 'stale-lease', willRetry: true } });
+    expect(authority(next)).toEqual(authority(state));
+    expect(next.lastSequence).toBe(state.lastSequence + 1);
+    expect(next.attempts.get(firstAttempt)?.events).toHaveLength(state.attempts.get(firstAttempt)!.events.length + 1);
+  });
+  it.each(['heartbeat-lease-renewal', 'task-completed'])('fences %s after live supersession', name => {
+    const liveState = active();
+    expect(liveState.attempts.get(firstAttempt)?.status).toBe('running');
+    const secondAttempt = attemptKey('WEB-002', 'attempt-002-02');
+    const state = append(liveState, 'task-assigned', { attemptId: 'attempt-002-02', agentId: 'replacement',
+      payload: { leaseId: 'lease-002-02', expiresAt: '2026-11-28T09:02:12Z' } });
+    expect(state.attempts.get(firstAttempt)?.status).toBe('superseded');
+    expect(state.agents.get(owner)?.activeAttempt).toBeUndefined();
+    expect(state.agents.get(owner)?.status).toBe('idle');
+    expect(state.agents.get(agentKey('desktop-01', 'replacement'))?.activeAttempt).toBe(secondAttempt);
+    const changes = name === 'heartbeat-lease-renewal' ? { payload: { simulated: false,
+      renewal: { leaseId: 'lease-002-01', expiresAt: '2026-11-28T09:03:12Z' } } } : {};
+    // Renewal is later than BOTH stored expiries: only fencing can reject it.
+    const next = append(state, name, changes);
+    expect(authority(next)).toEqual(authority(state));
+    expect(next.attempts.get(firstAttempt)?.expiresAt).toBe('2026-11-28T09:01:12Z');
+    expect(next.attempts.get(secondAttempt)?.expiresAt).toBe('2026-11-28T09:02:12Z');
+    expect(next.lastSequence).toBe(state.lastSequence + 1);
   });
   it('leaves the original state and caller event untouched and replays deterministically', () => {
     const previous = active();

@@ -38,7 +38,7 @@ const commit: Check = v => typeof v === 'string' && /^(?:[0-9a-f]{40}|[0-9a-f]{6
 const schemas: Record<EventType, { ids: string[]; fields: Record<string, Check> }> = {
   MachineRegistered: { ids: ['machineId'], fields: { name: text, capabilities: strings } },
   AgentRegistered: { ids: ['machineId', 'agentId'], fields: { role: text, runtime: text, capabilities: strings } },
-  HeartbeatReceived: { ids: ['machineId'], fields: { cpuPercent: measurement(percent), ramPercent: measurement(percent), simulated: boolean,
+  HeartbeatReceived: { ids: ['machineId'], fields: { cpuPercent: measurement(percent), ramPercent: measurement(percent), simulated: boolean, exhausted: optional(boolean),
     renewal: optional(shape({ leaseId: text, expiresAt: utcTimestamp })) } },
   MachineDisconnected: { ids: ['machineId'], fields: { reason: text } },
   AgentStatusChanged: { ids: ['machineId', 'agentId'], fields: { status: text, reason: optional(text) } },
