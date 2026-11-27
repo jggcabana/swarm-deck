@@ -1,7 +1,7 @@
 # NOW
 updated: 2026-11-27   by: orchestrator
-assignment: DCK-003 (docs/assignments/DCK-003.md)
-branch: feat/dck-003-views   base: main after DCK-002 merge
+assignment: DCK-004 (docs/assignments/DCK-004.md)
+branch: feat/dck-004-failure-states   base: main after DCK-003 merge
 state: in-progress
 
 ## Done this assignment
@@ -10,13 +10,15 @@ state: in-progress
 
 ## Next (in order)
 
-1. DCK-003 views. Also wire the replay controls, state and scenario label into the root header, and take two DCK-002 review P3s: avoid the per-change deep clone in replay-source.ts projection, and guard nextDelay against an unparseable timestamp (NaN). DCK-004 failure states. DCK-005 labeled static build. DCK-006 recorded Relay run.
+1. DCK-004 failure and approval states. Also: enrich public/demo/scenario.json to the plan topology (controller plus 3 machines, about 6-8 distinctly named agents, several tasks with dependencies, handoff MessageSent events, stall while the heartbeat stays healthy, disconnect and requeue, usage exhausted, one approval pending mid-run then resolved). Make Communications show a readable chronological feed, including lifecycle events or enough message events that it is never empty mid-run. Move the freshness thresholds to the injected config. Type the communications filter target.
 
 ## Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-27: DCK-003 accepted by independent review (no P1 or P2; 131 tests). The orchestrator's browser check PASSED for replay, KPIs, topology and task/lease history, but found two demo gaps: Communications is empty at the end of the replay, and the scenario is thin (2 machines, 1 task, both agents named 'worker'). Both are added to DCK-004 scope, with the review P3s (literal freshness thresholds, untyped $any). Kept the honest 'fence unavailable' display until the contract carries the token. Merged. Reversible.
 
 - 2026-11-27: DCK-002 accepted by independent review (no P1 or P2; 127 tests, 27 scenario events validate). Merged. Two code P3s moved to DCK-003, within its src/app/features/** paths. Pre-approved scope for DCK-003: src/app/features/replay/** for those P3s.
 

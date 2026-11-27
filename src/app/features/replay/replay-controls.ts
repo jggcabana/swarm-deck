@@ -3,6 +3,15 @@ import { ReplaySource } from './replay-source';
 
 @Component({
   selector: 'app-replay-controls',
+  styles: `
+    :host { display: block; }
+    h2 { font-size: 1rem; }
+    [role=group] { display: flex; flex-wrap: wrap; gap: .5rem; }
+    button { font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--border); padding: .5rem .75rem; min-height: 44px; cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    button[aria-pressed=true] { border-color: var(--running); color: var(--running); }
+    button:focus-visible { outline: 2px solid var(--running); outline-offset: 3px; }
+  `,
   template: `
     <header>
       <h2>Replay controls</h2>

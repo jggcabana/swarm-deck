@@ -25,7 +25,8 @@ export class ReplaySource implements EventTransport {
   readonly connection = this.link.asReadonly();
   readonly playback = this.mode.asReadonly();
   readonly speed = this.rate.asReadonly();
-  readonly projection = computed(() => structuredClone(this.position().state));
+  /** Read-only by convention, like reducer selector inputs. Clone only at transport boundaries. */
+  readonly projection = computed(() => this.position().state);
   readonly cursor = computed(() => this.position().cursor);
   readonly sourceLabel: string;
   readonly synthetic: boolean;
@@ -93,8 +94,9 @@ export class ReplaySource implements EventTransport {
   }
   private nextDelay(): number {
     const cursor = this.cursor();
-    return cursor === 0 || cursor === this.total ? 0 :
-      Date.parse(this.scenario.events[cursor].timestamp) - Date.parse(this.scenario.events[cursor - 1].timestamp);
+    if (cursor === 0 || cursor === this.total) return 0;
+    const delay = Date.parse(this.scenario.events[cursor].timestamp) - Date.parse(this.scenario.events[cursor - 1].timestamp);
+    return Number.isFinite(delay) ? Math.max(0, delay) : 0;
   }
   private advance(): void {
     const event = this.scenario.events[this.cursor()];

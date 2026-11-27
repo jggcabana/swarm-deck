@@ -95,6 +95,34 @@ describe('static synthetic scenario', () => {
 });
 
 describe('deterministic replay transport', () => {
+  it('shares the immutable reducer projection between reads without cloning each update', () => {
+    const source = new ReplaySource(scenario());
+    source.step();
+    const first = source.projection();
+    expect(source.projection()).toBe(first);
+    source.step();
+    expect(source.projection()).not.toBe(first);
+    expect(first.lastSequence).toBe(1);
+    expect(source.projection().lastSequence).toBe(2);
+  });
+
+  it('never schedules a non-finite delay if timestamp parsing fails defensively', () => {
+    const clock = new FakeClock();
+    const source = new ReplaySource(scenario(), clock);
+    source.step();
+    const original = Date.parse;
+    const parse = vi.spyOn(Date, 'parse');
+    // Validation still parses normally; fail only the second parse of the next event
+    // (the delay calculation after reducer validation).
+    let calls = 0;
+    parse.mockImplementation(value => ++calls > 1 ? NaN : original(value));
+    try {
+      source.step();
+      source.play();
+      expect([...clock.jobs.values()].every(job => Number.isFinite(job.at))).toBe(true);
+    } finally { parse.mockRestore(); source.close(); }
+  });
+
   it('resets to an empty watermark and reproduces identical event order and final state', () => {
     const source = new ReplaySource(scenario());
     const sequences: number[] = [];

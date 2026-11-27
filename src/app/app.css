@@ -27,3 +27,19 @@ h1 {
   font-weight: 700;
   letter-spacing: 0.08em;
 }
+
+app-replay-controls { flex-basis: 100%; }
+nav { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
+a { color: var(--running); padding: .4rem; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+section { padding: 1.5rem; border-bottom: 1px solid var(--border); min-width: 0; }
+#overview, #tasks { grid-column: 1 / -1; }
+#topology { border-right: 1px solid var(--border); }
+:focus-visible { outline: 2px solid var(--running); outline-offset: 3px; }
+.skip { position: absolute; left: -10000px; }
+.skip:focus { left: 1rem; top: 1rem; background: var(--bg); }
+@media (max-width: 760px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  section { padding: 1rem; }
+  #topology { border-right: 0; }
+}
