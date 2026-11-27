@@ -1,8 +1,8 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: DCK-010 (design tokens and shared UI primitives)
-branch: feat/dck-010-tokens
-state: Deck MVP reached; operator UX redesign with Impeccable in progress (DCK-009 design merged; building DCK-010)
+assignment: DCK-011 (app shell, hash routing and route-strip replay bar)
+branch: feat/dck-011-shell
+state: Deck MVP reached; operator UX redesign with Impeccable in progress (DCK-009 and DCK-010 merged; building DCK-011)
 
 ## Done this assignment
 
@@ -19,6 +19,13 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: DCK-010 merged at 65b60a0. The independent review accepted it with no P0 to P2 findings. Impeccable audit 17/20; the detector found nothing; 293 tests pass.
+  - The diff was 969 lines against a budget of 600, which is 1.62x and over the 1.5x stop. The reviewer concurred that the overrun is justified (443 of the lines are specs), so this is not a self-approval.
+  - Implementer decisions accepted: --border is aliased to a 3:1 --edge token, focus and selection use ink, a neutral status tone was added, and the inspector output is named `closed` rather than the brief's `close`, to avoid shadowing a native DOM event.
+  - Orchestrator inline P3 fixes: the size floor on `.data`, the contrast of the meter track, and the UNKNOWN constant.
+  - Deferred to DCK-017: the tokens.spec completeness checks.
+  - Browser check: both themes render, with no console errors and no overflow. Reversible.
 
 - 2026-11-28: DCK-009 merged at 8fd05a4. The independent review accepted it with fixes and found no P1. The orchestrator fixed all three P2s before the merge: a blank CRLF line at the end of .gitignore, the review gates missing from the briefs, and expected_diff budgets that were too low. It also fixed the five P3s. Baseline critique: 19/40, Poor, with one P0 (the overview reads healthy while the fleet is not). Its findings are folded into the DCK-010 to DCK-017 acceptance. Reversible.
 
