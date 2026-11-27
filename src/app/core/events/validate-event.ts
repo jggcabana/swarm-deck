@@ -33,19 +33,42 @@ const verification: Check = v => Array.isArray(v) && v.every(leg =>
   shape({ command: text, status: oneOf('PASS', 'FAIL', 'NOT-RUN'), reason: optional(text) })(leg) &&
   (leg.status === 'PASS' || text(leg.reason)));
 const commit: Check = v => typeof v === 'string' && /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/.test(v);
+// Fleet strings are sanitized single lines, with the existing event-visible path rules.
+const pointer: Check = v => text(v) && typeof v === 'string' &&
+  !/[\x00-\x1f\x7f]/.test(v) && !/(?:[a-z]:[\\/]|\\|(?:^|[\s(])(?:\.{1,2}\/|\/(?!\s)|~\/)|https?:\/\/)/i.test(v) &&
+  !/(?:bearer\s+|(?:token|password|secret|api[_-]?key)\s*[:=])/i.test(v);
+const loadCount: Check = v => integer(v) && (v as number) <= 2147483647;
+const load: Check = v => shape({ activeSubagents: loadCount, assignedTasks: loadCount,
+  subagents: entries => Array.isArray(entries) && entries.every(shape({ subagentId: pointer, runtime: pointer, taskId: pointer, state: pointer })) &&
+    new Set(entries.map(entry => entry.subagentId)).size === entries.length })(v);
+const renewals: Check = v => Array.isArray(v) && v.every(shape({ leaseId: text, taskId: text, attemptId: text, expiresAt: utcTimestamp })) &&
+  new Set(v.map(entry => entry.leaseId)).size === v.length;
+const fleetMessageFields = ['messageId', 'senderId', 'type', 'taskId', 'boardRef', 'senderMachineId'];
+function fleetMessage(input: Record<string, unknown>, payload: Record<string, unknown>): boolean {
+  if (!fleetMessageFields.some(field => Object.hasOwn(payload, field))) return true;
+  if (!shape({ messageId: text, senderId: text, type: oneOf('WORK', 'QUESTION', 'STATUS'),
+    recipientType: oneOf('machine', 'commander', 'broadcast'), recipientId: pointer, summary: pointer,
+    taskId: optional(pointer), boardRef: optional(pointer), senderMachineId: optional(text) })(payload)) return false;
+  if (new TextEncoder().encode(payload['summary'] as string).length > 2048) return false;
+  if (payload['type'] === 'WORK' && payload['taskId'] === undefined && payload['boardRef'] === undefined) return false;
+  if (payload['recipientType'] !== 'machine' && payload['recipientId'] !== payload['recipientType']) return false;
+  if (payload['senderId'] === 'commander' && (input['machineId'] !== 'commander' || input['agentId'] !== 'commander')) return false;
+  return payload['senderMachineId'] === undefined || payload['senderMachineId'] === input['machineId'];
+}
 
 // Required IDs and recognized payload fields, directly transcribed from the frozen contract.
 const schemas: Record<EventType, { ids: string[]; fields: Record<string, Check> }> = {
   MachineRegistered: { ids: ['machineId'], fields: { name: text, capabilities: strings } },
-  AgentRegistered: { ids: ['machineId', 'agentId'], fields: { role: text, runtime: text, capabilities: strings } },
+  AgentRegistered: { ids: ['machineId', 'agentId'], fields: { role: text, runtime: text, capabilities: strings,
+    leaseCapacity: optional(v => positive(v) && (v as number) <= 16) } },
   HeartbeatReceived: { ids: ['machineId'], fields: { cpuPercent: measurement(percent), ramPercent: measurement(percent), simulated: boolean, exhausted: optional(boolean),
-    renewal: optional(shape({ leaseId: text, expiresAt: utcTimestamp })) } },
+    renewal: optional(shape({ leaseId: text, expiresAt: utcTimestamp })), renewals: optional(renewals), load: optional(load) } },
   MachineDisconnected: { ids: ['machineId'], fields: { reason: text } },
   AgentStatusChanged: { ids: ['machineId', 'agentId'], fields: { status: text, reason: optional(text) } },
-  TaskCreated: { ids: ['taskId'], fields: { title: text, dependsOn: strings, requiredCapabilities: strings } },
+  TaskCreated: { ids: ['taskId'], fields: { title: text, dependsOn: strings, requiredCapabilities: strings, boardRef: optional(pointer) } },
   TaskAssigned: { ids: ['machineId', 'agentId', 'taskId', 'attemptId'], fields: { leaseId: text, expiresAt: utcTimestamp } },
   TaskStarted: { ids: ['machineId', 'agentId', 'taskId', 'attemptId'], fields: { leaseId: text } },
-  TaskProgressReported: { ids: ['machineId', 'agentId', 'taskId', 'attemptId'], fields: { summary: text, progressPercent: measurement(percent) } },
+  TaskProgressReported: { ids: ['machineId', 'agentId', 'taskId', 'attemptId'], fields: { summary: text, progressPercent: measurement(percent), subagentId: optional(pointer) } },
   TaskCompleted: { ids: ['machineId', 'agentId', 'taskId', 'attemptId'], fields: { summary: text, headCommit: optional(commit), verification } },
   TaskFailed: { ids: ['machineId', 'agentId', 'taskId', 'attemptId'], fields: { reason: text, retryable: boolean } },
   TaskPoisoned: { ids: ['taskId'], fields: { attempts: positive, lastReason: text } },
@@ -57,6 +80,7 @@ const schemas: Record<EventType, { ids: string[]; fields: Record<string, Check> 
   TaskRequeued: { ids: ['taskId'], fields: { reason: text } },
   TaskCancelled: { ids: ['taskId'], fields: { reason: text } },
   AgentMessageSent: { ids: ['machineId', 'agentId'], fields: { recipientType: text, recipientId: text, summary: text } },
+  MessageAcknowledged: { ids: [], fields: { messageId: text, recipientId: text } },
   ApprovalRequested: { ids: ['taskId'], fields: { approvalId: text, category: text, summary: text, impact: text, simulated: optional(boolean) } },
   ApprovalResolved: { ids: ['taskId'], fields: { approvalId: text, decision: text, operatorId: text, simulated: optional(boolean) } },
   PolicyViolationDetected: { ids: ['taskId'], fields: { ruleId: text, summary: text, severity: text } },
@@ -89,6 +113,18 @@ export function validateEvent(input: unknown): ValidationResult {
   }
   if (type === 'HeartbeatReceived' && payload['renewal'] !== undefined) {
     for (const id of ['agentId', 'taskId', 'attemptId']) if (!text(input[id])) return fail('invalid-payload', `Renewal requires ${id}`);
+  }
+  if (type === 'HeartbeatReceived' && payload['renewals'] !== undefined) {
+    if (payload['renewal'] !== undefined) return fail('invalid-payload', 'Heartbeat cannot combine renewal forms');
+    if (!text(input['agentId'])) return fail('invalid-payload', 'Plural renewals require agentId');
+  }
+  if (type === 'AgentMessageSent' && !fleetMessage(input, payload)) return fail('invalid-payload', 'Invalid fleet message');
+  if (type === 'MessageAcknowledged') {
+    const commander = payload['recipientId'] === 'commander';
+    if (commander ? input['machineId'] != null || input['agentId'] != null :
+      !text(input['machineId']) || !text(input['agentId']) || input['machineId'] !== payload['recipientId']) {
+      return fail('invalid-payload', 'Invalid acknowledgement context');
+    }
   }
   if (type === 'UsageReported') {
     if (compareUtcTimestamps(payload['intervalStart'] as string, payload['intervalEnd'] as string) >= 0) return fail('invalid-payload', 'Usage interval must increase');

@@ -1,4 +1,4 @@
-import { Payloads, RelayEvent, Usage, WorkerState } from '../events/event';
+import { AgentLoad, Payloads, RelayEvent, Usage, WorkerState } from '../events/event';
 
 export type MachineStatus = 'online' | 'offline' | 'unknown';
 export type AgentStatus = 'idle' | 'initializing' | 'busy' | 'awaiting approval' | 'blocked' | 'stalled' | 'failed' | 'offline';
@@ -13,11 +13,13 @@ export interface Agent {
   role?: string; runtime?: string; capabilities: string[]; activeAttempt?: string;
   reason?: string; lastHeartbeat?: string; lastProgress?: string;
   control?: Payloads['ControlIssued'];
+  leaseCapacity?: number; load?: AgentLoad; loadAsOf?: string;
 }
 export interface Task {
   id: string; status: TaskStatus; title?: string; dependsOn: string[]; requiredCapabilities: string[];
   currentAttempt?: string; reason?: string; progressPercent?: number | null; summary?: string;
   approvalResumeStatus?: TaskStatus; deadline?: string; poisonAttempts?: number;
+  boardRef?: string; subagentId?: string;
 }
 export interface Attempt {
   id: string; taskId: string; machineId: string; agentId: string; leaseId: string; expiresAt: string;
@@ -40,6 +42,7 @@ export interface ProjectionState {
   machines: Map<string, Machine>; agents: Map<string, Agent>; tasks: Map<string, Task>;
   attempts: Map<string, Attempt>; approvals: Map<string, Approval>; usage: Map<string, UsageReport[]>;
   messages: Extract<RelayEvent, { eventType: 'AgentMessageSent' }>[];
+  acknowledgements: Extract<RelayEvent, { eventType: 'MessageAcknowledged' }>[];
   controls: Extract<RelayEvent, { eventType: 'ControlIssued' }>[];
   violations: Extract<RelayEvent, { eventType: 'PolicyViolationDetected' }>[];
   rejectedResults: Extract<RelayEvent, { eventType: 'ResultRejected' }>[];
@@ -50,5 +53,5 @@ export const attemptKey = (taskId: string, attemptId: string): string => JSON.st
 export function emptyProjection(): ProjectionState {
   return { streamId: null, lastSequence: 0, asOf: null, seenIds: new Map(), seenSequences: new Map(), gap: null,
     snapshotRequired: false, diagnostics: [], machines: new Map(), agents: new Map(), tasks: new Map(), attempts: new Map(),
-    approvals: new Map(), usage: new Map(), messages: [], controls: [], violations: [], rejectedResults: [] };
+    approvals: new Map(), usage: new Map(), messages: [], acknowledgements: [], controls: [], violations: [], rejectedResults: [] };
 }
