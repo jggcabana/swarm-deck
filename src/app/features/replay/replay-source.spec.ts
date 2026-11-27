@@ -1,0 +1,225 @@
+import { readFileSync } from 'node:fs';
+import { TestBed } from '@angular/core/testing';
+import { RelayEvent } from '../../core/events/event';
+import { validateEvent } from '../../core/events/validate-event';
+import { agentKey, attemptKey } from '../../core/projections/state';
+import { ReplayClock, TransportSnapshot } from '../../core/transports/event-transport';
+import { ReplayControls } from './replay-controls';
+import { ReplaySource } from './replay-source';
+import { loadScenario, parseScenario } from './scenario';
+
+class FakeClock implements ReplayClock {
+  time = 0;
+  id = 0;
+  jobs = new Map<number, { at: number; callback: () => void }>();
+  now(): number { return this.time; }
+  schedule(callback: () => void, delayMs: number): number {
+    const id = ++this.id;
+    this.jobs.set(id, { at: this.time + delayMs, callback });
+    return id;
+  }
+  cancel(handle: unknown): void { this.jobs.delete(handle as number); }
+  advance(ms: number): void {
+    const end = this.time + ms;
+    for (;;) {
+      const next = [...this.jobs.entries()].sort((a, b) => a[1].at - b[1].at || a[0] - b[0])[0];
+      if (!next || next[1].at > end) break;
+      this.time = next[1].at;
+      this.jobs.delete(next[0]);
+      next[1].callback();
+    }
+    this.time = end;
+  }
+}
+const rawScenario = (): unknown => JSON.parse(readFileSync('public/demo/scenario.json', 'utf8'));
+const scenario = () => parseScenario(rawScenario());
+const finish = (source: ReplaySource): void => { while (source.playback() !== 'ended') source.step(); };
+
+describe('static synthetic scenario', () => {
+  it('validates every event against DCK-001 and represents the recovery story', () => {
+    const data = scenario();
+    expect(data.metadata.synthetic).toBe(true);
+    expect(data.metadata.label).toContain('Synthetic');
+    for (const event of data.events) expect(validateEvent(event).kind).toBe('accept');
+    const source = new ReplaySource(data);
+    const milestones: string[] = [];
+    while (source.playback() !== 'ended') {
+      source.step();
+      const state = source.snapshot().state;
+      expect(state.diagnostics).toEqual([]);
+      expect(state.gap).toBeNull();
+      if (state.agents.get(agentKey('alpha', 'worker'))?.status === 'stalled') milestones.push('stall');
+      if (state.tasks.get('demo-task')?.status === 'awaiting approval') milestones.push('approval');
+    }
+    const state = source.snapshot().state;
+    expect(milestones).toContain('stall');
+    expect(milestones).toContain('approval');
+    expect(state.machines.get('alpha')?.status).toBe('offline');
+    expect(state.attempts.get(attemptKey('demo-task', 'attempt-1'))?.status).toBe('expired');
+    expect(state.attempts.get(attemptKey('demo-task', 'attempt-2'))?.status).toBe('completed');
+    expect(state.tasks.get('demo-task')?.status).toBe('completed');
+    expect(state.agents.get(agentKey('beta', 'worker'))?.workerState).toBe('exhausted');
+    expect(state.approvals.get('demo-approval')?.resolution?.decision).toBe('approved');
+    expect(state.usage.get(agentKey('beta', 'worker'))?.[0].source).toBe('simulated');
+  });
+
+  it('rejects invalid, unknown, gapped, duplicate, mixed-stream and backwards-time input', () => {
+    expect(() => parseScenario(null)).toThrow();
+    expect(() => parseScenario({ metadata: { label: 'test', synthetic: true }, events: [] })).toThrow();
+    for (const mutate of [
+      (events: RelayEvent[]) => { events[0].payload = {} as RelayEvent['payload']; },
+      (events: RelayEvent[]) => { Object.assign(events[0], { eventType: 'FutureEvent' }); },
+      (events: RelayEvent[]) => { events[1].sequence = 4; },
+      (events: RelayEvent[]) => { events[1].eventId = events[0].eventId; },
+      (events: RelayEvent[]) => { events[1].streamId = 'other'; },
+      (events: RelayEvent[]) => { events[1].timestamp = '2025-01-01T00:00:00Z'; },
+    ]) {
+      const data = scenario();
+      mutate(data.events);
+      expect(() => parseScenario(data)).toThrow();
+    }
+  });
+
+  it('loads the relative static source and reports HTTP and schema failures', async () => {
+    const fetchMock = vi.spyOn(globalThis, 'fetch');
+    try {
+      fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(rawScenario())));
+      expect((await loadScenario()).metadata.synthetic).toBe(true);
+      expect(fetchMock).toHaveBeenCalledWith('demo/scenario.json');
+      fetchMock.mockResolvedValueOnce(new Response('', { status: 404 }));
+      await expect(loadScenario()).rejects.toThrow('404');
+      fetchMock.mockResolvedValueOnce(new Response('{}'));
+      await expect(loadScenario()).rejects.toThrow('Invalid scenario');
+    } finally { fetchMock.mockRestore(); }
+  });
+});
+
+describe('deterministic replay transport', () => {
+  it('resets to an empty watermark and reproduces identical event order and final state', () => {
+    const source = new ReplaySource(scenario());
+    const sequences: number[] = [];
+    const resets: TransportSnapshot[] = [];
+    source.subscribe(0, { next: event => sequences.push(event.sequence), reset: snapshot => resets.push(snapshot) });
+    finish(source);
+    const first = source.snapshot();
+    const order = [...sequences];
+    source.reset();
+    expect(source.playback()).toBe('paused');
+    expect(resets[0].watermark).toBe(0);
+    expect(resets[0].state.tasks.size).toBe(0);
+    sequences.length = 0;
+    finish(source);
+    expect(sequences).toEqual(order);
+    expect(source.snapshot()).toEqual(first);
+    source.step();
+    expect(sequences).toEqual(order);
+  });
+
+  it('catches up after an exclusive snapshot watermark, delivers in order and unsubscribes', () => {
+    const source = new ReplaySource(scenario());
+    source.step();
+    const snapshot = source.snapshot();
+    source.step();
+    source.step();
+    const received: number[] = [];
+    const unsubscribe = source.subscribe(snapshot.watermark, {
+      next: event => received.push(event.sequence), reset: () => undefined,
+    });
+    source.step();
+    expect(received).toEqual([2, 3, 4]);
+    unsubscribe();
+    source.step();
+    expect(received).toEqual([2, 3, 4]);
+    for (const watermark of [-1, 0.5, 100, NaN]) {
+      expect(() => source.subscribe(watermark, { next: () => undefined, reset: () => undefined })).toThrow();
+    }
+  });
+
+  it.each([1, 2, 5] as const)('plays at %ix with idempotent play and no wall-clock dependency', speed => {
+    const clock = new FakeClock();
+    const source = new ReplaySource(scenario(), clock);
+    source.setSpeed(speed);
+    source.play(); source.play();
+    clock.advance(0);
+    expect(source.cursor()).toBe(3);
+    clock.advance(1000 / speed - 1);
+    expect(source.cursor()).toBe(3);
+    clock.advance(1);
+    expect(source.cursor()).toBe(6);
+    clock.advance(60000);
+    expect(source.playback()).toBe('ended');
+    expect(clock.jobs.size).toBe(0);
+    const snapshot = source.snapshot();
+    source.play();
+    expect(source.snapshot()).toEqual(snapshot);
+  });
+
+  it('preserves fractional delay across pause and speed changes; step pauses and reset cancels', () => {
+    const clock = new FakeClock();
+    const source = new ReplaySource(scenario(), clock);
+    source.play(); clock.advance(250); source.pause();
+    clock.advance(10000);
+    expect(source.cursor()).toBe(3);
+    source.setSpeed(2); source.play();
+    clock.advance(374); expect(source.cursor()).toBe(3);
+    clock.advance(1); expect(source.cursor()).toBe(6);
+    clock.advance(100); source.setSpeed(5);
+    clock.advance(159); expect(source.cursor()).toBe(6);
+    clock.advance(1); expect(source.cursor()).toBe(7);
+    source.step();
+    expect(source.playback()).toBe('paused');
+    expect(source.cursor()).toBe(8);
+    clock.advance(10000); expect(source.cursor()).toBe(8);
+    source.play(); source.reset(); clock.advance(10000);
+    expect(source.cursor()).toBe(0);
+    expect(source.speed()).toBe(5);
+    expect(clock.jobs.size).toBe(0);
+    expect(() => source.setSpeed(3 as 1)).toThrow();
+  });
+
+  it('isolates input, snapshots and subscriber data; closes permanently', () => {
+    const data = scenario();
+    const clock = new FakeClock();
+    const source = new ReplaySource(data, clock);
+    data.events[0].sequence = 90;
+    source.subscribe(0, { next: event => { event.sequence = 99; }, reset: snapshot => snapshot.state.tasks.clear() });
+    source.step();
+    const snapshot = source.snapshot();
+    snapshot.state.machines.clear();
+    expect(source.snapshot().state.machines.size).toBe(1);
+    expect(source.snapshot().watermark).toBe(1);
+    source.play(); source.close(); clock.advance(100000);
+    expect(source.connection()).toBe('closed');
+    expect(source.cursor()).toBe(1);
+    source.reset(); source.step(); source.play();
+    expect(source.cursor()).toBe(1);
+    expect(clock.jobs.size).toBe(0);
+    expect(() => source.subscribe(0, { next: () => undefined, reset: () => undefined })).toThrow('closed');
+  });
+});
+
+describe('replay header and controls', () => {
+  it('shows state and source and operates the replay using accessible buttons', async () => {
+    await TestBed.configureTestingModule({ imports: [ReplayControls] }).compileComponents();
+    const fixture = TestBed.createComponent(ReplayControls);
+    const source = new ReplaySource(scenario(), new FakeClock());
+    fixture.componentRef.setInput('source', source);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const click = (label: string): void => {
+      const button = [...element.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!;
+      button.click(); fixture.detectChanges();
+    };
+    expect(element.querySelector('header')?.textContent).toContain('Synthetic two-worker recovery');
+    expect(element.querySelector('header')?.textContent).toContain('paused');
+    click('Play'); expect(source.playback()).toBe('playing');
+    expect(element.querySelector('header')?.textContent).toContain('playing');
+    click('Pause'); expect(source.playback()).toBe('paused');
+    click('Step'); expect(source.cursor()).toBe(1);
+    for (const speed of [2, 5, 1]) { click(`${speed}x`); expect(source.speed()).toBe(speed); }
+    click('Reset'); expect(source.cursor()).toBe(0);
+    finish(source); fixture.detectChanges();
+    expect(element.querySelector('header')?.textContent).toContain('ended');
+    fixture.destroy(); source.close();
+  });
+});

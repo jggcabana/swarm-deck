@@ -10,13 +10,15 @@ state: in-progress
 
 ## Next (in order)
 
-1. DCK-002 replay engine. DCK-003 views. DCK-004 failure states. DCK-005 labeled static build. DCK-006 recorded Relay run.
+1. DCK-002 replay engine (in review). DCK-003 views, which also wire the replay controls, state and scenario label into the root header. DCK-004 failure states. DCK-005 labeled static build. DCK-006 recorded Relay run.
 
 ## Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-27: DCK-002 header wiring (replay state and scenario label in the root shell) moved to DCK-003, which owns src/app/app.*. Rejected expanding DCK-002 scope because DCK-003 edits those files next anyway. Reversible.
 
 - 2026-11-27: DCK-001 deep review Rework, spec-only. P2-1: add stale-leaseId specs for TaskStarted and TaskLeaseExpired, plus a live-supersession renewal spec whose expiry is later than the stored one, so fencing (not never-shorten) is what rejects it. P2-2: pin final KPI values and check per-entity machine and agent status, not selector recomputation. Also take P3s: pin the invalid reason, type-check optional exhausted as boolean (Relay additive field), and accept explicit null for optional fields. Deferred the P3 old-stream straggler and overlapping-usage cursor items to DCK-006, when recorded data arrives. Reversible.
 - 2026-11-27: DCK-001 rework accepted by orchestrator diff inspection: fencing specs for stale leaseId and live supersession, with renewal later than both stored expiries; pinned KPIs; five mutations detected; 116 tests. Validator types optional exhausted as boolean ahead of the Deck contract-copy refresh. Merged.
