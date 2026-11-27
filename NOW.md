@@ -19,6 +19,8 @@ state: in-progress
 
 ## Decisions
 
+- 2026-11-27: DCK-001 deep review Rework, spec-only. P2-1: add stale-leaseId specs for TaskStarted and TaskLeaseExpired, plus a live-supersession renewal spec whose expiry is later than the stored one, so fencing (not never-shorten) is what rejects it. P2-2: pin final KPI values and check per-entity machine and agent status, not selector recomputation. Also take P3s: pin the invalid reason, type-check optional exhausted as boolean (Relay additive field), and accept explicit null for optional fields. Deferred the P3 old-stream straggler and overlapping-usage cursor items to DCK-006, when recorded data arrives. Reversible.
+
 - Worker sandbox denies .git writes and pwsh; orchestrator branches, runs mirror checks and commits worker changes after verification. Reversible.
 
 - Start Deck now against the frozen v0.1 contract and fixtures rather than waiting for the Relay recovery demo. See docs/adr/0001. Reversible.
