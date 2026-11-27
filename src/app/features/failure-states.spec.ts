@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { RelayEvent } from '../core/events/event';
 import { TestBed } from '@angular/core/testing';
 import { reduceEvent } from '../core/projections/reducer';
 import { emptyProjection } from '../core/projections/state';
@@ -16,6 +17,15 @@ function at(sequence: number) {
   while (source.cursor() < sequence) source.step();
   return { source, views: selectViews(source.projection()) };
 }
+function atEvent(predicate: (event: RelayEvent) => boolean) {
+  const event = scenario().events.find(predicate);
+  if (!event) throw new Error('Missing scenario milestone');
+  return at(event.sequence);
+}
+function advanceTo(source: ReplaySource, predicate: (event: RelayEvent) => boolean) {
+  const sequence = scenario().events.find(predicate)!.sequence;
+  while (source.cursor() < sequence) source.step();
+}
 function topology(views: ReturnType<typeof selectViews>) {
   const fixture = TestBed.createComponent(Topology);
   fixture.componentRef.setInput('machines', views.machines);
@@ -31,17 +41,17 @@ function tasks(views: ReturnType<typeof selectViews>) {
 }
 
 describe('failure and approval presentation', () => {
-  it('distinguishes lack of progress from a healthy heartbeat, then shows disconnect as offline', () => {
-    const { source, views } = at(11);
-    expect(views.machines[0].status).toBe('online');
-    expect(views.machines[0].agents[0].status).toBe('stalled');
+  it('distinguishes a QA progress stall with healthy heartbeat from a disconnected worker', () => {
+    const { views } = atEvent(e => e.eventId === 'qa-stall-heartbeat');
+    const laptop = views.machines.find(m => m.id === 'laptop')!;
+    expect(laptop.status).toBe('online');
+    expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('stalled');
     const fixture = topology(views);
     expect(fixture.nativeElement.textContent).toContain('Warning: no task progress');
-    source.step(); source.step();
-    const disconnected = selectViews(source.projection());
+    const disconnected = atEvent(e => e.eventType === 'MachineDisconnected').views;
     fixture.componentRef.setInput('machines', disconnected.machines);
     fixture.detectChanges();
-    expect(disconnected.machines[0].agents[0].status).toBe('offline');
+    expect(disconnected.machines.find(m => m.id === 'relay-vm')?.agents.find(a => a.id === 'deliver')?.status).toBe('offline');
     expect(fixture.nativeElement.textContent).toContain('offline');
     fixture.destroy();
   });
@@ -73,41 +83,41 @@ describe('failure and approval presentation', () => {
   });
 
   it('shows expired and replacement ownership in tasks and in the ordered timeline', () => {
-    const { views } = at(19);
+    const { views } = atEvent(e => e.eventType === 'TaskStarted' && e.attemptId === 'delivery-2');
     const fixture = tasks(views);
-    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')];
-    expect(rows[0].textContent).toContain('alpha / worker');
+    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].filter(r => r.textContent?.includes('delivery-'));
+    expect(rows[0].textContent).toContain('relay-vm / deliver');
     expect(rows[0].textContent).toContain('expired / historical');
-    expect(rows[1].textContent).toContain('beta / worker');
+    expect(rows[1].textContent).toContain('desktop / rescue');
     expect(rows[1].textContent).toContain('running / current');
     expect(views.communications.filter(e => ['TaskLeaseExpired', 'TaskRequeued', 'TaskAssigned'].includes(e.type))
-      .map(e => e.sequence)).toEqual([8, 15, 16, 18]);
+      .filter(e => e.summary.startsWith('delivery /')).map(e => e.sequence)).toEqual([45, 61, 62, 63]);
     fixture.destroy();
   });
 
   it('shows unknown usage and exhausted usage without hiding the finishing lease', () => {
-    const { source, views } = at(22);
+    const { source, views } = atEvent(e => e.eventType === 'WorkerStateChanged' && e.payload.state === 'exhausted');
     const fixture = topology(views);
     expect(fixture.nativeElement.textContent).toContain('Usage: unknown / unknown');
     expect(fixture.nativeElement.textContent).toContain('Usage: exhausted / 100%');
     expect(fixture.nativeElement.textContent).toContain('New leases: stopped: usage exhausted');
     const remaining = scenario().events.slice(source.cursor());
-    expect(remaining.some(e => e.eventType === 'TaskAssigned' && e.machineId === 'beta')).toBe(false);
+    expect(remaining.some(e => e.eventType === 'TaskAssigned' && e.machineId === 'laptop' && e.agentId === 'review')).toBe(false);
     while (source.playback() !== 'ended') source.step();
-    expect(selectViews(source.projection()).tasks[0].attempts[1].status).toBe('completed');
+    expect(selectViews(source.projection()).tasks.find(t => t.id === 'review')?.attempts[0].status).toBe('completed');
     fixture.destroy();
   });
 
   it('lists approval reason and impact until a labeled simulated resolution is replayed', () => {
-    const { source, views } = at(23);
+    const { source, views } = atEvent(e => e.eventType === 'ApprovalRequested');
     const fixture = tasks(views);
     const text = () => fixture.nativeElement.textContent as string;
-    expect(text()).toContain('Approve synthetic result');
+    expect(text()).toContain('Approve additive synthetic contract field');
     expect(text()).toContain('Simulation only');
     expect(text()).toContain('Simulated approval');
     expect(text()).toContain('No external action');
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
-    source.step(); source.step();
+    advanceTo(source, e => e.eventType === 'ApprovalResolved');
     fixture.componentRef.setInput('tasks', selectViews(source.projection()).tasks);
     fixture.detectChanges();
     expect(text()).toContain('No pending approvals');
@@ -127,9 +137,9 @@ describe('failure and approval presentation', () => {
   });
 
   it('keeps a complete original-event feed through reset and accepts configurable replay freshness', () => {
-    const { source } = at(11);
+    const { source } = atEvent(e => e.eventId === 'qa-stall-heartbeat');
     const custom = selectViews(source.projection(), { heartbeatTimeoutMs: 60000, stallTimeoutMs: 25000, usageStaleMs: 60000 });
-    expect(custom.machines[0].agents[0].status).toBe('busy');
+    expect(custom.machines.find(m => m.id === 'laptop')?.agents.find(a => a.id === 'qa')?.status).toBe('busy');
     while (source.playback() !== 'ended') source.step();
     const first = selectViews(source.projection()).communications;
     expect(first.map(e => e.type)).toEqual(scenario().events.map(e => e.eventType));
