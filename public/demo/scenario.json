@@ -1,0 +1,423 @@
+{
+  "metadata": {
+    "label": "Synthetic two-worker recovery",
+    "synthetic": true
+  },
+  "events": [
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-001",
+      "sequence": 1,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "machineId": "alpha",
+      "payload": {
+        "name": "Synthetic alpha",
+        "capabilities": [
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-002",
+      "sequence": 2,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "payload": {
+        "role": "implementer",
+        "runtime": "synthetic",
+        "capabilities": [
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-003",
+      "sequence": 3,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 20,
+        "ramPercent": 30
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-004",
+      "sequence": 4,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "beta",
+      "payload": {
+        "name": "Synthetic beta",
+        "capabilities": [
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-005",
+      "sequence": 5,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "payload": {
+        "role": "implementer",
+        "runtime": "synthetic",
+        "capabilities": [
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-006",
+      "sequence": 6,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 20,
+        "ramPercent": 30
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-007",
+      "sequence": 7,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "taskId": "demo-task",
+      "payload": {
+        "title": "Synthetic replay recovery",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-008",
+      "sequence": 8,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:03Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-1",
+      "payload": {
+        "leaseId": "lease-1",
+        "expiresAt": "2026-01-01T00:00:40Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-009",
+      "sequence": 9,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:04Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-1",
+      "payload": {
+        "leaseId": "lease-1"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-010",
+      "sequence": 10,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-01-01T00:00:05Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-1",
+      "payload": {
+        "summary": "Synthetic first checkpoint",
+        "progressPercent": 25
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-011",
+      "sequence": 11,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:25Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 5,
+        "ramPercent": 30
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-012",
+      "sequence": 12,
+      "eventType": "AgentStatusChanged",
+      "timestamp": "2026-01-01T00:00:25Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "payload": {
+        "status": "stalled",
+        "reason": "Synthetic progress stall"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-013",
+      "sequence": 13,
+      "eventType": "MachineDisconnected",
+      "timestamp": "2026-01-01T00:00:30Z",
+      "machineId": "alpha",
+      "payload": {
+        "reason": "Synthetic connection loss"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-014",
+      "sequence": 14,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-01-01T00:00:30Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "payload": {
+        "state": "offline",
+        "reason": "Synthetic connection loss"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-015",
+      "sequence": 15,
+      "eventType": "TaskLeaseExpired",
+      "timestamp": "2026-01-01T00:00:40Z",
+      "machineId": "alpha",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-1",
+      "payload": {
+        "leaseId": "lease-1",
+        "willRetry": true
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-016",
+      "sequence": 16,
+      "eventType": "TaskRequeued",
+      "timestamp": "2026-01-01T00:00:40Z",
+      "taskId": "demo-task",
+      "payload": {
+        "reason": "Synthetic lease expiry recovery"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-017",
+      "sequence": 17,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:41Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 25,
+        "ramPercent": 35
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-018",
+      "sequence": 18,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:42Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-2",
+      "payload": {
+        "leaseId": "lease-2",
+        "expiresAt": "2026-01-01T00:02:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-019",
+      "sequence": 19,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:43Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-2",
+      "payload": {
+        "leaseId": "lease-2"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-020",
+      "sequence": 20,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-01-01T00:00:44Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-2",
+      "payload": {
+        "summary": "Synthetic recovery checkpoint",
+        "progressPercent": 75
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-021",
+      "sequence": 21,
+      "eventType": "UsageReported",
+      "timestamp": "2026-01-01T00:00:45Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "payload": {
+        "intervalStart": "2026-01-01T00:00:00Z",
+        "intervalEnd": "2026-01-01T00:00:45Z",
+        "source": "simulated",
+        "inputTokens": 1200,
+        "outputTokens": 300,
+        "windowPercent": 100,
+        "resetsAt": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-022",
+      "sequence": 22,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-01-01T00:00:45Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "payload": {
+        "state": "exhausted",
+        "reason": "Synthetic usage window exhausted; current lease may finish"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-023",
+      "sequence": 23,
+      "eventType": "ApprovalRequested",
+      "timestamp": "2026-01-01T00:00:46Z",
+      "taskId": "demo-task",
+      "payload": {
+        "approvalId": "demo-approval",
+        "category": "synthetic-review",
+        "summary": "Approve synthetic result",
+        "impact": "Simulation only",
+        "simulated": true
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-024",
+      "sequence": 24,
+      "eventType": "AgentStatusChanged",
+      "timestamp": "2026-01-01T00:00:46Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "payload": {
+        "status": "awaiting-approval",
+        "reason": "Synthetic review"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-025",
+      "sequence": 25,
+      "eventType": "ApprovalResolved",
+      "timestamp": "2026-01-01T00:00:48Z",
+      "taskId": "demo-task",
+      "payload": {
+        "approvalId": "demo-approval",
+        "decision": "approved",
+        "operatorId": "synthetic-operator",
+        "simulated": true
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-026",
+      "sequence": 26,
+      "eventType": "AgentStatusChanged",
+      "timestamp": "2026-01-01T00:00:48Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "payload": {
+        "status": "busy",
+        "reason": "Synthetic review resolved"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-recovery-v1",
+      "eventId": "demo-027",
+      "sequence": 27,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-01-01T00:00:49Z",
+      "machineId": "beta",
+      "agentId": "worker",
+      "taskId": "demo-task",
+      "attemptId": "attempt-2",
+      "payload": {
+        "summary": "Synthetic recovery complete",
+        "verification": [
+          {
+            "command": "synthetic verification",
+            "status": "PASS"
+          }
+        ]
+      }
+    }
+  ]
+}
