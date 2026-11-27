@@ -294,6 +294,69 @@ describe('deterministic replay transport', () => {
   });
 });
 
+describe('replay seek', () => {
+  const recorded = (file: string) => parseScenario(JSON.parse(readFileSync(`public/demo/${file}`, 'utf8')));
+
+  it.each(['fleet.json', 'recovery.json', 'scenario.json'])('seek(n) equals stepping n times, for every n in %s', file => {
+    // The comparator inspects Map entries, so a wrong lease or status inside a Map fails the deep equality.
+    expect(new Map([['a', { status: 'busy' }]])).not.toEqual(new Map([['a', { status: 'idle' }]]));
+    const stepped = new ReplaySource(recorded(file));
+    const expected = [{ state: stepped.projection(), snapshot: stepped.snapshot(), playback: stepped.playback() }];
+    while (stepped.playback() !== 'ended') {
+      stepped.step();
+      expected.push({ state: stepped.projection(), snapshot: stepped.snapshot(), playback: stepped.playback() });
+    }
+    expect(expected).toHaveLength(stepped.total + 1);
+    const sought = new ReplaySource(recorded(file));
+    // Descending order proves each seek rebuilds from the initial position, not from the last one.
+    for (let n = stepped.total; n >= 0; n--) {
+      sought.seek(n);
+      expect(sought.cursor()).toBe(n);
+      expect(sought.playback()).toBe(expected[n].playback);
+      expect(sought.projection()).toEqual(expected[n].state);
+      expect(sought.snapshot()).toEqual(expected[n].snapshot);
+    }
+    sought.seek(40);
+    stepped.reset();
+    for (let n = 0; n < 41; n++) stepped.step();
+    sought.step();
+    expect(sought.projection()).toEqual(stepped.projection());
+  });
+
+  it('pauses playback, notifies observers with reset(snapshot) and resumes from the new cursor', () => {
+    const clock = new FakeClock();
+    const source = new ReplaySource(timingScenario(), clock);
+    const received: number[] = [];
+    const resets: TransportSnapshot[] = [];
+    source.subscribe(0, { next: event => received.push(event.sequence), reset: snapshot => resets.push(snapshot) });
+    source.play(); clock.advance(0);
+    expect(received).toEqual([1, 2, 3]);
+    source.seek(5);
+    expect(source.playback()).toBe('paused');
+    expect(clock.jobs.size).toBe(0);
+    expect(resets.map(r => r.watermark)).toEqual([5]);
+    expect(resets[0].state).toEqual(source.snapshot().state);
+    source.step();
+    expect(received.at(-1)).toBe(6);
+    source.seek(source.total);
+    expect(source.playback()).toBe('ended');
+    source.play(); clock.advance(10000);
+    expect(clock.jobs.size).toBe(0);
+    expect(source.cursor()).toBe(source.total);
+  });
+
+  it('rejects non-integer and out-of-range cursors without changing state, and ignores a closed replay', () => {
+    const source = new ReplaySource(scenario());
+    source.seek(3);
+    const before = source.snapshot();
+    for (const cursor of [-1, source.total + 1, 1.5, NaN, Infinity]) expect(() => source.seek(cursor)).toThrow(RangeError);
+    expect(source.snapshot()).toEqual(before);
+    source.close();
+    source.seek(0);
+    expect(source.cursor()).toBe(3);
+  });
+});
+
 describe('replay header and controls', () => {
   it('shows state and source and operates the replay using accessible buttons', async () => {
     await TestBed.configureTestingModule({ imports: [ReplayControls] }).compileComponents();

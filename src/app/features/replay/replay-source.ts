@@ -38,12 +38,19 @@ export class ReplaySource implements EventTransport {
   readonly sourceLabel: string;
   readonly synthetic: boolean;
   readonly total: number;
+  /** Timestamp of event #1, the origin of replay-relative time. */
+  readonly origin: string;
+  /** Relay commit of a recorded run, or null for synthetic or unattributed files. */
+  readonly commit: string | null;
 
   constructor(scenario: Scenario, private readonly clock: ReplayClock = browserClock) {
     this.scenario = parseScenario(scenario);
     this.sourceLabel = this.scenario.metadata.label;
     this.synthetic = this.scenario.metadata.synthetic;
     this.total = this.scenario.events.length;
+    this.origin = this.scenario.events[0].timestamp;
+    const commit = this.scenario.metadata.source?.commit;
+    this.commit = typeof commit === 'string' && /^[0-9a-f]{7,40}$/.test(commit) ? commit : null;
     this.remaining = this.nextDelay();
   }
 
@@ -83,6 +90,18 @@ export class ReplaySource implements EventTransport {
     this.cancelTimer();
     this.position.set({ cursor: 0, state: emptyProjection() });
     this.mode.set('paused');
+    this.remaining = this.nextDelay();
+    for (const observer of [...this.observers]) observer.reset(this.snapshot());
+  }
+  /** Pauses and rebuilds by folding stepReplay() from the initial position; the only path to an earlier cursor. */
+  seek(cursor: number): void {
+    if (!Number.isSafeInteger(cursor) || cursor < 0 || cursor > this.total) throw new RangeError('Invalid replay cursor');
+    if (this.connection() === 'closed') return;
+    this.cancelTimer();
+    let position: ReplayPosition = { cursor: 0, state: emptyProjection() };
+    while (position.cursor < cursor) position = stepReplay(position, this.scenario);
+    this.position.set(position);
+    this.mode.set(cursor === this.total ? 'ended' : 'paused');
     this.remaining = this.nextDelay();
     for (const observer of [...this.observers]) observer.reset(this.snapshot());
   }
