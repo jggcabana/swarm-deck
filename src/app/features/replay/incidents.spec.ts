@@ -22,7 +22,7 @@ describe('replay incident selector', () => {
     const fleet = selectIncidents(load('fleet.json'));
     expect(fleet.at(-1)).toEqual({ sequence: 117, kind: 'exhausted', tone: 'error',
       sentence: 'Controller synthetic-controller-fleet-one exhausted',
-      label: 'Controller synthetic-controller-fleet-one exhausted, event 117' });
+      label: 'Controller synthetic-controller-fleet-one exhausted, event 117', timestamp: load('fleet.json')[116].timestamp });
     const synthetic = selectIncidents(load('scenario.json'));
     expect(synthetic.map(i => i.label)).toEqual([
       'Machine relay-vm offline, event 56', 'Approval requested for task review, event 59',

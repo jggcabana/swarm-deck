@@ -1,12 +1,17 @@
-import { Component, computed, effect, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, signal, untracked } from '@angular/core';
 import { ReplayTime } from '../../shared/ui/data-text';
 import { Icon } from '../../shared/ui/icon';
 import { Incident } from './incidents';
 import { ReplaySource } from './replay-source';
-import { positionText, RouteStrip } from './route-strip';
+import { positionText, RouteStrip, SEVERITY } from './route-strip';
 
 /** Shortcuts never fire while focus is in a field, on the slider or in a scrollable region that uses the arrows. */
 const OWN_KEYS = 'input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=slider], [role=region][tabindex]';
+const SINGLE_KEYS = 'swarm-deck.single-key-shortcuts';
+/** The single-key switch (WCAG 2.1.4); storage may be missing or blocked, and then the default, on, holds. */
+function storedSingleKeys(): boolean {
+  try { return globalThis.localStorage?.getItem(SINGLE_KEYS) !== 'off'; } catch { return true; }
+}
 
 @Component({
   selector: 'app-replay-controls',
@@ -41,9 +46,12 @@ const OWN_KEYS = 'input, textarea, select, [contenteditable]:not([contenteditabl
         <dt><kbd>Left arrow</kbd> <kbd>Right arrow</kbd></dt><dd>Step back or forward</dd>
         <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Previous or next incident</dd>
       </dl>
-      <p>On the route strip, the arrows, Page Up, Page Down, Home and End move the position. Shortcuts are off while you type in a field.</p>
+      <label class="switch"><input #single type="checkbox" role="switch" data-single-keys [checked]="singleKeys()"
+        (change)="setSingleKeys(single.checked)" /> Single-key shortcuts</label>
+      <p>The switch covers Space, [ and ]; the arrow keys always work. On the route strip, the arrows, Page Up, Page Down,
+        Home and End move the position. Shortcuts are off while you type in a field.</p>
     </div>
-    <app-route-strip [source]="source()" [incidents]="incidents()" (jumped)="announce()" />
+    <app-route-strip [source]="source()" [incidents]="incidents()" (jumped)="announceIncident($event)" />
     @if (closed()) { <p role="alert" class="alert">Replay disconnected. Reload to reconnect.</p> }
     <p class="visually-hidden" role="status" data-announcer>{{ announcement() }}</p>
   `,
@@ -83,16 +91,21 @@ const OWN_KEYS = 'input, textarea, select, [contenteditable]:not([contenteditabl
     kbd { padding: 0 var(--space-1); border: 1px solid var(--edge); border-radius: var(--radius-control); font: inherit;
       font-size: var(--text-sm); font-weight: var(--weight-semibold); white-space: nowrap; }
     .popover p { margin: var(--space-3) 0 0; color: var(--ink-2); font-size: var(--text-sm); }
+    .switch { display: flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-3); font-weight: var(--weight-semibold); }
+    .switch input { inline-size: 1rem; block-size: 1rem; margin: 0; }
     .alert { grid-column: 1 / -1; margin: 0; color: var(--state-error); font-weight: var(--weight-semibold); }
-    /* 390 px: transport, position and Keys on one row; the strip, then caption, time and speed under it. */
+    /* Narrow: rows wrap instead of fixed columns, so nothing is wider than the screen down to 320 px. At 390 px that is
+       transport, position and Keys; the strip; caption, time and speed. At 320 px time and speed take a fourth row. */
     @media (max-width: 767.98px) {
-      :host { grid-template-columns: auto 1fr auto auto; column-gap: var(--space-3); padding-inline: var(--space-3);
-        grid-template-areas: "transport position position keys" "strip strip strip strip" "caption caption time speed"; }
+      :host { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding-inline: var(--space-3); }
+      .keys { order: 1; margin-inline-start: auto; }
+      app-replay-time, .speed { order: 4; }
       .toggle { min-inline-size: 2rem; justify-content: center; padding: 0; }
       .toggle .label, .word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       .wide { display: none; }
       .narrow { display: inline; }
     }
+    @media (pointer: coarse) { .keys { display: none; } }
   `,
 })
 export class ReplayControls {
@@ -105,6 +118,8 @@ export class ReplayControls {
   protected readonly ended = computed(() => this.source().playback() === 'ended');
   protected readonly closed = computed(() => this.source().connection() === 'closed');
   protected readonly toggleLabel = computed(() => this.playing() ? 'Pause' : this.ended() ? 'Replay from start' : 'Play');
+  readonly singleKeys = signal(storedSingleKeys());
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   constructor() {
     let previous: string | undefined;
@@ -146,7 +161,15 @@ export class ReplayControls {
     const target = direction > 0 ? sequences.find(s => s > cursor) : sequences.filter(s => s < cursor).at(-1);
     if (this.closed() || target === undefined) return;
     this.source().seek(target);
-    this.announce();
+    this.announceIncident(this.incidents().find(incident => incident.sequence === target)!);
+  }
+  setSingleKeys(on: boolean): void {
+    this.singleKeys.set(on);
+    try { globalThis.localStorage?.setItem(SINGLE_KEYS, on ? 'on' : 'off'); } catch { /* the choice lasts for this page */ }
+  }
+  /** A jump names the incident it landed on, then the position. */
+  announceIncident(incident: Incident): void {
+    this.announce(`${SEVERITY[incident.tone]}: ${incident.sentence}`);
   }
   announce(prefix?: string): void {
     this.announcement.set(`${prefix ? `${prefix}. ` : ''}${positionText(this.source())}`);
@@ -156,6 +179,10 @@ export class ReplayControls {
     const target = event.target instanceof Element ? event.target : null;
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || this.closed() ||
         target?.closest(OWN_KEYS)) return;
+    // Character keys (Space, [ and ]) obey the switch. Where the Keys button is hidden (coarse pointers) the switch is out
+    // of reach, so they act only while focus is inside the replay bar (the 2.1.4 focus exception).
+    const coarse = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false;
+    if (event.key.length === 1 && (!this.singleKeys() || (coarse && !(target && this.host.contains(target))))) return;
     // Space keeps its native meaning on buttons and links; Home keeps scrolling the page.
     if (event.key === ' ' && !target?.closest('button, a[href], summary, [role=button]')) this.toggle();
     else if (event.key === 'ArrowLeft') this.back();

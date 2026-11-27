@@ -1,5 +1,6 @@
 import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
 import { replayOffset } from '../../shared/ui/format';
+import { STATUS_MARKS } from '../../shared/ui/status-label';
 import { Incident } from './incidents';
 import { ReplaySource } from './replay-source';
 
@@ -7,6 +8,9 @@ import { ReplaySource } from './replay-source';
 export interface IncidentStop {
   readonly sequence: number; readonly tone: Incident['tone']; readonly items: readonly Incident[]; readonly label: string;
 }
+
+/** Severity is named in words and drawn as the status-label shape (diamond, square), never colour alone. */
+export const SEVERITY: Readonly<Record<Incident['tone'], string>> = { warning: 'Warning', error: 'Error' };
 
 /** The strip width assumed until it is measured (and in tests without layout), in px. */
 export const UNMEASURED_WIDTH = 640;
@@ -23,9 +27,9 @@ export function clusterStops(incidents: readonly Incident[], total: number, widt
   }
   return groups.map(items => {
     const first = items[0].sequence, last = items[items.length - 1].sequence;
-    return { sequence: first, items, tone: items.some(i => i.tone === 'error') ? 'error' : 'warning',
-      label: items.length === 1 ? items[0].label
-        : `${items.length} incidents, ${first === last ? `event ${first}` : `events ${first} to ${last}`}` };
+    const tone = items.some(i => i.tone === 'error') ? 'error' : 'warning';
+    return { sequence: first, items, tone, label: items.length === 1 ? `${SEVERITY[tone]}: ${items[0].label}`
+      : `${items.length} incidents (${SEVERITY[tone]}), ${first === last ? `event ${first}` : `events ${first} to ${last}`}` };
   });
 }
 
@@ -53,20 +57,23 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
           <span class="cursor" [style.left.%]="ratio() * 100"></span>
         </div>
         <ol class="stops" aria-label="Incidents">
-          @for (stop of stops(); track stop.sequence) {
+          @for (stop of drawn(); track stop.sequence) {
             @let cluster = stop.items.length > 1;
             <li [style.left.%]="stop.sequence / source().total * 100">
-              <button type="button" class="stop" [attr.aria-label]="stop.label" [attr.data-stop]="stop.sequence"
-                [attr.data-tone]="stop.tone" [attr.data-passed]="stop.sequence <= source().cursor()" [disabled]="closed()"
+              <button type="button" class="stop" [attr.aria-label]="stop.aria" [attr.data-stop]="stop.sequence"
+                [attr.data-tone]="stop.tone" [attr.data-passed]="stop.passed" [disabled]="closed()"
                 [attr.popovertarget]="cluster ? 'stop-' + stop.sequence : null" [style.anchor-name]="'--stop-' + stop.sequence"
-                (click)="cluster || go(stop.sequence)" (focus)="near.set(stop)" (blur)="near.set(null)"
-                (pointerenter)="near.set(stop)" (pointerleave)="near.set(null)">@if (cluster) { <span>{{ stop.items.length }}</span> }</button>
+                (click)="cluster || go(stop.items[0])" (focus)="near.set(stop)" (blur)="near.set(null)"
+                (pointerenter)="near.set(stop)" (pointerleave)="near.set(null)"><span class="dot">
+                <svg viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[stop.tone]" /></svg>
+                @if (cluster) { <span>{{ stop.items.length }}</span> }</span></button>
               @if (cluster) {
                 <div class="list" popover [id]="'stop-' + stop.sequence" [style.position-anchor]="'--stop-' + stop.sequence">
                   <ul>
                     @for (item of stop.items; track $index) {
-                      <li><button type="button" [attr.data-incident]="item.sequence" (click)="go(item.sequence, $event)">
-                        <span class="data">#{{ item.sequence }}</span> {{ item.sentence }}</button></li>
+                      <li><button type="button" [attr.data-incident]="item.sequence" [attr.data-tone]="item.tone" (click)="go(item, $event)">
+                        <svg viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[item.tone]" /></svg><span class="data">#{{ item.sequence }}</span>
+                        <span class="visually-hidden"> {{ severity[item.tone] }}: </span>{{ item.sentence }}</button></li>
                     }
                   </ul>
                 </div>
@@ -77,7 +84,8 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
       </div>
       <span class="terminus data" aria-hidden="true">#{{ source().total }}</span>
     </div>
-    <p class="caption" data-caption [attr.data-tone]="caption().tone">{{ caption().text }}</p>
+    <p class="caption" data-caption [attr.data-tone]="caption().tone">
+      @if (caption().tone; as tone) { <svg viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[tone]" /></svg> }{{ caption().text }}</p>
   `,
   styles: `
     :host { display: contents; }
@@ -92,58 +100,75 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
     /* Placed by left, not by translating a full-width box, so nothing in the strip reaches past the line. */
     .cursor { position: absolute; inset-block: 2px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px;
       background: var(--ink); transition: left var(--duration-fast) var(--ease-out); }
+    /* The stops layer passes pointers through to the slider; every control inside it, the lists included, takes them back. */
     .stops { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
     .stops > li { position: absolute; top: 50%; translate: -50% -50%; }
-    .stop { --tone: var(--state-warning); display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0;
-      border: 0; border-radius: var(--radius-round); background: none; color: var(--tone); font: inherit;
-      font-size: var(--text-xs); font-weight: var(--weight-bold); cursor: pointer; pointer-events: auto; }
-    .stop[data-tone=error] { --tone: var(--state-error); }
+    .stop, .list { pointer-events: auto; }
+    [data-tone] { --tone: var(--state-warning); }
+    [data-tone=error] { --tone: var(--state-error); }
+    .stop { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; padding: 0; border: 0;
+      border-radius: var(--radius-round); background: none; color: var(--tone); font: inherit; font-size: var(--text-xs);
+      font-weight: var(--weight-bold); cursor: pointer; }
     .stop:disabled { --tone: var(--state-unknown); cursor: default; }
-    .stop::before, .stop span { grid-area: 1 / 1; }
-    /* Hollow ahead of the cursor, filled once passed; the panel ring keeps a passed stop readable on the run. */
-    .stop::before { content: ''; inline-size: .75rem; block-size: .75rem; border: 2px solid var(--tone); border-radius: var(--radius-round);
-      background: var(--panel); box-shadow: 0 0 0 2px var(--panel); transition: scale var(--duration-fast) var(--ease-out); }
-    .stop[popovertarget]::before { inline-size: 1.25rem; block-size: 1.25rem; }
-    .stop[data-passed=true]::before { background: var(--tone); }
-    .stop[data-passed=true] span { color: var(--panel); }
-    .stop:not(:disabled):hover::before { scale: 1.2; }
+    /* Hollow ahead, filled once every incident is passed, a double ring when only some are. The core is the severity mark. */
+    .dot { display: inline-flex; align-items: center; justify-content: center; gap: 1px; min-inline-size: 1rem; block-size: 1rem;
+      padding-inline: 2px; border: 2px solid var(--tone); border-radius: var(--radius-round); background: var(--panel);
+      box-shadow: 0 0 0 2px var(--panel); transition: scale var(--duration-fast) var(--ease-out); }
+    .stop[popovertarget] .dot { block-size: 1.25rem; padding-inline: 3px; }
+    .stop[data-passed=all] .dot { background: var(--tone); color: var(--panel); }
+    .stop[data-passed=some] .dot { box-shadow: 0 0 0 2px var(--panel), inset 0 0 0 1px var(--panel), inset 0 0 0 3px var(--tone); }
+    .stop:not(:disabled):hover .dot { scale: 1.2; }
+    svg { flex: none; inline-size: .5rem; block-size: .5rem; fill: currentColor; }
     .list { position: fixed; inset: var(--masthead, 9.5rem) auto auto var(--space-4); margin: 0; padding: var(--space-2);
       max-inline-size: min(26rem, calc(100vw - 2rem)); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink);
       box-shadow: var(--shadow-overlay); }
     @supports (position-area: block-end) { .list { inset: auto; position-area: block-end; margin-block-start: var(--space-1); } }
     ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-    .list button { display: flex; gap: var(--space-2); inline-size: 100%; min-block-size: 2rem; padding: var(--space-1) var(--space-2);
-      border: 0; border-radius: var(--radius-control); background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+    .list button { display: flex; align-items: center; gap: var(--space-2); color: var(--tone); inline-size: 100%; min-block-size: 2rem; padding: var(--space-1) var(--space-2);
+      border: 0; border-radius: var(--radius-control); background: none; font: inherit; text-align: start; cursor: pointer; }
+    .list .data { color: var(--ink); }
     .list button:hover { background: var(--hairline); }
     .caption { grid-area: caption; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
-    .caption[data-tone]::before { content: ''; display: inline-block; inline-size: .5rem; block-size: .5rem; margin-inline-end: var(--space-2);
-      border-radius: var(--radius-round); background: var(--state-warning); }
-    .caption[data-tone=error]::before { background: var(--state-error); }
+    .caption svg { margin-inline-end: var(--space-2); color: var(--tone); }
+    @media (max-width: 767.98px) { .route { flex: 1 0 100%; order: 2; } .caption { flex: 1 1 10rem; order: 3; } }
   `,
 })
 export class RouteStrip {
   readonly source = input.required<ReplaySource>();
   readonly incidents = input.required<readonly Incident[]>();
-  /** A stop moved the position. Slider moves are not re-emitted: assistive tech reads the slider's own value text. */
-  readonly jumped = output<number>();
+  /** A stop or list row moved to this incident. Slider moves are not re-emitted: assistive tech reads the slider's value text. */
+  readonly jumped = output<Incident>();
+  protected readonly severity = SEVERITY;
+  protected readonly marks = STATUS_MARKS;
   protected readonly near = signal<IncidentStop | null>(null);
   private readonly width = signal(0);
   private readonly line = viewChild.required<ElementRef<HTMLElement>>('line');
   protected readonly stops = computed(() => clusterStops(this.incidents(), this.source().total, this.width()));
+  /** A grouped stop reads passed only when all its incidents are; partly passed says how many. */
+  protected readonly drawn = computed(() => this.stops().map(stop => {
+    const done = stop.items.filter(i => i.sequence <= this.source().cursor()).length;
+    const passed = done === stop.items.length ? 'all' : done ? 'some' : 'none';
+    return { ...stop, passed, aria: passed === 'some' ? `${stop.label}, ${done} of ${stop.items.length} passed` : stop.label };
+  }));
   protected readonly closed = computed(() => this.source().connection() === 'closed');
   protected readonly ratio = computed(() => this.source().cursor() / this.source().total);
   protected readonly valueText = computed(() => positionText(this.source()));
-  /** Next-stop display: the stop under focus or pointer, else the last incident passed, else the first ahead. */
+  /** Next-stop display: the stop under focus or pointer, else the nearer of the last incident passed and the next ahead. */
   protected readonly caption = computed((): { text: string; tone?: Incident['tone'] } => {
+    const say = (incident: Incident) => `${SEVERITY[incident.tone]} · ${incident.sentence}`;
     const near = this.near();
     if (near) {
       const more = near.items.length > 1 ? `, and ${near.items.length - 1} more` : '';
-      return { text: `#${near.sequence} · ${near.items[0].sentence}${more}`, tone: near.tone };
+      return { text: `#${near.sequence} · ${say(near.items[0])}${more}`, tone: near.tone };
     }
-    const passed = this.incidents().filter(i => i.sequence <= this.source().cursor()).at(-1);
-    const next = this.incidents()[0];
-    return passed ? { text: `#${passed.sequence} · ${passed.sentence}`, tone: passed.tone }
-      : next ? { text: `Next stop #${next.sequence} · ${next.sentence}`, tone: next.tone } : { text: 'No incidents in this run' };
+    const cursor = this.source().cursor();
+    const last = this.incidents().filter(i => i.sequence <= cursor).at(-1);
+    const next = this.incidents().find(i => i.sequence > cursor);
+    if (last && (!next || cursor - last.sequence <= next.sequence - cursor)) {
+      const ago = replayOffset(this.source().projection().asOf, last.timestamp);
+      return { text: `Last stop #${last.sequence} · ${say(last)} · ${ago} ago`, tone: last.tone };
+    }
+    return next ? { text: `Next stop #${next.sequence} · ${say(next)}`, tone: next.tone } : { text: 'No incidents in this run' };
   });
 
   constructor() {
@@ -172,10 +197,10 @@ export class RouteStrip {
   protected drag(event: PointerEvent): void {
     if (event.buttons === 1 && (event.currentTarget as HTMLElement).hasPointerCapture?.(event.pointerId)) this.point(event);
   }
-  protected go(sequence: number, event?: Event): void {
+  protected go(incident: Incident, event?: Event): void {
     (event?.target as HTMLElement | undefined)?.closest<HTMLElement>('[popover]')?.hidePopover?.();
-    this.move(sequence);
-    this.jumped.emit(sequence);
+    this.move(incident.sequence);
+    this.jumped.emit(incident);
   }
   private point(event: PointerEvent): void {
     const box = (event.currentTarget as HTMLElement).getBoundingClientRect();

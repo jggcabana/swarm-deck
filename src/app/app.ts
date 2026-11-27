@@ -14,7 +14,7 @@ interface RailItem { path: string; label: string; count?: Count; unit?: string; 
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, RouterLinkActive, ReplayControls, Icon],
   providers: [DeckState],
-  styleUrl: './app.css',
+  styleUrls: ['./app.css', './app.band.css'],
   templateUrl: './app.html',
 })
 export class App {
@@ -31,6 +31,9 @@ export class App {
     { path: '/events', label: 'Events' },
   ];
   /** "Relay ddc9d69 · 148 events" for a recorded run, "Synthetic · 105 events" otherwise. */
+  /** The narrow menu button names the current view and marks any alert count. */
+  readonly view = signal('Views');
+  readonly alerting = computed(() => this.deck.counts().tasks > 0 || this.deck.counts().inbox > 0);
   readonly provenance = computed(() => {
     const source = this.deck.source();
     if (!source) return this.deck.scenario.name;
@@ -39,18 +42,24 @@ export class App {
   });
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly masthead = viewChild.required<ElementRef<HTMLElement>>('masthead');
+  private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly location = inject(Location);
   private readonly platform = inject(PlatformLocation);
 
   constructor() {
     const router = inject(Router);
+    const label = (route: string) => this.rail.find(item => item.path === route)?.label ?? 'Views';
     let path: string | null = router.navigated ? router.url.split('?')[0] : null;
+    if (path) this.view.set(label(path));
     router.events.pipe(takeUntilDestroyed()).subscribe(event => {
       if (!(event instanceof NavigationEnd)) return;
       const next = event.urlAfterRedirects.split('?')[0];
-      // Replay position updates replace the query only; a real route change moves focus to the new view.
+      this.view.set(label(next));
+      // Replay position updates replace the query only; a real route change moves focus to the new view
+      // and drops a scenario choice that was never loaded.
       if (path !== null && next !== path) {
         this.menuOpen.set(false);
+        this.choice.set(this.deck.scenario.id);
         this.main().nativeElement.focus({ preventScroll: true });
       }
       path = next;
@@ -76,6 +85,11 @@ export class App {
     if (this.choice() !== this.deck.scenario.id) {
       this.navigate(scenarioHref(this.choice(), this.platform.pathname, this.location.path()));
     }
+  }
+  closeMenu(): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    this.menuButton().nativeElement.focus();
   }
   /** A full load: the scenario selects the data file. */
   navigate(url: string): void { globalThis.location.assign(url); }

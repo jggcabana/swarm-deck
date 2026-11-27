@@ -8,7 +8,7 @@ export type IncidentKind = 'stall' | 'offline' | 'exhausted' | 'approval' | 'vio
 export interface Incident {
   readonly sequence: number; readonly kind: IncidentKind; readonly tone: 'warning' | 'error';
   /** A plain sentence such as "Task work-1 lease expired"; `label` adds the event address. */
-  readonly sentence: string; readonly label: string;
+  readonly sentence: string; readonly label: string; readonly timestamp: string;
 }
 
 const TONE: Readonly<Record<IncidentKind, Incident['tone']>> = {
@@ -32,7 +32,8 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     state = reduceEvent(state, event);
     if (state.lastSequence !== event.sequence || state.seenIds.get(event.eventId) !== event.sequence) continue;
     const add = (kind: IncidentKind, sentence: string) =>
-      incidents.push({ sequence: event.sequence, kind, tone: TONE[kind], sentence, label: `${sentence}, event ${event.sequence}` });
+      incidents.push({ sequence: event.sequence, kind, tone: TONE[kind], sentence,
+        label: `${sentence}, event ${event.sequence}`, timestamp: event.timestamp });
     if (event.eventType === 'ApprovalRequested') add('approval', `Approval requested for task ${event.taskId}`);
     if (event.eventType === 'PolicyViolationDetected') add('violation', `Policy violation ${event.payload.ruleId} on task ${event.taskId}`);
     if (event.eventType === 'TaskLeaseExpired') add('lease-expired', `Task ${event.taskId} lease expired`);

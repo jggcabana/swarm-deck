@@ -1,0 +1,42 @@
+/* The black band: wordmark, scenario form, mode plate, and the narrow-screen menu button. */
+.band { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5);
+  min-block-size: var(--band-height); padding: var(--space-2) var(--space-4);
+  border-block-end: 1px solid var(--band-edge); background: var(--band); color: var(--band-ink); }
+.band :focus-visible { outline-color: var(--band-focus); }
+.wordmark { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); }
+.scenario { display: flex; align-items: center; gap: var(--space-2); color: var(--band-ink-2); font-size: var(--text-sm); }
+.scenario select, .load { min-block-size: 2rem; border: 1px solid var(--band-ink-2); border-radius: var(--radius-control);
+  font: inherit; font-size: var(--text-base); cursor: pointer; }
+.scenario select { min-inline-size: 0; max-inline-size: 100%; padding: 0 var(--space-2); background: var(--band);
+  color: var(--band-ink); color-scheme: dark; }
+.scenario select:hover { border-color: var(--band-ink); }
+.load { padding: 0 var(--space-3); border-color: var(--band-ink); background: var(--band-ink); color: var(--band);
+  font-weight: var(--weight-semibold); }
+.load:disabled { border-color: var(--band-ink-2); background: none; color: var(--band-ink-2); cursor: default; }
+/* The mode plate is a sign, not a control: type on the band, no box. */
+.plate { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 0 var(--space-2);
+  margin: 0 0 0 auto; color: var(--band-ink-2); font-size: var(--text-sm); }
+.plate strong { color: var(--band-ink); font-weight: var(--weight-bold); letter-spacing: 0.06em; }
+.menu { display: none; }
+.alert-mark { inline-size: 0.4375rem; block-size: 0.4375rem; background: var(--band-ink); rotate: 45deg; }
+
+/* The dark band is near the dark ground, so it takes a visible control edge instead of a matching one. */
+@media (prefers-color-scheme: dark) { .band { border-block-end-color: var(--edge); } }
+
+/* One band row down to 768 px: the plate stacks and the Scenario label is read, not shown. */
+@media (max-width: 1099.98px) {
+  .plate { flex-direction: column; align-items: flex-end; font-size: var(--text-xs); }
+  .scenario label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+
+@media (max-width: 767.98px) {
+  .band { padding-inline: var(--space-3); column-gap: var(--space-3); }
+  .wordmark { font-size: var(--text-md); }
+  .menu { display: inline-flex; align-items: center; gap: var(--space-1); block-size: 2rem; padding: 0 var(--space-2);
+    border: 1px solid var(--band-ink-2); border-radius: var(--radius-control); background: none; color: var(--band-ink);
+    font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
+  .menu[aria-expanded=true] { background: var(--band-ink); color: var(--band); }
+  .menu[aria-expanded=true] .alert-mark { background: var(--band); }
+  .scenario { display: none; order: 1; flex-basis: 100%; }
+  .scenario select { flex: 1; }
+}

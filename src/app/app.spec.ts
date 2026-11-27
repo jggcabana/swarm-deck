@@ -33,8 +33,8 @@ describe('SwarmDeck shell', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('loads the recorded fleet run by default; the scenario select changes nothing until Load, which keeps route and ?at=', async () => {
-    const { fixture, element, q, location } = await shell('/fleet?at=4');
+  it('loads the recorded fleet run by default; the scenario select changes nothing until Load, which keeps the route', async () => {
+    const { fixture, element, q, go, location } = await shell('/fleet?at=4');
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/fleet.json');
     const select = element.querySelector<HTMLSelectElement>('form#scenario select#scenario-pick')!;
     expect(q('label[for=scenario-pick]').textContent).toBe('Scenario');
@@ -48,7 +48,10 @@ describe('SwarmDeck shell', () => {
     expect(navigate).not.toHaveBeenCalled();
     expect([location.path(), load.disabled]).toEqual(['/fleet?at=4', false]);
     load.click();
-    expect(navigate).toHaveBeenCalledWith('/?scenario=recovery#/fleet?at=4');
+    // Sequence numbers do not map between runs, so ?at= is dropped.
+    expect(navigate).toHaveBeenCalledWith('/?scenario=recovery#/fleet');
+    await go('/tasks');
+    expect([select.value, load.disabled]).toEqual(['fleet', true]);
     expect(scenarioHref('synthetic', '/deck/', '')).toBe('/deck/?scenario=synthetic#/overview');
     expect(scenarioHref('synthetic', '/', '/tasks?task=x&at=1e1')).toBe('/?scenario=synthetic#/tasks');
   });
@@ -176,6 +179,7 @@ describe('SwarmDeck shell', () => {
     deck.source()!.seek(148);
     await fixture.whenStable();
     expect(q('[data-route=tasks]').textContent).toBe('Tasks, 3 need attention');
+    expect(q('.menu').textContent!.replace(/\s+/g, ' ').trim()).toBe('Menu, current view Inbox, needs attention');
   });
 
   it('applies injected heartbeat, stall and usage freshness thresholds to the running app', async () => {
@@ -213,13 +217,20 @@ describe('SwarmDeck shell', () => {
     expect(document.activeElement).toBe(q('main'));
     expect(location.path()).toBe('/overview');
     const menu = q('.band button[aria-controls="rail scenario"]');
+    expect([menu.textContent!.replace(/\s+/g, ' ').trim(), q('[data-alert-mark]')]).toEqual(['Menu, current view Overview', null]);
     expect([menu.getAttribute('aria-expanded'), q('.masthead').getAttribute('data-open')]).toEqual(['false', 'false']);
     await act('.band button[aria-controls="rail scenario"]');
     expect([menu.getAttribute('aria-expanded'), q('.masthead').getAttribute('data-open')]).toEqual(['true', 'true']);
     const focus = vi.spyOn(q('main'), 'focus');
     await act('[data-route=fleet]');
     expect(location.path()).toBe('/fleet');
-    expect(menu.getAttribute('aria-expanded')).toBe('false');
+    expect([menu.getAttribute('aria-expanded'), q('[data-view]').textContent]).toEqual(['false', 'Fleet']);
+    await act('.band button[aria-controls="rail scenario"]');
+    // jsdom will not focus the button its desktop CSS hides, so the return of focus is asserted on the call.
+    const back = vi.spyOn(menu, 'focus');
+    q('[data-route=tasks]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await fixture.whenStable();
+    expect([menu.getAttribute('aria-expanded'), back.mock.calls.length]).toEqual(['false', 1]);
     expect([document.activeElement, focus.mock.calls[0]?.[0]]).toEqual([q('main'), { preventScroll: true }]);
     // Position updates replace the URL without the route-change scroll to top.
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');

@@ -12,13 +12,11 @@ import { DECK_FRESHNESS } from './shared/ui/view-config';
 import { selectViews } from './shared/ui/view-selectors';
 
 /**
- * `?scenario=` lives in location.search because it picks the data file, so loading one is a full load. The
- * hash keeps the route and a well-formed `?at=`; the new scenario drops it on load if it is past its last event.
+ * `?scenario=` lives in location.search because it picks the data file, so loading one is a full load. The hash
+ * keeps the route only: sequence numbers, and so `?at=`, do not map from one run to another.
  */
 export function scenarioHref(id: string, pathname: string, path: string): string {
-  const [route, query = ''] = path.split('?');
-  const at = parseAt(new URLSearchParams(query).get('at'), Number.MAX_SAFE_INTEGER);
-  return `${pathname}?scenario=${encodeURIComponent(id)}#${route || '/overview'}${at ? `?at=${at}` : ''}`;
+  return `${pathname}?scenario=${encodeURIComponent(id)}#${path.split('?')[0] || '/overview'}`;
 }
 
 /** A positive whole event number from `?at=`, or null; anything else is ignored. */

@@ -10,6 +10,7 @@ import { ReplaySource } from './replay-source';
 import { loadScenario, parseScenario } from './scenario';
 import { selectIncidents } from './incidents';
 import { clusterStops, UNMEASURED_WIDTH } from './route-strip';
+import { STATUS_MARKS } from '../../shared/ui/status-label';
 import { replayOffset } from '../../shared/ui/format';
 
 class FakeClock implements ReplayClock {
@@ -438,7 +439,9 @@ describe('replay bar and route strip', () => {
     expect(said()).toBe(before);
     click('[data-incident="56"]');
     expect(source.cursor()).toBe(56);
-    expect(said()).toMatch(/^Event 56 of 105, \+00:\d\d\.\d$/);
+    expect(said()).toMatch(/^Error: Machine relay-vm offline\. Event 56 of 105, \+00:\d\d\.\d$/);
+    press(']');
+    expect(said()).toMatch(/^Warning: Approval requested for task review\. Event 59 of 105, /);
     click('[data-action=toggle]');
     clock.advance(10 ** 6); fixture.detectChanges();
     expect(said()).toMatch(/^Replay ended\. Event 105 of 105, /);
@@ -511,32 +514,75 @@ describe('replay bar and route strip', () => {
     const caption = () => q('[data-caption]').textContent!.trim();
     expect(all('.terminus').map(t => t.textContent)).toEqual(['#1', '#148']);
     expect(all('.terminus').every(t => t.classList.contains('data'))).toBe(true);
-    expect(caption()).toBe('Next stop #65 · Task work-1 lease expired');
+    expect(caption()).toBe('Next stop #65 · Warning · Task work-1 lease expired');
     const stops = all('[data-stop]') as HTMLButtonElement[];
     expect(stops.map(s => [s.dataset['stop'], s.getAttribute('aria-label'), s.dataset['tone'], s.textContent!.trim()])).toEqual([
-      ['65', '4 incidents, events 65 to 69', 'warning', '4'],
-      ['117', 'Controller synthetic-controller-fleet-one exhausted, event 117', 'error', '']]);
+      ['65', '4 incidents (Warning), events 65 to 69', 'warning', '4'],
+      ['117', 'Error: Controller synthetic-controller-fleet-one exhausted, event 117', 'error', '']]);
+    // Severity is a shape as well as a colour: the status-label diamond (warning) and square (error) sit in each stop.
+    expect(stops.map(s => s.querySelector('path')!.getAttribute('d'))).toEqual([STATUS_MARKS.warning, STATUS_MARKS.error]);
+    expect(q('[data-caption] path').getAttribute('d')).toBe(STATUS_MARKS.warning);
+    // The stops layer passes pointers to the slider; the stops and their lists take them back.
+    expect([q('ol.stops'), stops[0], q('#stop-65')].map(e => getComputedStyle(e).pointerEvents)).toEqual(['none', 'auto', 'auto']);
     expect(stops[0].getAttribute('popovertarget')).toBe('stop-65');
     expect(q('#stop-65').hasAttribute('popover')).toBe(true);
     expect(all('#stop-65 [data-incident]').map(b => [b.dataset['incident'], b.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([
-      ['65', '#65 Task work-1 lease expired'], ['65', '#65 Controller synthetic-controller-fleet-one stalled'],
-      ['67', '#67 Task work-2 lease expired'], ['69', '#69 Task work-3 lease expired']]);
+      ['65', '#65 Warning: Task work-1 lease expired'], ['65', '#65 Warning: Controller synthetic-controller-fleet-one stalled'],
+      ['67', '#67 Warning: Task work-2 lease expired'], ['69', '#69 Warning: Task work-3 lease expired']]);
     click('#stop-65 [data-incident="67"]');
     expect([source.cursor(), source.playback()]).toEqual([67, 'paused']);
-    expect(stops.map(s => s.dataset['passed'])).toEqual(['true', 'false']);
-    expect(caption()).toBe('#67 · Task work-2 lease expired');
+    // Three of the group's four incidents are passed: it is partly passed, and says so.
+    expect(stops.map(s => s.dataset['passed'])).toEqual(['some', 'none']);
+    expect(stops[0].getAttribute('aria-label')).toBe('4 incidents (Warning), events 65 to 69, 3 of 4 passed');
+    expect(caption()).toBe('Last stop #67 · Warning · Task work-2 lease expired · +00:00.0 ago');
     stops[1].dispatchEvent(new FocusEvent('focus')); fixture.detectChanges();
-    expect(caption()).toBe('#117 · Controller synthetic-controller-fleet-one exhausted');
+    expect(caption()).toBe('#117 · Error · Controller synthetic-controller-fleet-one exhausted');
     expect(q('[data-caption]').dataset['tone']).toBe('error');
     stops[0].dispatchEvent(new Event('pointerenter')); fixture.detectChanges();
-    expect(caption()).toBe('#65 · Task work-1 lease expired, and 3 more');
+    expect(caption()).toBe('#65 · Warning · Task work-1 lease expired, and 3 more');
     stops[0].dispatchEvent(new Event('pointerleave')); fixture.detectChanges();
+    source.seek(100); fixture.detectChanges();
+    expect(caption()).toBe('Next stop #117 · Error · Controller synthetic-controller-fleet-one exhausted');
     click('[data-stop="117"]');
-    expect([source.cursor(), stops[1].dataset['passed']]).toEqual([117, 'true']);
+    expect([source.cursor(), stops.map(s => s.dataset['passed'])]).toEqual([117, ['all', 'all']]);
+    expect(caption()).toMatch(/^Last stop #117 · Error · Controller synthetic-controller-fleet-one exhausted · \+00:00\.0 ago$/);
     // The cursor is placed by left (nothing translates a full-width box past the line), and the stops paint after it.
     expect(parseFloat(q('.cursor').style.left)).toBeCloseTo(117 / 148 * 100, 3);
     expect(all('[style*=translate]')).toEqual([]);
     expect(q('[role=slider]').compareDocumentPosition(q('ol.stops')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fixture.destroy(); source.close();
+  });
+
+  it('turns single-key shortcuts (Space, [ and ]) off with a remembered switch; the arrows stay on', async () => {
+    localStorage.removeItem('swarm-deck.single-key-shortcuts');
+    const first = await bar();
+    const toggle = first.q<HTMLInputElement>('#replay-shortcuts input[role=switch][data-single-keys]');
+    expect([toggle.type, toggle.checked, toggle.parentElement!.textContent!.trim()]).toEqual(['checkbox', true, 'Single-key shortcuts']);
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event('change'));
+    for (const key of [' ', ']', '[']) expect(first.press(key).defaultPrevented).toBe(false);
+    expect([first.source.cursor(), first.source.playback()]).toEqual([0, 'paused']);
+    first.press('ArrowRight');
+    expect(first.source.cursor()).toBe(1);
+    expect(localStorage.getItem('swarm-deck.single-key-shortcuts')).toBe('off');
+    first.fixture.destroy(); first.source.close();
+    TestBed.resetTestingModule();
+    const second = await bar();
+    expect(second.q<HTMLInputElement>('[data-single-keys]').checked).toBe(false);
+    second.fixture.destroy(); second.source.close();
+    localStorage.removeItem('swarm-deck.single-key-shortcuts');
+    TestBed.resetTestingModule();
+    const blocked = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    const third = await bar();
+    expect(third.q<HTMLInputElement>('[data-single-keys]').checked).toBe(true);
+    blocked.mockRestore();
+    // Coarse pointers hide the Keys button, so character keys then act only with focus inside the bar.
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    third.press(']');
+    expect(third.source.cursor()).toBe(0);
+    third.press(']', third.q('[data-action=step]'));
+    expect(third.source.cursor()).toBe(56);
+    vi.unstubAllGlobals();
+    third.fixture.destroy(); third.source.close();
   });
 });

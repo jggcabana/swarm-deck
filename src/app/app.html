@@ -1,15 +1,16 @@
 <a class="skip" href="#main" (click)="skip($event)">Skip to content</a>
-<div class="masthead" #masthead [attr.data-open]="menuOpen()">
+<div class="masthead" #masthead [attr.data-open]="menuOpen()" (keydown.escape)="closeMenu()">
   <header class="band">
-    <button type="button" class="menu" aria-controls="rail scenario" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
-      <app-icon name="menu" /><span class="visually-hidden">Views and scenario</span>
+    <button type="button" class="menu" #menuButton aria-controls="rail scenario" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+      <app-icon name="menu" /><span class="visually-hidden">Menu, current view </span><span data-view>{{ view() }}</span>
+      @if (alerting()) { <span class="alert-mark" data-alert-mark></span><span class="visually-hidden">, needs attention</span> }
     </button>
     <h1 class="wordmark">SwarmDeck</h1>
     <form id="scenario" class="scenario" (submit)="load($event)">
       <label for="scenario-pick">Scenario</label>
       <select id="scenario-pick" #pick (change)="choice.set(pick.value)">
         @for (entry of deck.scenarios; track entry.id) {
-          <option [value]="entry.id" [selected]="entry.id === deck.scenario.id">{{ entry.name }}</option>
+          <option [value]="entry.id" [selected]="entry.id === choice()">{{ entry.name }}</option>
         }
       </select>
       <button type="submit" class="load" [disabled]="choice() === deck.scenario.id">Load</button>
