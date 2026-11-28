@@ -437,9 +437,9 @@ describe('replay bar and route strip', () => {
     const before = said();
     press('ArrowRight', q('[role=slider]'));
     expect(said()).toBe(before);
-    click('[data-incident="56"]');
-    expect(source.cursor()).toBe(56);
-    expect(said()).toMatch(/^Error: Machine relay-vm offline\. Event 56 of 105, \+00:\d\d\.\d$/);
+    click('[data-incident="57"]');
+    expect(source.cursor()).toBe(57);
+    expect(said()).toMatch(/^Error: Machine relay-vm offline\. Event 57 of 105, \+00:\d\d\.\d$/);
     press(']');
     expect(said()).toMatch(/^Warning: Approval requested for task review\. Event 59 of 105, /);
     click('[data-action=toggle]');
@@ -466,9 +466,9 @@ describe('replay bar and route strip', () => {
     press('ArrowRight', document.body, { ctrlKey: true });
     press(' ', q('[data-action=step]'));
     expect([source.cursor(), source.playback()]).toEqual([2, 'paused']);
-    // Synthetic incidents fall at #56, #59, #61, #72, #75 and #87.
+    // Batch-settled synthetic incidents fall at #57, #59, #61, #75 and #91.
     const jumps = ([']', ']', '[', '[', '[', ']'] as const).map(key => (press(key), source.cursor()));
-    expect(jumps).toEqual([56, 59, 56, 56, 56, 59]);
+    expect(jumps).toEqual([57, 59, 57, 57, 57, 59]);
     expect(press('Home').defaultPrevented).toBe(false);
     expect(source.cursor()).toBe(59);
     expect(q('[data-action=shortcuts]').getAttribute('popovertarget')).toBe('replay-shortcuts');
@@ -502,11 +502,11 @@ describe('replay bar and route strip', () => {
     const shape = (file: string, width: number) => clusterStops(selectIncidents(parseScenario(JSON.parse(
       readFileSync(`public/demo/${file}`, 'utf8'))).events), file === 'fleet.json' ? 148 : 105, width)
       .map(stop => `${stop.sequence}x${stop.items.length}`);
-    expect(shape('fleet.json', 1300)).toEqual(['65x3', '69x1', '117x1']);
-    expect(shape('fleet.json', 700)).toEqual(['65x4', '117x1']);
+    expect(shape('fleet.json', 1300)).toEqual(['65x2', '69x1', '117x1']);
+    expect(shape('fleet.json', 700)).toEqual(['65x3', '117x1']);
     expect(shape('fleet.json', 0)).toEqual(shape('fleet.json', UNMEASURED_WIDTH));
-    expect(shape('scenario.json', 1300)).toEqual(['56x1', '59x1', '61x1', '72x1', '75x1', '87x1']);
-    expect(shape('scenario.json', 300)).toEqual(['56x3', '72x2', '87x1']);
+    expect(shape('scenario.json', 1300)).toEqual(['57x1', '59x1', '61x1', '75x1', '91x1']);
+    expect(shape('scenario.json', 300)).toEqual(['57x3', '75x1', '91x1']);
   });
 
   it('draws the signature route: termini, passed and hollow stops, clusters with a list, and a next-stop caption', async () => {
@@ -517,7 +517,7 @@ describe('replay bar and route strip', () => {
     expect(caption()).toBe('Next stop #65 · Warning · Task work-1 lease expired');
     const stops = all('[data-stop]') as HTMLButtonElement[];
     expect(stops.map(s => [s.dataset['stop'], s.getAttribute('aria-label'), s.dataset['tone'], s.textContent!.trim()])).toEqual([
-      ['65', '4 incidents (Warning), events 65 to 69', 'warning', '4'],
+      ['65', '3 incidents (Warning), events 65 to 69', 'warning', '3'],
       ['117', 'Error: Controller synthetic-controller-fleet-one exhausted, event 117', 'error', '']]);
     // Severity is a shape as well as a colour: the status-label diamond (warning) and square (error) sit in each stop.
     expect(stops.map(s => s.querySelector('path')!.getAttribute('d'))).toEqual([STATUS_MARKS.warning, STATUS_MARKS.error]);
@@ -527,19 +527,19 @@ describe('replay bar and route strip', () => {
     expect(stops[0].getAttribute('popovertarget')).toBe('stop-65');
     expect(q('#stop-65').hasAttribute('popover')).toBe(true);
     expect(all('#stop-65 [data-incident]').map(b => [b.dataset['incident'], b.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([
-      ['65', '#65 Warning: Task work-1 lease expired'], ['65', '#65 Warning: Controller synthetic-controller-fleet-one stalled'],
+      ['65', '#65 Warning: Task work-1 lease expired'],
       ['67', '#67 Warning: Task work-2 lease expired'], ['69', '#69 Warning: Task work-3 lease expired']]);
     click('#stop-65 [data-incident="67"]');
     expect([source.cursor(), source.playback()]).toEqual([67, 'paused']);
-    // Three of the group's four incidents are passed: it is partly passed, and says so.
+    // Two of the group's three incidents are passed: it is partly passed, and says so.
     expect(stops.map(s => s.dataset['passed'])).toEqual(['some', 'none']);
-    expect(stops[0].getAttribute('aria-label')).toBe('4 incidents (Warning), events 65 to 69, 3 of 4 passed');
+    expect(stops[0].getAttribute('aria-label')).toBe('3 incidents (Warning), events 65 to 69, 2 of 3 passed');
     expect(caption()).toBe('Last stop #67 · Warning · Task work-2 lease expired · +00:00.0 ago');
     stops[1].dispatchEvent(new FocusEvent('focus')); fixture.detectChanges();
     expect(caption()).toBe('#117 · Error · Controller synthetic-controller-fleet-one exhausted');
     expect(q('[data-caption]').dataset['tone']).toBe('error');
     stops[0].dispatchEvent(new Event('pointerenter')); fixture.detectChanges();
-    expect(caption()).toBe('#65 · Warning · Task work-1 lease expired, and 3 more');
+    expect(caption()).toBe('#65 · Warning · Task work-1 lease expired, and 2 more');
     stops[0].dispatchEvent(new Event('pointerleave')); fixture.detectChanges();
     source.seek(100); fixture.detectChanges();
     expect(caption()).toBe('Next stop #117 · Error · Controller synthetic-controller-fleet-one exhausted');
@@ -581,7 +581,7 @@ describe('replay bar and route strip', () => {
     third.press(']');
     expect(third.source.cursor()).toBe(0);
     third.press(']', third.q('[data-action=step]'));
-    expect(third.source.cursor()).toBe(56);
+    expect(third.source.cursor()).toBe(57);
     vi.unstubAllGlobals();
     third.fixture.destroy(); third.source.close();
   });

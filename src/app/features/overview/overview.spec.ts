@@ -1,0 +1,107 @@
+import { readFileSync } from 'node:fs';
+import { computed, signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { DeckState } from '../../app.state';
+import { selectViews } from '../../shared/ui/view-selectors';
+import { selectIncidents } from '../replay/incidents';
+import { ReplaySource } from '../replay/replay-source';
+import { parseScenario } from '../replay/scenario';
+import { Overview } from './overview';
+
+function render(cursor = 0, file = 'fleet') {
+  const scenario = parseScenario(JSON.parse(readFileSync(`public/demo/${file}.json`, 'utf8')));
+  const source = new ReplaySource(scenario);
+  source.seek(cursor);
+  const views = computed(() => selectViews(source.projection()));
+  const deck = { source: signal(source), views, incidents: signal(selectIncidents(scenario.events)),
+    at: computed(() => source.cursor() || null) };
+  TestBed.configureTestingModule({ imports: [Overview], providers: [provideRouter([]), { provide: DeckState, useValue: deck }] });
+  const fixture = TestBed.createComponent(Overview);
+  const refresh = () => { fixture.componentRef.setInput('kpis', views().kpis); fixture.detectChanges(); };
+  refresh();
+  const host = fixture.nativeElement as HTMLElement;
+  const q = <T extends HTMLElement = HTMLElement>(selector: string) => host.querySelector<T>(selector)!;
+  const text = () => host.textContent!.replace(/\s+/g, ' ').trim();
+  return { source, host, q, text, refresh, fixture };
+}
+
+describe('Overview operator board', () => {
+  it('orients event zero toward Play and teaches every empty section, with attention first', () => {
+    const { host, q, text } = render();
+    expect(q('[data-orientation]').textContent).toContain('Press Play');
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual([
+      'Needs attention', 'Line status', 'Task flow', 'Recent events',
+    ]);
+    expect(host.querySelectorAll('app-empty-state')).toHaveLength(4);
+    expect(text()).toContain('Disruptions, failed tasks, approvals and unanswered questions will appear here');
+    expect(q('[data-kpi=machines]').textContent).toBe('0 / 0 machines online');
+    expect(host.querySelector('[data-health=clear]')).toBeNull();
+    expect(host.querySelector('[data-run-summary]')).toBeNull();
+    expect(host.querySelector('.kpis')).toBeNull();
+  });
+
+  it('says All clear as of the current sequence and keeps teaching when the queue is empty', () => {
+    const { q, host } = render(1);
+    expect(q('[data-health=clear]').textContent).toBe('All clear as of #1');
+    expect(q('.attention app-empty-state').textContent).toContain('the event where they began');
+    expect(host.querySelector('[data-orientation]')).toBeNull();
+    expect(host.querySelector('[data-health=attention]')).toBeNull();
+  });
+
+  it('shows severity, sentence, entity and onset; Show seeks to the onset and a closed replay disables it', () => {
+    const { source, q, host, refresh } = render(148);
+    const item = q('[data-attention=exhausted]');
+    expect(item.textContent).toContain('Error:');
+    expect(item.textContent).toContain('Controller synthetic-controller-fleet-one is exhausted.');
+    expect(item.textContent).toContain('since #117');
+    expect(item.querySelector('svg path')?.getAttribute('d')).toBe('M1.5 1.5h7v7h-7z');
+    expect(item.querySelector('a')?.getAttribute('href')).toContain('node=synthetic-machine-fleet-one%2Fsynthetic-controller-fleet-one');
+    expect(item.querySelector('a')?.getAttribute('href')).toContain('at=148');
+    expect(host.querySelector('[data-health=clear]')).toBeNull();
+    expect(q('[data-health=attention]').textContent).toContain('items need attention');
+    item.querySelector<HTMLButtonElement>('button')!.click(); refresh();
+    expect([source.cursor(), source.playback()]).toEqual([117, 'paused']);
+    source.close(); refresh();
+    expect([...host.querySelectorAll<HTMLButtonElement>('.queue button')].every(b => b.disabled)).toBe(true);
+  });
+
+  it('draws each controller line with effective status, bullet, lease slots, usage and conflicting reports', () => {
+    const { host, q } = render(117);
+    expect(host.querySelectorAll('[data-line]')).toHaveLength(3);
+    const line = q('[data-line=synthetic-controller-fleet-one]');
+    expect(line.querySelector('app-machine-bullet')?.getAttribute('aria-label')).toBe('synthetic-machine-fleet-one');
+    expect(line.querySelector('app-status-label')?.getAttribute('data-state')).toBe('exhausted');
+    expect(line.querySelector('app-slot-strip ol')?.getAttribute('aria-label')).toBe('3 of 3 slots held');
+    expect(line.querySelectorAll('app-slot-strip a')).toHaveLength(3);
+    expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('0.062');
+    expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.062 % (simulated)');
+    expect(q('[data-kpi=machines]').textContent).toBe('3 / 3 machines online');
+  });
+
+  it('renders one task strip, the last five event addresses, and a linked summary only at the end', () => {
+    const { source, host, q, refresh } = render(148);
+    expect(host.querySelectorAll('.flow')).toHaveLength(1);
+    expect(q('[data-flow=completed]').textContent).toContain('6 / 9');
+    expect(q('[data-flow=failed]').textContent).toContain('3 / 9');
+    expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#148', '#147', '#146', '#145', '#144']);
+    expect(q('.recent a').getAttribute('href')).toContain('at=148');
+    const summary = q('[data-run-summary]');
+    expect(summary.textContent!.replace(/\s+/g, ' ')).toContain('6 completed · 3 failed · 3 leases expired and re-issued · 1 controller exhausted');
+    expect(summary.querySelectorAll('a')).toHaveLength(4);
+    source.seek(147); refresh();
+    expect(host.querySelector('[data-run-summary]')).toBeNull();
+  });
+
+  it('keeps #71-#73 free of a transient stall and shows the settled QA onset at #91', () => {
+    const { source, host, q, refresh } = render(71, 'scenario');
+    for (const cursor of [71, 72, 73, 87, 90]) {
+      source.seek(cursor); refresh();
+      expect(host.querySelector('[data-attention=stall]')).toBeNull();
+    }
+    source.seek(91); refresh();
+    expect(q('[data-attention=stall]').textContent).toContain('since #91');
+    expect(q('[data-attention=stall]').textContent).toContain('Warning:');
+    expect(host.querySelector('[data-health=clear]')).toBeNull();
+  });
+});

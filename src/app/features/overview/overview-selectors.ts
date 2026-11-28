@@ -3,13 +3,17 @@ import { agentFleet, agentStatus, machineStatus, messageReceipts, ReplayClock } 
 import { agentKey, emptyProjection, ProjectionState } from '../../core/projections/state';
 import { effectiveStatus } from '../../shared/ui/effective-status';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
-import { endsTimestampBatch } from '../replay/incidents';
+import { endsTimestampBatch, Incident } from '../replay/incidents';
 
 export type AttentionKind = 'gap' | 'violation' | 'failed' | 'exhausted' | 'offline' | 'stall' | 'idleWithWork' |
   'approval' | 'question' | 'rejected';
 export interface Attention {
   readonly key: string; readonly kind: AttentionKind; readonly sentence: string;
   readonly route: string; readonly sequence: number; readonly tone: 'error' | 'warning';
+}
+export interface AttentionState extends ReplayViewState {
+  /** Full-run incident onsets disambiguate a cursor paused inside an unfinished timestamp batch. */
+  readonly incidentOnsets?: readonly Incident[];
 }
 const rank: Record<AttentionKind, number> = {
   gap: 0, violation: 1, failed: 2, exhausted: 3, offline: 3, stall: 4, idleWithWork: 5,
@@ -44,7 +48,7 @@ function candidates(state: ProjectionState, clock: ReplayClock): Omit<Attention,
   }
   for (const a of state.approvals.values()) if (a.request && !a.resolution)
     add('approval', a.id, `Task ${a.taskId} awaits approval: ${a.request.summary}.`, entityRoute('tasks', 'task', a.taskId));
-  for (const receipt of messageReceipts(state)) if (receipt.message.payload.type === 'QUESTION' && receipt.acknowledged !== true) {
+  for (const receipt of messageReceipts(state)) if (receipt.message.payload.type === 'QUESTION' && receipt.acknowledged === false) {
     const m = receipt.message;
     add('question', m.eventId, `Unacknowledged question: ${m.payload.summary}.`, entityRoute('inbox', 'message', m.payload.messageId ?? m.eventId));
   }
@@ -54,7 +58,7 @@ function candidates(state: ProjectionState, clock: ReplayClock): Omit<Attention,
 }
 
 /** Pure, replay-local queue. Onsets are transitions, so recovery and re-entry get distinct addresses. */
-export function selectAttention(state: ReplayViewState, clock: ReplayClock): Attention[] {
+export function selectAttention(state: AttentionState, clock: ReplayClock): Attention[] {
   const events = state.timeline ?? [];
   const onsets = new Map<string, number>();
   let replay = emptyProjection();
@@ -71,9 +75,18 @@ export function selectAttention(state: ReplayViewState, clock: ReplayClock): Att
       if (!onsets.has(item.key)) onsets.set(item.key, event.sequence);
     }
   }
-  return candidates(state, clock).map(item => ({ ...item,
-    sequence: onsets.get(item.key) ?? (item.kind === 'gap' ? state.gap?.received : undefined) ?? state.lastSequence,
-  })).sort((a, b) => rank[a.kind] - rank[b.kind] || a.sequence - b.sequence || a.key.localeCompare(b.key));
+  return candidates(state, clock).flatMap(item => {
+    let sequence = onsets.get(item.key) ?? state.lastSequence;
+    if (state.incidentOnsets && (item.kind === 'stall' || item.kind === 'offline')) {
+      const sentence = item.key.startsWith('offline:machine:') ? `Machine ${item.key.slice('offline:machine:'.length)} offline`
+        : item.sentence.replace(' has stalled.', ' stalled').replace(' is offline.', ' offline');
+      const onset = state.incidentOnsets.find(i => i.kind === item.kind && i.sentence === sentence &&
+        i.sequence >= sequence && i.sequence <= state.lastSequence);
+      if (!onset) return [];
+      sequence = onset.sequence;
+    }
+    return [{ ...item, sequence }];
+  }).sort((a, b) => rank[a.kind] - rank[b.kind] || a.sequence - b.sequence || a.key.localeCompare(b.key));
 }
 
 /** Summary counts lease recovery only when an expired task subsequently receives a new lease. */

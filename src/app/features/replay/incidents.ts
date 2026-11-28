@@ -1,7 +1,9 @@
 import { RelayEvent } from '../../core/events/event';
+import { compareUtcTimestamps } from '../../core/events/validate-event';
 import { reduceEvent } from '../../core/projections/reducer';
 import { agentStatus, machineStatus } from '../../core/projections/selectors';
 import { agentKey, emptyProjection } from '../../core/projections/state';
+import { effectiveStatus } from '../../shared/ui/effective-status';
 import { DEFAULT_FRESHNESS, FreshnessConfig } from '../../shared/ui/view-config';
 
 export type IncidentKind = 'stall' | 'offline' | 'exhausted' | 'approval' | 'violation' | 'lease-expired';
@@ -17,7 +19,7 @@ const TONE: Readonly<Record<IncidentKind, Incident['tone']>> = {
 
 /** Both attention and the replay strip evaluate freshness once, after a timestamp batch. */
 export const endsTimestampBatch = (events: readonly RelayEvent[], index: number): boolean =>
-  !events[index + 1] || Date.parse(events[index + 1].timestamp) !== Date.parse(events[index].timestamp);
+  !events[index + 1] || compareUtcTimestamps(events[index + 1].timestamp, events[index].timestamp) !== 0;
 
 /**
  * The moments a disruption first becomes visible on the replay clock. Folds the shared reducer and
@@ -58,7 +60,7 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     for (const agent of state.agents.values()) {
       const key = agentKey(agent.machineId, agent.id);
       const subject = `${agent.role === 'controller' ? 'Controller' : 'Agent'} ${agent.id}`;
-      const status = agentStatus(state, agent, clock);
+      const status = effectiveStatus(agentStatus(state, agent, clock), agent.workerState).state;
       // An offline machine already explains its agents going offline.
       if (entered(`agent ${key}`, status, ['offline', 'stalled']) &&
           !(status === 'offline' && last.get(`machine ${agent.machineId}`) === 'offline')) {

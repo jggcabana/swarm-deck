@@ -28,7 +28,7 @@ export class Overview {
   private readonly router = inject(Router);
   private readonly freshness = inject(DECK_FRESHNESS);
   protected readonly state = computed<ReplayViewState>(() => this.deck.source()?.projection() ?? emptyProjection());
-  protected readonly attention = computed(() => selectAttention(this.state(), {
+  protected readonly attention = computed(() => selectAttention({ ...this.state(), incidentOnsets: this.deck.incidents() }, {
     ...this.freshness, now: this.state().asOf ? Date.parse(this.state().asOf!) : 0,
   }));
   protected readonly marks = STATUS_MARKS;

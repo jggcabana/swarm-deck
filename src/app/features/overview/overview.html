@@ -12,7 +12,7 @@
           <li [attr.data-attention]="item.kind" [attr.data-tone]="item.tone">
             <svg class="mark" viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[item.tone]" /></svg>
             <div><span class="severity">{{ item.tone === 'error' ? 'Error' : 'Warning' }}: </span>{{ item.sentence }}
-              <div class="address"><a [routerLink]="link(item.route)">Open entity</a>
+              <div class="address"><a [routerLink]="link(item.route)" [attr.aria-label]="'Open entity: ' + item.sentence">Open entity</a>
                 <span class="data">since #{{ item.sequence }} · {{ offset(item.sequence) }}</span></div>
             </div>
             <button class="button-quiet" type="button" [attr.aria-label]="'Show onset: ' + item.sentence"

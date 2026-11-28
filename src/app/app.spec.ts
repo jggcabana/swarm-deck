@@ -152,8 +152,8 @@ describe('SwarmDeck shell', () => {
     expect(q('[data-position]').textContent).toContain('Event 105 / 105');
     expect(q('[data-ended]').textContent).toBe('Ended');
     await go('/overview');
-    expect(q('[data-kpi=machines]').textContent!.trim()).toBe('2');
-    expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0');
+    expect(q('[data-kpi=machines]').textContent!.trim()).toBe('2 / 3 machines online');
+    expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0 / 5 agents busy / online');
     await go('/fleet');
     expect(q('main').textContent).toContain('offline');
     await go('/tasks');
@@ -201,7 +201,7 @@ describe('SwarmDeck shell', () => {
     expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('busy');
     // Reviewer usage interval ended at 31s: now 20s old, stale with injected 1s limit.
     expect(laptop.agents.find(a => a.id === 'review')?.usage.freshness).toBe('stale');
-    expect(q('[data-kpi=busy]').textContent?.trim()).toBe('1');
+    expect(q('[data-kpi=busy]').textContent?.trim()).toBe('1 / 5 agents busy / online');
     // Incidents use the same thresholds: no stall is visible under the 25 s limit.
     expect(deck.incidents().filter(i => i.kind === 'stall')).toEqual([]);
   });
