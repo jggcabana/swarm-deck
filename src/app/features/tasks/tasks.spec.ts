@@ -90,12 +90,13 @@ describe('Tasks board', () => {
     expect(q('[data-task=delivery] [role=meter]').getAttribute('aria-valuenow')).toBe('0');
     expect(q('[data-task=delivery] .data').getAttribute('title')).toBe('delivery');
     expect(q('app-inspector').textContent).toContain('Reason:');
+    const picked = vi.fn(); fixture.componentInstance.picked.subscribe(picked); q('[data-task=delivery]').click(); expect(picked).toHaveBeenCalledWith('delivery');
   });
 
   it('restores the opener on Escape and emits canonical replay sequences', async () => {
     const { fixture, host, q } = render(); document.body.append(host);
     fixture.componentInstance.picked.subscribe(task => fixture.componentRef.setInput('task', task));
-    const opener = q<HTMLButtonElement>('[data-task=delivery] .task-title'); opener.focus(); opener.click(); await fixture.whenStable();
+    const opener = q<HTMLAnchorElement>('[data-task=delivery] .task-title'); opener.focus(); opener.click(); await fixture.whenStable();
     const replay = vi.fn(); fixture.componentInstance.replayed.subscribe(replay);
     q<HTMLButtonElement>('.event button').click(); expect(replay).toHaveBeenCalledWith(45);
     q('aside').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await fixture.whenStable();

@@ -61,6 +61,9 @@ describe('Events surface', () => {
     row.querySelector<HTMLButtonElement>('button')!.click(); expect(seek).toHaveBeenCalledWith(1);
     expect(row.querySelector('button')?.getAttribute('aria-label')).toBe('Replay to event 1');
     expect(element.querySelectorAll('thead th')).toHaveLength(7);
+    const filters = element.querySelector<HTMLButtonElement>('.filters-toggle')!;
+    expect(filters.getAttribute('aria-expanded')).toBe('false'); filters.click(); fixture.detectChanges();
+    expect(filters.getAttribute('aria-expanded')).toBe('true');
     row.querySelector<HTMLButtonElement>('[aria-expanded]')!.click(); fixture.detectChanges();
     expect(element.querySelector('dl')?.textContent).toContain('correlation'); expect(element.querySelector('dl')?.textContent).toContain('Synthetic failure');
     const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
@@ -76,5 +79,11 @@ describe('Events surface', () => {
     element.querySelector<HTMLButtonElement>('nav button')!.click(); fixture.detectChanges();
     expect(component.follow()).toBe(false); expect(element.querySelectorAll('[data-sequence]')).toHaveLength(100);
     expect(element.textContent).toContain('Window 49 of 50');
+  });
+  it('omits routine tier labels and keeps commander context as plain text', () => {
+    const { element } = render([sample(1, { machineId: 'commander', agentId: 'commander' })]);
+    expect(element.querySelector('.severity')).toBeNull();
+    expect(element.querySelector('.machine-cell a, .controller-cell a')).toBeNull();
+    expect(element.querySelector('.machine-cell')?.textContent).toContain('commander');
   });
 });

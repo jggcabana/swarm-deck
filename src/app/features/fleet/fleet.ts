@@ -115,7 +115,8 @@ export class Fleet {
       if (!agent && machine.id !== this.node()) continue;
       const entity = agent ?? machine;
       const events = this.events().filter(e => e.machineId === machine.id && (!agent || e.agentId === agent.id || (e.type === 'ControlIssued' && !e.agentId)));
-      const fields = Object.entries(entity).filter(([key, value]) => !['attention', 'lastProgress', 'id'].includes(key) &&
+      const fields = Object.entries(entity).filter(([key, value]) => !['attention', 'lastProgress', 'id', 'usageBand'].includes(key) &&
+        !(agent && key === 'workerState' && agent.workerState === agent.effective.state) &&
         !(key === 'name' && 'name' in entity && entity.name === entity.id) &&
         (!agent || key !== 'status') && typeof value !== 'object' && value !== undefined)
         .map(([key, value]) => [key.replace(/([A-Z])/g, ' $1'), orUnknown(value as string | number | null)]);
@@ -123,14 +124,14 @@ export class Fleet {
       fields.push(['Last progress', agent?.lastProgress ?? (machine.controllers.map(c => c.lastProgress).filter((p): p is string => !!p).sort().at(-1) ?? 'unknown')]);
       if (agent) {
         fields.push(['Effective status', String(agent.effective.state)], ['Usage conflict', agent.effective.conflict ?? 'none'],
-          ['Usage', `${this.percent(agent.usage.windowPercent)} · ${agent.usage.source} · ${agent.usage.freshness}`],
+          ['Usage', `${this.percent(agent.usage.windowPercent)} of window · ${agent.usage.source} · ${agent.usage.freshness}`],
           ['Usage as of', agent.usage.asOf ?? 'unknown'], ['Resets', agent.usage.resetsAt ?? 'unknown'],
-          ['Tokens in / out', `${orUnknown(agent.usage.inputTokens)} / ${orUnknown(agent.usage.outputTokens)}`],
-          ['Slate', `${agent.slots.length} / ${agent.fleet.leaseCapacity}`],
-          ['Reported sub-agents / assigned tasks', `${orUnknown(agent.load?.activeSubagents)} / ${orUnknown(agent.load?.assignedTasks)}`]);
+          ['Tokens', `in ${orUnknown(agent.usage.inputTokens)} · out ${orUnknown(agent.usage.outputTokens)}`],
+          ['Slate', `${agent.slots.length} of ${agent.fleet.leaseCapacity} leases held`],
+          ['Reported load', `${orUnknown(agent.load?.activeSubagents)} sub-agents · ${orUnknown(agent.load?.assignedTasks)} tasks`]);
         for (const slot of agent.slots) fields.push([slot.label, `Lease ${slot.leaseId}; attempt ${slot.id}; expires ${slot.expiresAt}`]);
         for (const sub of agent.load?.subagents ?? []) fields.push([sub.subagentId, `${sub.runtime} · ${sub.taskId} · ${sub.state}`]);
-      } else fields.push(['CPU / RAM', `${this.percent(machine.resources?.cpuPercent)} / ${this.percent(machine.resources?.ramPercent)}${machine.resources?.simulated ? ' SIM' : ''}`],
+      } else fields.push(['Resources', `CPU ${this.percent(machine.resources?.cpuPercent)} · RAM ${this.percent(machine.resources?.ramPercent)}${machine.resources?.simulated ? ' SIM' : ''}`],
         ['Resources as of', machine.resources?.asOf ?? 'unknown']);
       return { entity, fields, controls: events.filter(e => e.type === 'ControlIssued'), events: events.slice(-10).reverse() };
     }

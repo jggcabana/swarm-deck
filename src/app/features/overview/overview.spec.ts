@@ -90,8 +90,8 @@ describe('Overview operator board', () => {
   it('renders one task strip, the last five event addresses, and a linked summary only at the end', () => {
     const { source, host, q, refresh } = render(148);
     expect(host.querySelectorAll('.flow')).toHaveLength(1);
-    expect(q('[data-flow=completed]').textContent).toContain('6 / 12');
-    expect(q('[data-flow=failed]').textContent).toContain('3 / 12');
+    expect(q('[data-flow=completed]').textContent).toContain('6 of 12');
+    expect(q('[data-flow=failed]').textContent).toContain('3 of 12');
     expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#148', '#147', '#146', '#145', '#144']);
     expect(q('.recent a').getAttribute('href')).toContain('at=148');
     const summary = q('[data-run-summary]');

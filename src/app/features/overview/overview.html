@@ -52,7 +52,7 @@
         @if (segment.count) {
           <a routerLink="/tasks" [queryParams]="{ status: segment.status, at: deck.at() }"
             [style.flex-grow]="segment.count" [attr.data-flow]="segment.status">
-            <app-status-label [state]="segment.status" /> <span class="num">{{ segment.count }} / {{ totalTasks() }}</span></a>
+            <app-status-label [state]="segment.status" /> <span class="num">{{ segment.count }} of {{ totalTasks() }}</span></a>
         }
       }
     </div>
