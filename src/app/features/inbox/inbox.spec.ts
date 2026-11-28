@@ -6,12 +6,12 @@ import { sample } from '../events/events-fixtures';
 import { inboxFixture } from './inbox-fixtures';
 
 function render(state = inboxFixture()) {
-  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(Inbox);
   fixture.componentRef.setInput('projection', state); fixture.componentRef.setInput('origin', '2026-01-01T00:00:00Z'); fixture.detectChanges();
   return { fixture, component: fixture.componentInstance, element: fixture.nativeElement as HTMLElement };
 }
 describe('Inbox surface', () => {
+  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
   it('renders counted tabs, sender/recipient, summary, task, ack state and canonical sequence/time', () => {
     const { element } = render();
     expect([...element.querySelectorAll('[role=tab]')].map(tab => tab.textContent?.trim())).toEqual(['All 1', 'Questions 1', 'Unacknowledged 1']);
