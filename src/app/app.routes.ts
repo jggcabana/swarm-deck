@@ -4,7 +4,7 @@ import { DeckState } from './app.state';
 import { Communications } from './features/communications/communications';
 import { Overview } from './features/overview/overview';
 import { Tasks } from './features/tasks/tasks';
-import { Topology } from './features/topology/topology';
+import { FleetPage } from './features/fleet/fleet';
 import { EmptyState } from './shared/ui/empty-state';
 
 // Each page mounts an existing view on the shared deck state until its own brief replaces it.
@@ -13,10 +13,6 @@ const page = ':host { display: block; padding: var(--space-5); background: var(-
 @Component({ selector: 'app-overview-page', imports: [Overview], styles: page,
   template: `<app-overview [kpis]="deck.views().kpis" />` })
 class OverviewPage { protected readonly deck = inject(DeckState); }
-
-@Component({ selector: 'app-fleet-page', imports: [Topology], styles: page,
-  template: `<app-topology [controller]="deck.views().controller" [machines]="deck.views().machines" />` })
-class FleetPage { protected readonly deck = inject(DeckState); }
 
 @Component({ selector: 'app-tasks-page', imports: [Tasks], styles: page,
   template: `<app-tasks [tasks]="deck.views().tasks" />` })
