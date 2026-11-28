@@ -1,8 +1,8 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: DCK-019 (Impeccable gate fixes)
-branch: main (pushed at b198b2d; hosted CI, gitleaks and commit-identity green)
-state: operator UX redesign shipped. Six views on the transit design, DESIGN.md, the Pantry story in all three scenarios and README screenshots. 413/413 specs, build, smoke, mirror and detector all pass.
+assignment: none (DCK-019 merged locally; awaiting the owner's test pass)
+branch: main (local, ahead of origin; origin is at f57a25a, which passed hosted CI. DCK-019 is NOT pushed.)
+state: DCK-019 Impeccable gate fixes merged into local main. Gates on the verdict pass: critique 30/40 (baseline 19, pre-fix 26), every heuristic 3, no P0 or P1; audit 17/20 (pre-fix 13), no P0 or P1; detector 0 primary. Build and detector pass. Tests and smoke have not run: the owner runs them, then the push happens.
 
 ## Done this assignment
 
@@ -10,15 +10,33 @@ state: operator UX redesign shipped. Six views on the transit design, DESIGN.md,
 
 ## Next (in order)
 
+0. Owner: run `npm test -- --watch=false`, `pwsh ./scripts/smoke.ps1` and `pwsh ./scripts/sync-skills.ps1 -Check` on main, then push and confirm hosted CI. The DCK-019 spec changes and new specs have never run. The reviewer flagged one spec as certain to fail, and it was fixed in round 2. The two app.spec URL tests are the least certain.
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
-2. Follow-ups (P3): the Impeccable critique and audit gates were never re-run on the finished deck (the last critique was 29/40 on the shell only, before the design pass); machine bullets use the last word's initial (den-tower shows T); the detector advises a 2px radius in route-strip.ts that is outside DESIGN.md.
-4. Pages publication (parked; see below), then the roadmap's Sunday polish (READMEs, fresh-clone smoke).
+2. DCK-019 follow-ups (P3):
+   - D1: on phones the incident caption stays in the sticky masthead (184 of 844 px).
+   - D4: the lease-stall onset reads #14 and then #15 at the replay frontier.
+   - The reducer copies the whole state (structuredClone) on every event; make it copy-on-write, and benchmark a 5,000-event replay.
+   - A hashchange that switches scenario is ignored.
+   - Task IDs appear as both PAN-101 and pan-101.
+   - On Overview, the replay button and the Show-in-Events link show the same visible text, "#N".
+   - Usage point targets overlap at 390 px, accepted under the WCAG 2.5.8 equivalent-control exception.
+3. Pages publication (parked; see below), then the roadmap's Sunday polish (READMEs, fresh-clone smoke).
 
 Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: DCK-019 was merged into local main at fba6958 as a fast-forward, after an independent Opus review (Accept with fixes) and two Opus rounds of implementation.
+  - Round 1, 159f765, covers F1 to F21; round 2, a75e5e1, covers the review and verdict items R1 to R15.
+  - Verdict pass at 159f765 (dual-agent): critique 30/40, every heuristic at 3; audit 17/20. The audit's one P1, the Inbox receipt link target size (it predates DCK-019), was fixed in round 2. The orchestrator verified it in the browser: 24px targets, no overlap. The orchestrator also checked R4 (attempt field) and the D/S/A bullets in the browser. A re-score after round 2 was skipped to save cost: round 2 only removed residue and changed no structure.
+  - Deviations accepted on the reviewer's rulings: D1 caption (follow-up), D2 inert instead of a dialog, D3 15s threshold, D4 frontier onset (follow-up), D5 one approvals line, D6 global cause rank.
+  - The Usage point overlap at 390 is accepted under the WCAG 2.5.8 equivalent-control exception: the replay slider and the chart's arrow-key roving reach every event.
+  - The diff is 1,289 src lines against a budget of 1,800.
+  - Not pushed: by owner instruction no tests ran, and the rule is to push only after verification. The owner runs the suite, then pushes.
+  - The DCK-019 worktree and branch were removed with the junction unlinked first.
+  - Reversible.
 
 - 2026-11-28: Impeccable gates were run on the finished deck at main f57a25a by the dual-agent method (Opus A and B, plus an Opus code-audit leg). Before scores: critique 26/40, up from the 19/40 baseline, with P1 2 and heuristics 1, 2, 4 and 8 at 2; audit 13/20, with P1 2. The detector found 0 primary findings and 4 advisories: three `rgb(0,0,0)` false positives (the static scan does not resolve Angular styleUrl) and one real 2px radius. The gates fail, so the findings go into DCK-019. Decisions:
   - The 2px cursor radius becomes `--radius-round`, with no new token. On a 4px bar it renders the same.
