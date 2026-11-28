@@ -1,0 +1,80 @@
+<h2>Overview</h2>
+@if (state().lastSequence === 0) {
+  <p data-orientation>This run replays a fleet leasing tasks to agents. Press Play to see work move and disruptions appear.</p>
+}
+<div class="board">
+  <section aria-labelledby="attention-heading" class="attention">
+    <h3 id="attention-heading">Needs attention</h3>
+    @if (attention().length) {
+      <p data-health="attention">{{ attention().length }} {{ attention().length === 1 ? 'item needs' : 'items need' }} attention as of #{{ state().lastSequence }}</p>
+      <ol class="queue">
+        @for (item of attention(); track item.key) {
+          <li [attr.data-attention]="item.kind" [attr.data-tone]="item.tone">
+            <svg class="mark" viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[item.tone]" /></svg>
+            <div><span class="severity">{{ item.tone === 'error' ? 'Error' : 'Warning' }}: </span>{{ item.sentence }}
+              <div class="address"><a [routerLink]="link(item.route)">Open entity</a>
+                <span class="data">since #{{ item.sequence }} · {{ offset(item.sequence) }}</span></div>
+            </div>
+            <button class="button-quiet" type="button" [attr.aria-label]="'Show onset: ' + item.sentence"
+              [disabled]="deck.source()?.connection() === 'closed'" (click)="show(item.sequence)">Show</button>
+          </li>
+        }
+      </ol>
+    } @else {
+      @if (state().lastSequence > 0) { <p data-health="clear">All clear as of #{{ state().lastSequence }}</p> }
+      <app-empty-state [message]="state().lastSequence === 0
+        ? 'Disruptions, failed tasks, approvals and unanswered questions will appear here as the replay advances.'
+        : 'New disruptions and requests will appear here with a link and the event where they began.'" />
+    }
+  </section>
+  <section aria-labelledby="lines-heading">
+    <h3 id="lines-heading">Line status</h3>
+    <p data-kpi="machines">{{ kpis().machines.online }} / {{ totalMachines() }} machines online</p>
+    <p data-kpi="busy">{{ kpis().utilization.busy }} / {{ kpis().utilization.online }} agents busy / online</p>
+    @for (line of lines(); track line.machineId + '/' + line.id) {
+      <article class="line" [attr.data-line]="line.id" [attr.data-offline]="line.effective.state === 'offline'">
+        <div class="line-heading"><app-machine-bullet [name]="line.machine" />
+          <a [routerLink]="link(line.route)">{{ line.id }}</a>
+          <app-status-label [state]="line.effective.state" /></div>
+        <app-slot-strip [held]="line.slots" [capacity]="line.capacity" />
+        <app-meter [value]="line.usage.windowPercent" [label]="line.id + ' usage window percent'" />
+        <p class="reading">Usage window (%) · {{ line.usage.source }} · {{ line.usage.freshness }}</p>
+        @if (line.effective.conflict) { <p class="conflict">{{ line.effective.conflict }}</p> }
+      </article>
+    } @empty {
+      <app-empty-state message="Controller lines will show their state, lease slots and usage window when registered." />
+    }
+  </section>
+</div>
+<section aria-labelledby="flow-heading">
+  <h3 id="flow-heading">Task flow</h3>
+  @if (totalTasks()) {
+    <div class="flow" aria-label="Task flow">
+      @for (segment of flow(); track segment.status) {
+        @if (segment.count) {
+          <a routerLink="/tasks" [queryParams]="{ status: segment.status, at: deck.at() }"
+            [style.flex-grow]="segment.count" [attr.data-flow]="segment.status">
+            <app-status-label [state]="segment.status" /> <span class="num">{{ segment.count }} / {{ totalTasks() }}</span></a>
+        }
+      }
+    </div>
+  } @else { <app-empty-state message="Task states will form one strip as tasks enter the board. Press Play to begin." /> }
+</section>
+@if (deck.source()?.playback() === 'ended') {
+  <section aria-labelledby="summary-heading" data-run-summary>
+    <h3 id="summary-heading">Run summary</h3>
+    <p><a routerLink="/tasks" [queryParams]="{ status: 'completed', at: deck.at() }">{{ summary().completed }} completed</a> ·
+      <a routerLink="/tasks" [queryParams]="{ status: 'failed', at: deck.at() }">{{ summary().failed }} failed</a> ·
+      <a routerLink="/events" [queryParams]="{ type: 'TaskLeaseExpired', at: deck.at() }">{{ summary().expired }} leases expired and re-issued</a> ·
+      <a routerLink="/fleet" [queryParams]="{ at: deck.at() }">{{ summary().exhausted }} {{ summary().exhausted === 1 ? 'controller' : 'controllers' }} exhausted</a></p>
+  </section>
+}
+<section aria-labelledby="recent-heading">
+  <h3 id="recent-heading">Recent events</h3>
+  <ol class="recent">
+    @for (event of recent(); track event.id) {
+      <li><a routerLink="/events" [queryParams]="{ at: event.sequence }" class="data">#{{ event.sequence }}</a>
+        <span>{{ event.summary }}</span></li>
+    } @empty { <app-empty-state message="The last five replayed events will appear here. Each sequence links to its moment in the replay." /> }
+  </ol>
+</section>

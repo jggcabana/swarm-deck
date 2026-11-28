@@ -1,0 +1,31 @@
+:host { display: block; }
+h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); }
+h3 { margin: 0 0 var(--space-3); font-size: var(--text-md); }
+p { margin: 0 0 var(--space-3); max-inline-size: 70ch; }
+section { min-inline-size: 0; padding-block: var(--space-5); border-block-start: 1px solid var(--hairline); }
+.board { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: var(--space-6); }
+.queue, .recent { list-style: none; margin: 0; padding: 0; }
+.queue li { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: var(--space-2);
+  padding-block: var(--space-4); border-block-start: 1px solid var(--hairline); overflow-wrap: anywhere; }
+.mark { width: .75rem; height: .75rem; margin-block-start: .25rem; fill: currentColor; color: var(--state-warning); }
+[data-tone=error] .mark, [data-tone=error] .severity { color: var(--state-error); }
+.severity { color: var(--state-warning); font-weight: var(--weight-semibold); }
+[data-health=attention] { font-weight: var(--weight-semibold); }
+[data-health=clear] { color: var(--state-in-service); font-weight: var(--weight-semibold); }
+.address { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-block-start: var(--space-2); font-size: var(--text-sm); }
+.address .data, .reading { color: var(--ink-2); }
+.line { padding-block: var(--space-4); border-block-start: 1px solid var(--hairline); }
+.line-heading { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-block-end: var(--space-3); }
+.line-heading a { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.line app-slot-strip { display: flex; margin-block-end: var(--space-3); flex-wrap: wrap; }
+.line app-meter { display: flex; }
+.reading, .conflict { margin-block-start: var(--space-2); font-size: var(--text-sm); }
+.conflict { color: var(--state-error); }
+[data-offline=true] { color: var(--ink-2); }
+.flow { display: flex; flex-wrap: wrap; border: 1px solid var(--hairline); }
+.flow a { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3);
+  border: 1px solid var(--hairline); text-decoration: none; }
+.flow a:hover { background: var(--ground); }
+.recent li { display: grid; grid-template-columns: 4rem minmax(0, 1fr); gap: var(--space-3);
+  padding-block: var(--space-2); border-block-start: 1px solid var(--hairline); overflow-wrap: anywhere; }
+@media (max-width: 1099.98px) { .board { grid-template-columns: minmax(0, 1fr); gap: 0; } }
