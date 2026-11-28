@@ -29,7 +29,7 @@ Open questions / decisions (recommended default in brackets)
     - The cursor is placed with `left`, not transform, because the transform version overflowed the page.
     - Single-key shortcuts have an on/off switch (WCAG 2.1.4).
   - Queued: seek checkpoints, the generation-guard spec and slider chatter go to DCK-017. The same-timestamp stall onset rule goes to DCK-012.
-  - Relay question for the owner: should an approval wait pause the stall clock? Today the contract has no exemption.
+  - Owner decision on the Relay question (2026-11-28): the stall clock keeps running during approvals. There is no contract change and no deck exemption. DCK-012's same-timestamp onset rule only removes ordering flicker; a real stall during an approval wait still shows as stalled.
   - Lanes: sol-a builds DCK-012, then 014, then 016. sol-b builds DCK-013, then 015. Each brief has its own worktree and branch; the orchestrator merges and resolves conflicts. New selectors live in feature-local files. The shared `effectiveStatus` was added by the orchestrator in `shared/ui/effective-status.ts`.
   - DESIGN.md moves from DCK-012 to DCK-017.
   - Reversible.
