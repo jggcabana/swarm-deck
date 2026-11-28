@@ -59,6 +59,24 @@ The orchestrator reviewed main @ 7da911c at commit level, using `impeccable shot
     - Format it as "0.06 %"; drop "/ 100".
 18. **[P3] Near-zero series are invisible against 0 to 100.** Keep the honest scale, and add the current value in the panel header ("0.06 % of window") so small values read without the chart.
 
-## Tasks
+## Tasks (main @ 16b1b4e)
 
-The Tasks findings are added after DCK-014 merges.
+19. **[P1] `shortId` truncates readable IDs** to "exhaust-" and "idle-", so the ID is useless.
+    - Fix: shorten only opaque IDs (32-hex, UUID, or longer than 20 characters with no word characters); show readable IDs in full.
+    - Apply this everywhere `shortId` is used.
+20. **[P2] Table headers don't line up with their cells.** Headers are centred while cells are left-aligned, and the Attempts header sits far right of its values. Group header rows are centred.
+    - Fix: left-align text columns and right-align numeric columns, both header and cells.
+    - Left-align group headers as sticky section rows.
+21. **[P2] The filter chip row shows nine chips, most at zero.** That is more than four choices.
+    - Fix: All, plus one chip per table group (Needs attention, In progress, Queued, Done, Cancelled).
+    - Hide groups with a count of zero, and list the statuses inside each group in its tooltip-free label, e.g. "Needs attention 3".
+22. **[P2] Not-applicable values render as "unknown".** Queued tasks show progress "unknown" and lease expiry "unknown". Failed tasks show "none: failed".
+    - Fix: keep "unknown" for genuinely unknown values only.
+    - For not-applicable values, show "Not started" for progress and "No lease" for lease expiry, and use "None (failed)" or "None (queued)".
+23. **[P2] The extra bordered page frame** (also #7 on Overview). Fix: remove it on Tasks too. No route has a page frame.
+24. **[P3] The Board item column repeats the task ID** when they are equal. Fix: when boardRef equals the task ID, show the ID once under the title and drop the duplicate cell text.
+25. **[P3] The task title is the only link.** Fix: the whole row opens the inspector (pointer cursor and hover background), while the title stays the accessible link.
+
+## Not in part B
+
+Names such as "Original synthetic exhaust-1" and "synthetic-controller-fleet-one" come from SwarmRelay's simulator. They are fixed upstream by REL-023 (the meaningful story names), then re-imported in DCK-018. Part B must not hand-edit `public/demo/*.json`.
