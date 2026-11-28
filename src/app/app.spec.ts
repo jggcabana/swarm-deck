@@ -8,7 +8,7 @@ import { deckRouting } from './app.config';
 import { DeckState, parseAt, scenarioHref } from './app.state';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 
-const VIEWS = { overview: 'app-overview', fleet: 'app-topology', tasks: 'app-tasks', inbox: 'app-communications',
+const VIEWS = { overview: 'app-overview', fleet: 'app-fleet', tasks: 'app-tasks', inbox: 'app-communications',
   usage: 'app-empty-state', events: 'app-communications' } as const;
 let file = 'scenario.json';
 
@@ -155,7 +155,7 @@ describe('SwarmDeck shell', () => {
     expect(q('[data-kpi=machines]').textContent!.trim()).toBe('2');
     expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0');
     await go('/fleet');
-    expect(q('main').textContent).toContain('offline');
+    expect(q('main').textContent).toContain('Offline');
     await go('/tasks');
     const rows = [...q('main').querySelectorAll('tbody tr')];
     expect(rows.find(row => row.textContent?.includes('delivery-2'))?.textContent).toContain('current');
