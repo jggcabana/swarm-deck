@@ -28,7 +28,7 @@
   <section aria-labelledby="lines-heading">
     <h3 id="lines-heading">Line status</h3>
     <p data-kpi="machines">{{ kpis().machines.online }} of {{ totalMachines() }} machines online</p>
-    <p data-kpi="busy">{{ runningControllers() }} of {{ lines().length }} controllers running</p>
+    <p data-kpi="busy">{{ controllerSummary().running }} of {{ controllerSummary().online }} controllers running</p>
     @for (line of lines(); track line.machineId + '/' + line.id) {
       <article class="line" [attr.data-line]="line.id" [attr.data-offline]="line.effective.state === 'offline'">
         <div class="line-heading"><app-machine-bullet [name]="line.machine" />

@@ -1,4 +1,4 @@
-import { leaseExpiry, orUnknown, replayOffset, shortId, UNKNOWN } from './format';
+import { identity, leaseExpiry, orUnknown, replayOffset, sentence, shortId, UNKNOWN, usagePercent } from './format';
 
 describe('shared formatters', () => {
   it('renders every null or missing value as unknown and keeps zero', () => {
@@ -14,6 +14,11 @@ describe('shared formatters', () => {
     expect(shortId('abcdefg\u{1D538}z')).toBe('abcdefg\u{1D538}z');
     expect(shortId(null)).toBe('unknown');
     expect(shortId('')).toBe('unknown');
+    expect(shortId('exhaust-1')).toBe('exhaust-1');
+    expect(shortId('0123456789abcdef0123456789abcdef')).toBe('01234567');
+    expect(usagePercent(0.062)).toBe('0.06 %');
+    expect(sentence('Already complete.')).toBe('Already complete.');
+    expect(identity('commander', 'commander')).toBe('commander');
   });
 
   it('formats replay-relative time from the stream origin', () => {

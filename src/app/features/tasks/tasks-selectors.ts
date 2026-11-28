@@ -8,6 +8,9 @@ export type TaskView = DeckViews['tasks'][number];
 export type TaskSort = 'task' | 'board' | 'holder' | 'status' | 'progress' | 'expiry' | 'attempts';
 export const TASK_GROUPS = ['Needs attention', 'In progress', 'Queued', 'Done', 'Cancelled'] as const;
 export const TASK_STATUSES = ['queued', 'leased', 'running', 'blocked', 'awaiting approval', 'failed', 'completed', 'cancelled'] as const;
+export const taskGroup = (status: string): string => ['failed', 'blocked', 'awaiting approval'].includes(status) ? TASK_GROUPS[0]
+  : ['leased', 'running'].includes(status) ? TASK_GROUPS[1] : status === 'queued' ? TASK_GROUPS[2]
+    : status === 'completed' ? TASK_GROUPS[3] : status === 'cancelled' ? TASK_GROUPS[4] : status;
 export interface TaskQuery { search: string; status: string; approvals: boolean; sort: TaskSort; descending: boolean }
 export const DEFAULT_TASK_QUERY: TaskQuery = { search: '', status: 'all', approvals: false, sort: 'task', descending: false };
 

@@ -37,7 +37,9 @@ describe('Tasks board', () => {
     expect(q('[aria-label="Task status"]').textContent).toContain('In progress ');
     const sort = q<HTMLButtonElement>('thead button'); sort.click(); fixture.detectChanges();
     expect(sort.closest('th')?.getAttribute('aria-sort')).toBe('descending');
-    expect([...host.querySelectorAll('app-meter')].some(m => m.textContent?.includes('unknown'))).toBe(true);
+    expect(q('[data-task=qa]').textContent).toContain('Not started');
+    expect(q('[data-task=qa]').textContent).toContain('No lease');
+    expect(host.querySelectorAll('[aria-label="Task status"] button').length).toBeLessThanOrEqual(6);
   });
 
   it('teaches event zero, shows the unmatched query, clears filters and switches to pending approvals', () => {
@@ -83,6 +85,8 @@ describe('Tasks board', () => {
     const work = views.tasks.find(t => t.id === 'delivery')!; work.progressPercent = 0;
     fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.componentRef.setInput('task', 'delivery'); fixture.detectChanges();
     expect(q('[data-task=delivery]').textContent).toContain('None (requeued)');
+    expect(q('[data-task=delivery]').textContent).toContain('Not started');
+    work.status = 'running'; fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.detectChanges();
     expect(q('[data-task=delivery] [role=meter]').getAttribute('aria-valuenow')).toBe('0');
     expect(q('[data-task=delivery] .data').getAttribute('title')).toBe('delivery');
     expect(q('app-inspector').textContent).toContain('Reason:');

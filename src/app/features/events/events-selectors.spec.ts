@@ -18,7 +18,7 @@ describe('Events selectors', () => {
   });
   it('describes events with plain verbs and honest context, without inventing requeue outcomes', () => {
     const event = sample(1, { eventType: 'TaskLeaseExpired', payload: { leaseId: 'l', willRetry: true } });
-    expect(describeEvent(event)).toBe('Lease expired on alpha/a for delivery; retry allowed');
+    expect(describeEvent(event)).toBe('Lease expired on alpha · a for delivery; retry allowed');
     expect(describeEvent(sample(2, { machineId: null, agentId: null }))).not.toMatch(/no machine|no agent|TaskProgressReported/);
     expect(Object.values(EVENT_WORDS)).toHaveLength(25);
     expect(entityHref('agent', event)).toBe('#/fleet?node=alpha%2Fa');

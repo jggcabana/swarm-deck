@@ -12,7 +12,7 @@ import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { Meter } from '../../shared/ui/meter';
 import { describeStatus, StatusLabel } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
-import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, TASK_STATUSES, TaskSort, TaskView } from './tasks-selectors';
+import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, TASK_STATUSES, taskGroup, TaskSort, TaskView } from './tasks-selectors';
 
 @Component({ selector: 'app-tasks', imports: [EmptyState, Inspector, MachineBullet, Meter, StatusLabel, ReplayTime],
   templateUrl: './tasks.html', styleUrl: './tasks.css' })
@@ -28,7 +28,7 @@ export class Tasks {
   readonly picked = output<string | null>();
   readonly replayed = output<number>();
   readonly closed = input(false);
-  protected readonly query = linkedSignal(() => ({ ...DEFAULT_TASK_QUERY, status: this.filter() }));
+  protected readonly query = linkedSignal(() => ({ ...DEFAULT_TASK_QUERY, status: taskGroup(this.filter()) }));
   protected readonly statuses = TASK_STATUSES;
   protected readonly columns: { key: TaskSort; label: string }[] = [
     { key: 'task', label: 'Task' }, { key: 'board', label: 'Board item' }, { key: 'holder', label: 'Lease holder' },

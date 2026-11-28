@@ -55,6 +55,8 @@ describe('Overview operator board', () => {
     expect(item.textContent).toContain('Error:');
     expect(item.textContent).toContain('Controller synthetic-controller-fleet-one is exhausted.');
     expect(item.textContent).toContain('since #117');
+    expect(item.querySelector('a')?.textContent).toBe('Controller synthetic-controller-fleet-one');
+    expect(item.querySelector('button')?.getAttribute('aria-label')).toBe('Replay to event 117');
     expect(item.querySelector('svg path')?.getAttribute('d')).toBe('M1.5 1.5h7v7h-7z');
     expect(item.querySelector('a')?.getAttribute('href')).toContain('node=synthetic-machine-fleet-one%2Fsynthetic-controller-fleet-one');
     expect(item.querySelector('a')?.getAttribute('href')).toContain('at=148');

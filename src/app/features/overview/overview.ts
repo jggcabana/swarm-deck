@@ -44,7 +44,11 @@ export class Overview {
       };
     })));
   protected readonly totalMachines = computed(() => this.deck.views().machines.length);
-  protected readonly runningControllers = computed(() => this.lines().filter(line => line.effective.state === 'busy').length);
+  protected readonly controllerSummary = computed(() => {
+    const workers = this.deck.views().machines.filter(m => m.status === 'online').flatMap(m => m.agents)
+      .map(a => effectiveStatus(a.status, a.workerState, a.usage).state).filter(status => status !== 'offline');
+    return { running: workers.filter(status => status === 'busy').length, online: workers.length };
+  });
   protected entity(text: string): string {
     return text.match(/^(?:(?:Task|Controller|Agent|Machine) .+?(?= (?:is|has|holds|failed|was|awaits|result)|:)|Question|Stream gap|The stream)/)?.[0] ?? text.split(':')[0];
   }
