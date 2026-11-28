@@ -16,6 +16,9 @@ describe('Glossary', () => {
     expect(element.textContent).toContain("A worker's time-limited right to work a task, kept alive by heartbeats.");
     expect(element.textContent).toContain('Nothing it does executes real work.');
     expect(element.textContent).toContain('that run may contain simulated workers.');
+    const background = vi.fn(); document.addEventListener('keydown', background);
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    expect(background).not.toHaveBeenCalled(); document.removeEventListener('keydown', background);
     dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
     expect(dialog.open).toBe(false); expect(document.activeElement).toBe(opener);
     opener.click(); element.querySelector<HTMLButtonElement>('dialog button')!.click();

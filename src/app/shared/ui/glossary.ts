@@ -17,7 +17,7 @@ export const GLOSSARY = [
   selector: 'app-glossary',
   template: `
     <button #opener type="button" class="trigger" aria-haspopup="dialog" (click)="open()">Glossary</button>
-    <dialog #dialog aria-labelledby="glossary-title" (keydown.escape)="close($event)" (close)="restoreFocus()">
+    <dialog #dialog aria-labelledby="glossary-title" (keydown)="$event.stopPropagation()" (keydown.escape)="close($event)" (close)="restoreFocus()">
       <header><h2 id="glossary-title" #heading tabindex="-1">Glossary</h2><button type="button" class="button button-quiet" (click)="close()">Close glossary</button></header>
       <dl>@for (entry of entries; track entry[0]) { <dt>{{ entry[0] }}</dt><dd>{{ entry[1] }}</dd> }</dl>
     </dialog>
