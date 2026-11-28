@@ -22,7 +22,7 @@ import { pointLabel, selectUsage, seriesSummary, usageNumber, usagePercent } fro
           <div class="chart" tabindex="0" role="region" [attr.aria-label]="controller.id + ' chart, scroll horizontally for the full plot'"><svg viewBox="0 0 420 190" role="group" [attr.aria-label]="controller.id + ' usage window percent over replay time'">
             <path class="axis" d="M36,24 V140 H300" />
             <path class="high" d="M36,47.2 H300" /><path class="exhausted" d="M36,24 H300" />
-            <text x="2" y="144" class="num">0</text><text x="2" y="51" class="num high">80</text><text x="2" y="20" class="num exhausted">100</text>
+            <text x="2" y="144" class="num">0</text><text x="2" y="51" class="num high">80 high</text><text x="2" y="20" class="num exhausted">100 exhausted</text>
             <text x="36" y="185" class="num">{{ offset(origin(), origin()) }}</text><text x="300" y="185" text-anchor="end" class="num">{{ offset(projection().asOf, origin()) }}</text>
             <path class="series" [attr.d]="controller.geometry.path" />
             @for (onset of controller.onsets; track onset.sequence) {
@@ -39,7 +39,7 @@ import { pointLabel, selectUsage, seriesSummary, usageNumber, usagePercent } fro
               </g>
             }
             @if (controller.geometry.points.at(-1); as last) {
-              <text [attr.x]="last.x + 8" [attr.y]="last.y === null ? 155 : last.y - 8" class="current num">{{ percent(controller.usage.windowPercent) }} / 100</text>
+              <text x="308" [attr.y]="last.y === null ? 155 : last.y - 8" class="current num">{{ percent(controller.usage.windowPercent) }} / 100</text>
             }
           </svg></div>
           @if (!controller.points.length) { <p>unknown · No reports for this controller.</p> }

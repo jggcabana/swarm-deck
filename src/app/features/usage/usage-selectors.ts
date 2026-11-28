@@ -17,6 +17,7 @@ export function seriesGeometry(points: readonly UsagePoint[], origin: string | n
     path += previous ? ` H${point.x} V${point.y}` : ` M${point.x},${point.y}`;
     previous = true;
   }
+  if (previous) path += ' H300';
   return { points: plotted, path: path.trim(), x };
 }
 export function seriesSummary(points: readonly UsagePoint[], onsets: readonly { sequence: number }[]) {
