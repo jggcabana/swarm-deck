@@ -87,10 +87,10 @@ describe('failure and approval presentation', () => {
     fixture.componentRef.setInput('task', 'delivery'); fixture.detectChanges();
     const old = fixture.nativeElement.querySelector('[data-attempt=delivery-1]');
     const current = fixture.nativeElement.querySelector('[data-attempt=delivery-2]');
-    expect(old.textContent).toContain('relay-vm / deliver');
+    expect(old.textContent).toContain('relay-vm · deliver');
     expect(old.textContent).toContain('historical');
     expect(old.querySelector('app-status-label').textContent).toContain('Expired');
-    expect(current.textContent).toContain('desktop / rescue');
+    expect(current.textContent).toContain('desktop · rescue');
     expect(current.textContent).toContain('current');
     expect(current.querySelector('app-status-label').textContent).toContain('Running');
     expect(views.communications.filter(e => ['TaskLeaseExpired', 'TaskRequeued', 'TaskAssigned'].includes(e.type))
@@ -101,9 +101,9 @@ describe('failure and approval presentation', () => {
   it('shows unknown usage and exhausted usage without hiding the finishing lease', () => {
     const { source, views } = atEvent(e => e.eventType === 'WorkerStateChanged' && e.payload.state === 'exhausted');
     const fixture = fleet(views);
-    expect(fixture.nativeElement.textContent).toContain('Usage: unknown / unknown');
-    expect(fixture.nativeElement.textContent).toContain('Usage: exhausted / 100%');
-    expect(fixture.nativeElement.textContent).toContain('New leases: stopped: usage exhausted');
+    expect(fixture.nativeElement.textContent).toContain('unknown · unknown · missing');
+    expect(fixture.nativeElement.textContent).toContain('100 % of window, limit reached');
+    expect(fixture.nativeElement.textContent).toContain('New leases stopped: usage exhausted');
     const remaining = scenario().events.slice(source.cursor());
     expect(remaining.some(e => e.eventType === 'TaskAssigned' && e.machineId === 'laptop' && e.agentId === 'review')).toBe(false);
     while (source.playback() !== 'ended') source.step();

@@ -18,7 +18,7 @@ describe('Events surface', () => {
     } }] });
     const fixture = TestBed.createComponent(EventsPage); fixture.detectChanges();
     const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')];
-    buttons.find(button => button.textContent?.startsWith('Replay to here'))!.click();
+    buttons.find(button => button.getAttribute('aria-label') === 'Replay to event 1')!.click();
     expect(seek).toHaveBeenCalledWith(1);
   });
   it('migrates machine/controller filtering and holds scroll when follow is off, then resumes following', () => {
@@ -59,6 +59,11 @@ describe('Events surface', () => {
     expect([...row.querySelectorAll('a')].map(a => a.getAttribute('href'))).toEqual(['#/fleet?node=alpha', '#/fleet?node=alpha%2Fa', '#/tasks?task=delivery']);
     const seek = vi.fn(); component.replayed.subscribe(seek);
     row.querySelector<HTMLButtonElement>('button')!.click(); expect(seek).toHaveBeenCalledWith(1);
+    expect(row.querySelector('button')?.getAttribute('aria-label')).toBe('Replay to event 1');
+    expect(element.querySelectorAll('thead th')).toHaveLength(7);
+    const filters = element.querySelector<HTMLButtonElement>('.filters-toggle')!;
+    expect(filters.getAttribute('aria-expanded')).toBe('false'); filters.click(); fixture.detectChanges();
+    expect(filters.getAttribute('aria-expanded')).toBe('true');
     row.querySelector<HTMLButtonElement>('[aria-expanded]')!.click(); fixture.detectChanges();
     expect(element.querySelector('dl')?.textContent).toContain('correlation'); expect(element.querySelector('dl')?.textContent).toContain('Synthetic failure');
     const writeText = vi.fn().mockResolvedValue(undefined); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
@@ -74,5 +79,11 @@ describe('Events surface', () => {
     element.querySelector<HTMLButtonElement>('nav button')!.click(); fixture.detectChanges();
     expect(component.follow()).toBe(false); expect(element.querySelectorAll('[data-sequence]')).toHaveLength(100);
     expect(element.textContent).toContain('Window 49 of 50');
+  });
+  it('omits routine tier labels and keeps commander context as plain text', () => {
+    const { element } = render([sample(1, { machineId: 'commander', agentId: 'commander' })]);
+    expect(element.querySelector('.severity')).toBeNull();
+    expect(element.querySelector('.machine-cell a, .controller-cell a')).toBeNull();
+    expect(element.querySelector('.machine-cell')?.textContent).toContain('commander');
   });
 });

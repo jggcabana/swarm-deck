@@ -6,13 +6,13 @@ import { RelayEvent } from '../../core/events/event';
 import { ProjectionState } from '../../core/projections/state';
 import { ReplayTime } from '../../shared/ui/data-text';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { leaseExpiry, shortId } from '../../shared/ui/format';
+import { identity, leaseExpiry, shortId } from '../../shared/ui/format';
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { Meter } from '../../shared/ui/meter';
-import { describeStatus, StatusLabel } from '../../shared/ui/status-label';
+import { StatusLabel } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
-import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, TASK_STATUSES, TaskSort, TaskView } from './tasks-selectors';
+import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, taskGroup, TaskSort, TaskView } from './tasks-selectors';
 
 @Component({ selector: 'app-tasks', imports: [EmptyState, Inspector, MachineBullet, Meter, StatusLabel, ReplayTime],
   templateUrl: './tasks.html', styleUrl: './tasks.css' })
@@ -28,8 +28,7 @@ export class Tasks {
   readonly picked = output<string | null>();
   readonly replayed = output<number>();
   readonly closed = input(false);
-  protected readonly query = linkedSignal(() => ({ ...DEFAULT_TASK_QUERY, status: this.filter() }));
-  protected readonly statuses = TASK_STATUSES;
+  protected readonly query = linkedSignal(() => ({ ...DEFAULT_TASK_QUERY, status: taskGroup(this.filter()) }));
   protected readonly columns: { key: TaskSort; label: string }[] = [
     { key: 'task', label: 'Task' }, { key: 'board', label: 'Board item' }, { key: 'holder', label: 'Lease holder' },
     { key: 'status', label: 'Status' }, { key: 'progress', label: 'Progress' }, { key: 'expiry', label: 'Lease expires' }, { key: 'attempts', label: 'Attempts' },
@@ -40,7 +39,15 @@ export class Tasks {
   protected readonly unmatched = computed(() => this.rejections().filter(e => e.taskId === this.task() &&
     !this.selected()?.attempts.some(a => a.id === e.attemptId)));
   protected readonly short = shortId;
-  protected readonly word = describeStatus;
+  protected readonly identity = identity;
+  protected ownerName(machine: string, controller: string): string { return machine === controller ? shortId(machine) : `${shortId(machine)} · ${shortId(controller)}`; }
+  protected pick(event: MouseEvent, id: string): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); event.stopPropagation(); this.picked.emit(id);
+  }
+  protected rowPick(event: MouseEvent, id: string): void {
+    if (!(event.target as Element).closest('a, button, input')) this.picked.emit(id);
+  }
   protected update(patch: Partial<typeof DEFAULT_TASK_QUERY>): void { this.query.update(query => ({ ...query, ...patch })); }
   protected search(event: Event): void { this.update({ search: (event.target as HTMLInputElement).value }); }
   protected approvals(event: Event): void { this.update({ approvals: (event.target as HTMLInputElement).checked }); }

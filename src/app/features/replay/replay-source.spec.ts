@@ -555,6 +555,8 @@ describe('replay bar and route strip', () => {
     expect(all('.terminus').map(t => t.textContent)).toEqual(['#1', '#146']);
     expect(all('.terminus').every(t => t.classList.contains('data'))).toBe(true);
     expect(caption()).toBe('Next stop #64 · Warning · Task pan-101 lease expired');
+    expect(q('[data-caption]').getAttribute('aria-label')).toBe(caption());
+    expect(q('#replay-caption').hasAttribute('popover')).toBe(true);
     const stops = all('[data-stop]') as HTMLButtonElement[];
     expect(stops.map(s => [s.dataset['stop'], s.getAttribute('aria-label'), s.dataset['tone'], s.textContent!.trim()])).toEqual([
       ['64', '3 incidents (Warning), events 64 to 68', 'warning', '3'],

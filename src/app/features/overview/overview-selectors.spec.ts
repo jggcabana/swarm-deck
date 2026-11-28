@@ -73,7 +73,7 @@ describe('Overview attention selector', () => {
       lastProgress: '2026-01-01T00:00:00Z', workerState: id === 'exhausted' ? 'exhausted' : 'online',
       load: { activeSubagents: 0, assignedTasks: 1, subagents: [] },
     });
-    state.tasks.set('failed', { id: 'failed', status: 'failed', poisonAttempts: 3, dependsOn: [], requiredCapabilities: [] });
+    state.tasks.set('failed', { id: 'failed', status: 'failed', reason: 'Completion rejected by the controller.', poisonAttempts: 3, dependsOn: [], requiredCapabilities: [] });
     const attempt = attemptKey('work', 'one');
     state.tasks.set('work', { id: 'work', status: 'leased', currentAttempt: attempt, dependsOn: [], requiredCapabilities: [] });
     state.attempts.set(attempt, { id: 'one', taskId: 'work', agentId: 'idle', machineId: 'm', status: 'leased',
@@ -87,7 +87,8 @@ describe('Overview attention selector', () => {
     state.rejectedResults = [event('ResultRejected', { code: 'stale-attempt', summary: 'Old result' }) as typeof state.rejectedResults[number]];
     const items = queue(state);
     expect(items.map(i => i.kind)).toEqual(['gap', 'violation', 'failed', 'exhausted', 'offline', 'stall', 'idleWithWork', 'approval', 'question', 'rejected']);
-    expect(items.every(i => i.sequence > 0 && i.sentence.endsWith('.') && i.route.startsWith('/'))).toBe(true);
+    expect(items.every(i => i.sequence > 0 && /[.!?]$/.test(i.sentence) && i.route.startsWith('/'))).toBe(true);
+    expect(items.some(i => i.sentence.includes('..'))).toBe(false);
     state.attempts.get(attempt)!.status = 'expired';
     expect(queue(state).some(i => i.kind === 'idleWithWork')).toBe(false);
     state.acknowledgements = [event('MessageAcknowledged', { messageId: 'question', recipientId: 'commander' }) as typeof state.acknowledgements[number]];

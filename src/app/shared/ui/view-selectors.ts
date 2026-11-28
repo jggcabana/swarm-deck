@@ -3,6 +3,7 @@ import { RelayEvent } from '../../core/events/event';
 import { ReplayViewState } from './replay-view-state';
 import { DEFAULT_FRESHNESS, FreshnessConfig } from './view-config';
 import { attemptKey } from '../../core/projections/state';
+import { usagePercent } from './format';
 
 /** Freshness advances with the ordered replay, never the browser wall clock. */
 export function selectViews(state: ReplayViewState, freshness: FreshnessConfig = DEFAULT_FRESHNESS) {
@@ -46,7 +47,7 @@ function describeEvent(event: RelayEvent): string {
     case 'ApprovalResolved':
       detail = `${event.payload.simulated ? 'Simulated approval' : 'Recorded approval'}: ${event.payload.decision}`; break;
     case 'UsageReported':
-      detail = `Usage ${event.payload.windowPercent ?? 'unknown'}% / ${event.payload.source}; tokens in ${event.payload.inputTokens ?? 'unknown'}, out ${event.payload.outputTokens ?? 'unknown'}`; break;
+      detail = `Usage ${usagePercent(event.payload.windowPercent)} of window · ${event.payload.source}; tokens in ${event.payload.inputTokens ?? 'unknown'}, out ${event.payload.outputTokens ?? 'unknown'}`; break;
     case 'TaskCreated': detail = event.payload.title; break;
     case 'HeartbeatReceived': detail = 'Machine heartbeat received'; break;
     default: {

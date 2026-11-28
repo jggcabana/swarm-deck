@@ -5,7 +5,7 @@ p { margin: 0 0 var(--space-3); max-inline-size: 70ch; }
 section { min-inline-size: 0; padding-block: var(--space-5); border-block-start: 1px solid var(--hairline); }
 .board { display: grid; grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr); gap: var(--space-6); }
 .queue, .recent { list-style: none; margin: 0; padding: 0; }
-.queue li { display: grid; grid-template-columns: 1rem minmax(0, 1fr) auto; gap: var(--space-2);
+.queue li { display: grid; grid-template-columns: 1rem minmax(0, 1fr); gap: var(--space-2);
   padding-block: var(--space-4); border-block-start: 1px solid var(--hairline); overflow-wrap: anywhere; }
 .mark { width: .75rem; height: .75rem; margin-block-start: .25rem; fill: currentColor; color: var(--state-warning); }
 [data-tone=error] .mark, [data-tone=error] .severity { color: var(--state-error); }
@@ -20,7 +20,7 @@ section { min-inline-size: 0; padding-block: var(--space-5); border-block-start:
 .line app-slot-strip { display: flex; margin-block-end: var(--space-3); flex-wrap: wrap; }
 .line app-meter { display: flex; }
 .reading, .conflict { margin-block-start: var(--space-2); font-size: var(--text-sm); }
-.conflict { color: var(--state-error); }
+.conflict { color: var(--state-warning); }
 [data-offline=true] { color: var(--ink-2); }
 .flow { display: flex; flex-wrap: wrap; border: 1px solid var(--hairline); }
 .flow a { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-3);

@@ -1,6 +1,6 @@
 import { agentStatus, agentUsage, fleetUsage, ReplayClock } from '../../core/projections/selectors';
 import { effectiveStatus } from '../../shared/ui/effective-status';
-import { orUnknown, replayOffset } from '../../shared/ui/format';
+import { replayOffset, usagePercent } from '../../shared/ui/format';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
 import { compareUtcTimestamps } from '../../core/events/validate-event';
 
@@ -9,7 +9,7 @@ export const plotY = (value: number) => 140 - Math.max(0, Math.min(100, value)) 
 export function seriesGeometry(points: readonly UsagePoint[], origin: string | null, end: string | null) {
   const start = origin ? Date.parse(origin) : 0;
   const span = Math.max(1, end ? Date.parse(end) - start : 1);
-  const x = (timestamp: string) => 36 + Math.max(0, Math.min(1, (Date.parse(timestamp) - start) / span)) * 264;
+  const x = (timestamp: string) => 36 + Math.max(0, Math.min(1, (Date.parse(timestamp) - start) / span)) * 364;
   let path = '', previous = false;
   const plotted = points.map(point => ({ ...point, x: x(point.timestamp), y: point.value === null ? null : plotY(point.value) }));
   for (const point of plotted) {
@@ -17,7 +17,7 @@ export function seriesGeometry(points: readonly UsagePoint[], origin: string | n
     path += previous ? ` H${point.x} V${point.y}` : ` M${point.x},${point.y}`;
     previous = true;
   }
-  if (previous) path += ' H300';
+  if (previous) path += ' H400';
   return { points: plotted, path: path.trim(), x };
 }
 export function seriesSummary(points: readonly UsagePoint[], onsets: readonly { sequence: number }[]) {
@@ -52,6 +52,6 @@ export function selectUsage(state: ReplayViewState, clock: ReplayClock, origin: 
   return { fleet: fleetUsage(state, clock), controllers, machines, hasReports: controllers.some(c => c.points.length > 0),
     exhausted: controllers.filter(c => c.effective.state === 'exhausted').length };
 }
-export const pointLabel = (point: UsagePoint, origin: string | null) => `${point.value === null ? 'unknown' : point.value + '%'} · #${point.sequence} · ${replayOffset(point.timestamp, origin)}`;
+export const pointLabel = (point: UsagePoint, origin: string | null) => `${usagePercent(point.value)} · #${point.sequence} · ${replayOffset(point.timestamp, origin)}`;
 export const usageNumber = (value: number | null | undefined) => value == null ? 'unknown' : new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(value);
-export const usagePercent = (value: number | null | undefined) => value == null ? orUnknown(value) : `${value}%`;
+export { usagePercent } from '../../shared/ui/format';

@@ -4,7 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DeckState } from '../../app.state';
 import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { orUnknown } from '../../shared/ui/format';
+import { orUnknown, usagePercent } from '../../shared/ui/format';
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { Meter } from '../../shared/ui/meter';
@@ -36,7 +36,7 @@ import { heartbeatAge, nodeAddress, selectFleet } from './fleet-selectors';
           <section class="machine" [attr.data-machine]="machine.id" [attr.data-offline]="machine.status === 'offline'">
             <header>
               <app-machine-bullet [name]="machine.name ?? machine.id" />
-              <button class="button button-quiet identity" (click)="picked.emit(address(machine.id))">{{ machine.name ?? machine.id }} <span class="data">{{ machine.id }}</span></button>
+              <button class="button button-quiet identity" (click)="picked.emit(address(machine.id))">{{ machine.name ?? machine.id }} @if (machine.name && machine.name !== machine.id) { <span class="data">{{ machine.id }}</span> }</button>
               <app-status-label [state]="machine.status" />
               <span [class.warning]="machine.status === 'offline'">Last heartbeat {{ age(machine.lastHeartbeat, controller().asOf) }}</span>
               <span>CPU {{ percent(machine.resources?.cpuPercent) }} · RAM {{ percent(machine.resources?.ramPercent) }} @if (machine.resources?.simulated) { <strong class="sim">SIM</strong> }</span>
@@ -45,10 +45,10 @@ import { heartbeatAge, nodeAddress, selectFleet } from './fleet-selectors';
             @for (agent of machine.controllers; track agent.id) {
               <div class="line" [attr.data-controller]="agent.id">
                 <div class="identity">
-                  <button class="button button-quiet data" (click)="picked.emit(address(machine.id, agent.id))">{{ agent.id }}</button>
+                  <button class="button button-quiet data inspect" [attr.aria-label]="'Inspect controller ' + agent.id" (click)="picked.emit(address(machine.id, agent.id))">{{ agent.id }}</button>
                   <span>{{ agent.role ?? 'unknown' }} · {{ agent.runtime ?? 'unknown' }}</span>
                 </div>
-                <div><app-status-label [state]="agent.effective.state" /><p>Worker state: {{ agent.workerState ?? 'unknown' }}</p></div>
+                <div><app-status-label [state]="agent.effective.state" />@if (agent.workerState && agent.workerState !== agent.effective.state) { <p>Worker state: {{ agent.workerState }}</p> }</div>
                 <div>
                   <app-slot-strip [held]="agent.slots" [capacity]="agent.fleet.leaseCapacity" />
                   <ol class="slots" aria-label="Held leases and sub-agents">
@@ -62,11 +62,9 @@ import { heartbeatAge, nodeAddress, selectFleet } from './fleet-selectors';
                   </ol>
                 </div>
                 <div class="usage">
-                  <span>Usage: {{ agent.usageBand }} / {{ percent(agent.usage.windowPercent) }}</span>
-                  <app-meter [value]="agent.usage.windowPercent" [label]="agent.id + ' usage window percent'" />
-                  <span>Resets {{ agent.usage.resetsAt ?? 'unknown' }}</span>
-                  <span>{{ agent.usage.source }} · {{ agent.usage.freshness }}</span>
-                  <span>New leases: {{ agent.newLeases }}</span>
+                  <div class="usage-meter"><app-meter [value]="agent.usage.windowPercent" [window]="true" [label]="agent.id + ' usage window percent'" />
+                    <span> · {{ agent.usage.source }} · {{ agent.usage.freshness }}</span></div>
+                  <span>Resets {{ agent.usage.resetsAt ?? 'unknown' }} · New leases {{ agent.newLeases }}</span>
                 </div>
                 @if (agent.effective.conflict) { <p class="warning notice">{{ agent.effective.conflict }}</p> }
                 @if (agent.fleet.idleWithWork.value) { <p class="warning notice">Holds {{ agent.slots.length }} leases, 0 sub-agents running</p> }
@@ -117,21 +115,23 @@ export class Fleet {
       if (!agent && machine.id !== this.node()) continue;
       const entity = agent ?? machine;
       const events = this.events().filter(e => e.machineId === machine.id && (!agent || e.agentId === agent.id || (e.type === 'ControlIssued' && !e.agentId)));
-      const fields = Object.entries(entity).filter(([key, value]) => !['attention', 'lastProgress'].includes(key) &&
+      const fields = Object.entries(entity).filter(([key, value]) => !['attention', 'lastProgress', 'id', 'usageBand'].includes(key) &&
+        !(agent && key === 'workerState' && agent.workerState === agent.effective.state) &&
+        !(key === 'name' && 'name' in entity && entity.name === entity.id) &&
         (!agent || key !== 'status') && typeof value !== 'object' && value !== undefined)
         .map(([key, value]) => [key.replace(/([A-Z])/g, ' $1'), orUnknown(value as string | number | null)]);
       fields.push(['Capabilities', entity.capabilities.join(', ') || 'unknown']);
       fields.push(['Last progress', agent?.lastProgress ?? (machine.controllers.map(c => c.lastProgress).filter((p): p is string => !!p).sort().at(-1) ?? 'unknown')]);
       if (agent) {
         fields.push(['Effective status', String(agent.effective.state)], ['Usage conflict', agent.effective.conflict ?? 'none'],
-          ['Usage', `${this.percent(agent.usage.windowPercent)} · ${agent.usage.source} · ${agent.usage.freshness}`],
+          ['Usage', `${this.percent(agent.usage.windowPercent)} of window · ${agent.usage.source} · ${agent.usage.freshness}`],
           ['Usage as of', agent.usage.asOf ?? 'unknown'], ['Resets', agent.usage.resetsAt ?? 'unknown'],
-          ['Tokens in / out', `${orUnknown(agent.usage.inputTokens)} / ${orUnknown(agent.usage.outputTokens)}`],
-          ['Slate', `${agent.slots.length} / ${agent.fleet.leaseCapacity}`],
-          ['Reported sub-agents / assigned tasks', `${orUnknown(agent.load?.activeSubagents)} / ${orUnknown(agent.load?.assignedTasks)}`]);
+          ['Tokens', `in ${orUnknown(agent.usage.inputTokens)} · out ${orUnknown(agent.usage.outputTokens)}`],
+          ['Slate', `${agent.slots.length} of ${agent.fleet.leaseCapacity} leases held`],
+          ['Reported load', `${orUnknown(agent.load?.activeSubagents)} sub-agents · ${orUnknown(agent.load?.assignedTasks)} tasks`]);
         for (const slot of agent.slots) fields.push([slot.label, `Lease ${slot.leaseId}; attempt ${slot.id}; expires ${slot.expiresAt}`]);
         for (const sub of agent.load?.subagents ?? []) fields.push([sub.subagentId, `${sub.runtime} · ${sub.taskId} · ${sub.state}`]);
-      } else fields.push(['CPU / RAM', `${this.percent(machine.resources?.cpuPercent)} / ${this.percent(machine.resources?.ramPercent)}${machine.resources?.simulated ? ' SIM' : ''}`],
+      } else fields.push(['Resources', `CPU ${this.percent(machine.resources?.cpuPercent)} · RAM ${this.percent(machine.resources?.ramPercent)}${machine.resources?.simulated ? ' SIM' : ''}`],
         ['Resources as of', machine.resources?.asOf ?? 'unknown']);
       return { entity, fields, controls: events.filter(e => e.type === 'ControlIssued'), events: events.slice(-10).reverse() };
     }
@@ -139,7 +139,7 @@ export class Fleet {
   });
   protected readonly address = nodeAddress;
   protected readonly age = heartbeatAge;
-  protected percent(value: number | null | undefined): string { return value == null ? 'unknown' : `${value}%`; }
+  protected readonly percent = usagePercent;
 }
 
 @Component({

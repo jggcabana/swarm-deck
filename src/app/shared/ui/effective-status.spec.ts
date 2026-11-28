@@ -19,7 +19,7 @@ describe('effectiveStatus', () => {
 
   it('names both readings when the worker state and the usage report disagree', () => {
     expect(effectiveStatus('idle', 'exhausted', { windowPercent: 0.062, source: 'simulated' }).conflict)
-      .toBe('Worker reports exhausted; last usage report 0.062 % (simulated)');
+      .toBe('Worker reports exhausted; last usage report 0.06 % (simulated)');
     expect(effectiveStatus('busy', 'online', { windowPercent: 100, source: 'runner' }).conflict)
       .toBe('Usage window full; worker reports online; last usage report 100 % (runner)');
   });

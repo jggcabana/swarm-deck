@@ -12,8 +12,15 @@ export function orUnknown(value: string | number | null | undefined): string {
 
 /** The first characters of an opaque ID; callers put the full ID in the title. */
 export function shortId(id: string | null | undefined, length = 8): string {
-  return id ? [...id].slice(0, length).join('') : UNKNOWN;
+  if (!id) return UNKNOWN;
+  const opaque = /^(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.test(id) || /^[^\p{L}\p{N}_]{21,}$/u.test(id);
+  return opaque ? [...id].slice(0, length).join('') : id;
 }
+
+export const usagePercent = (value: number | null | undefined): string => value == null || !Number.isFinite(value)
+  ? UNKNOWN : `${new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(value)} %`;
+export const sentence = (text: string): string => /[.!?]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`;
+export const identity = (machine: string, controller: string): string => machine === controller ? controller : `${machine} · ${controller}`;
 
 /** Replay-relative time such as "+02:14.3" (minutes, seconds, tenths); hours appear past 60 min. */
 export function replayOffset(at: Instant, origin: Instant): string {

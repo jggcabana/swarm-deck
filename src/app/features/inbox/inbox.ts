@@ -25,12 +25,12 @@ import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
         @for (row of filtered(); track row.message.eventId) {
           <article [attr.data-message]="row.message.sequence" [class.selected]="selected()?.message.eventId === row.message.eventId">
             <div class="meta"><strong [class.warning]="row.type === 'QUESTION' && row.acknowledged === false">{{ row.type }}</strong>
+              <span class="people"><app-machine-bullet [name]="row.message.machineId" /><span>{{ row.sender }}</span><app-icon name="chevron" /><span>{{ row.recipient }}</span></span>
               <button class="button button-quiet data" (click)="showEvent(row.message.sequence)">#{{ row.message.sequence }}</button>
               <time class="data" [title]="row.message.timestamp">{{ offset(row.message.timestamp, origin()) }}</time></div>
-            <div class="people"><app-machine-bullet [name]="row.message.machineId" /><span>{{ row.sender }}</span><app-icon name="chevron" /><span>{{ row.recipient }}</span></div>
             <button class="summary" (click)="selection.set(row.message.eventId)" [attr.aria-pressed]="selected()?.message.eventId === row.message.eventId">{{ row.message.payload.summary }}</button>
-            @if (row.taskHref) { <a [href]="row.taskHref">{{ row.taskLabel }}</a> } @else if (row.taskLabel) { <span>{{ row.taskLabel }}</span> }
-            <p [class.warning]="row.acknowledged === false">{{ row.ackLabel }}</p>
+            <div class="receipt">@if (row.taskHref) { <a [href]="row.taskHref">{{ row.taskLabel }}</a> } @else if (row.taskLabel) { <span>{{ row.taskLabel }}</span> }
+              <span [class.warning]="row.acknowledged === false">{{ row.ackLabel }}</span></div>
           </article>
         } @empty { <app-empty-state [message]="emptyMessage()" /> }
       </div>
@@ -54,7 +54,8 @@ export class Inbox {
   readonly tab = signal<InboxTab>('All'); readonly follow = signal(true); readonly selection = signal<string | null>(null);
   readonly rows = computed(() => selectInbox(this.projection())); readonly filtered = computed(() => inboxTab(this.rows(), this.tab()));
   protected readonly tabs: InboxTab[] = ['All', 'Questions', 'Unacknowledged'];
-  protected readonly selected = computed(() => this.filtered().find(row => row.message.eventId === this.selection()) ?? null);
+  protected readonly selected = computed(() => this.filtered().find(row => row.message.eventId === this.selection()) ??
+    this.filtered().filter(row => row.acknowledged === false).at(-1) ?? this.filtered()[0] ?? null);
   protected readonly offset = replayOffset;
   private readonly router = inject(Router);
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');

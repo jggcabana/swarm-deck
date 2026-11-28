@@ -9,7 +9,7 @@ import { FleetPage } from './features/fleet/fleet';
 import { UsagePage } from './features/usage/usage';
 
 // Each page mounts an existing view on the shared deck state until its own brief replaces it.
-const page = ':host { display: block; padding: var(--space-5); background: var(--panel); border: 1px solid var(--hairline); }';
+const page = ':host { display: block; }';
 
 @Component({ selector: 'app-overview-page', imports: [Overview], styles: page,
   template: `<app-overview [kpis]="deck.views().kpis" />` })

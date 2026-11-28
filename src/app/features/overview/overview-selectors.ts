@@ -4,6 +4,7 @@ import { agentKey, emptyProjection, ProjectionState } from '../../core/projectio
 import { effectiveStatus } from '../../shared/ui/effective-status';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
 import { endsTimestampBatch, Incident } from '../replay/incidents';
+import { sentence } from '../../shared/ui/format';
 
 export type AttentionKind = 'gap' | 'violation' | 'failed' | 'exhausted' | 'offline' | 'stall' | 'idleWithWork' |
   'approval' | 'question' | 'rejected';
@@ -23,13 +24,13 @@ export const entityRoute = (view: string, key: string, id: string) => `/${view}?
 
 function candidates(state: ProjectionState, clock: ReplayClock): Omit<Attention, 'sequence'>[] {
   const items: Omit<Attention, 'sequence'>[] = [];
-  const add = (kind: AttentionKind, id: string, sentence: string, route: string) =>
-    items.push({ key: `${kind}:${id}`, kind, sentence, route, tone: rank[kind] <= 3 ? 'error' : 'warning' });
+  const add = (kind: AttentionKind, id: string, text: string, route: string) =>
+    items.push({ key: `${kind}:${id}`, kind, sentence: sentence(text.replace(/([.!?])\.+$/, '$1')), route, tone: rank[kind] <= 3 ? 'error' : 'warning' });
   if (state.gap || state.snapshotRequired) add('gap', 'stream', state.gap
     ? `Stream gap: expected #${state.gap.expected}, received #${state.gap.received}.`
     : 'The stream needs a consistent snapshot.', '/events');
   for (const e of state.violations) add('violation', e.eventId,
-    `Policy ${e.payload.ruleId} was violated: ${e.payload.summary}.`, entityRoute('tasks', 'task', e.taskId));
+    `Task ${e.taskId}: policy ${e.payload.ruleId} was violated: ${e.payload.summary}.`, entityRoute('tasks', 'task', e.taskId));
   for (const t of state.tasks.values()) if (t.status === 'failed') add('failed', t.id,
     `Task ${t.id} ${t.poisonAttempts !== undefined ? 'was poisoned' : 'failed'}: ${t.reason ?? 'reason unknown'}.`, entityRoute('tasks', 'task', t.id));
   for (const m of state.machines.values()) if (machineStatus(m, clock) === 'offline')
@@ -50,10 +51,10 @@ function candidates(state: ProjectionState, clock: ReplayClock): Omit<Attention,
     add('approval', a.id, `Task ${a.taskId} awaits approval: ${a.request.summary}.`, entityRoute('tasks', 'task', a.taskId));
   for (const receipt of messageReceipts(state)) if (receipt.message.payload.type === 'QUESTION' && receipt.acknowledged === false) {
     const m = receipt.message;
-    add('question', m.eventId, `Unacknowledged question: ${m.payload.summary}.`, entityRoute('inbox', 'message', m.payload.messageId ?? m.eventId));
+    add('question', m.eventId, `Question: ${m.payload.summary}.`, entityRoute('inbox', 'message', m.payload.messageId ?? m.eventId));
   }
   for (const e of state.rejectedResults) add('rejected', e.eventId,
-    `Result for task ${e.taskId} was rejected: ${e.payload.summary}.`, entityRoute('tasks', 'task', e.taskId));
+    `Task ${e.taskId} result was rejected: ${e.payload.summary}.`, entityRoute('tasks', 'task', e.taskId));
   return items;
 }
 

@@ -60,7 +60,7 @@ describe('Tasks selectors', () => {
     expect(row.effective?.state).toBe(workerState);
     expect(row.warning).toContain(workerState);
     work.status = 'queued'; work.attempts[0].status = 'expired';
-    expect(selectTaskRows([work], [])[0]).toMatchObject({ holder: undefined, unheld: 'none: requeued' });
+    expect(selectTaskRows([work], [])[0]).toMatchObject({ holder: undefined, unheld: 'None (requeued)' });
   });
 
   it.each(['stale-attempt', 'stale-base', 'duplicate'])('attaches %s to its rejected attempt and counts it once on the task', code => {

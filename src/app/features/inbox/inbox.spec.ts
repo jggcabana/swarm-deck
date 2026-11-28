@@ -20,6 +20,7 @@ describe('Inbox surface', () => {
     expect(row.textContent).toContain('Awaiting ack'); expect(row.textContent).toContain('#1');
     expect(row.querySelector('time')?.textContent).toBe('+00:01.0'); expect(row.querySelector('a')?.getAttribute('href')).toBe('#/tasks?task=delivery');
     expect(row.querySelector('.warning')).not.toBeNull();
+    expect(element.querySelector('.detail')?.textContent).toContain('May this synthetic task proceed?');
   });
   it('supports tab keyboard navigation, message detail and event navigation without live actions', () => {
     const { fixture, element } = render();

@@ -2,6 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { Meter, meterBand } from './meter';
 
 describe('Meter', () => {
+  it('names usage as a percentage of window while preserving the raw accessible value', () => {
+    const fixture = TestBed.createComponent(Meter);
+    fixture.componentRef.setInput('value', 0.062); fixture.componentRef.setInput('label', 'Usage'); fixture.componentRef.setInput('window', true); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('0.06 % of window');
+    expect(fixture.nativeElement.querySelector('[role=meter]').getAttribute('aria-valuenow')).toBe('0.062');
+  });
   const render = (value: number | null, limit?: number) => {
     const fixture = TestBed.createComponent(Meter);
     fixture.componentRef.setInput('value', value);

@@ -54,15 +54,6 @@
   --duration: 200ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Legacy names: kept so the pre-redesign views render until DCK-011 onward replace them. */
-  --bg: var(--ground);
-  --fg: var(--ink);
-  --border: var(--edge);
-  --muted: var(--ink-2);
-  --success: var(--state-in-service);
-  --running: var(--state-running);
-  --warning: var(--state-warning);
-  --error: var(--state-error);
 }
 
 @media (prefers-color-scheme: dark) {

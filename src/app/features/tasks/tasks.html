@@ -5,36 +5,36 @@
 </div>
 <div class="filters" role="group" aria-label="Task status">
   <button class="button" [attr.aria-pressed]="query().status === 'all'" (click)="update({ status: 'all' })">All ({{ grouped().total }})</button>
-  @for (status of statuses; track status) {
-    <button class="button" [attr.aria-pressed]="query().status === status" (click)="update({ status })">{{ word(status).word }} ({{ grouped().counts[status] }})</button>
+  @for (group of grouped().groupCounts; track group.name) {
+    <button class="button" [attr.aria-pressed]="query().status === group.name" (click)="update({ status: group.name })">{{ group.name }} {{ group.count }}</button>
   }
 </div>
 <div class="layout">
   <div class="table-scroll" tabindex="0" role="region" aria-label="Task and lease table">
     <table><caption>Tasks by service status</caption><thead><tr>
       @for (column of columns; track column.key) {
-        <th scope="col" [attr.aria-sort]="query().sort === column.key ? query().descending ? 'descending' : 'ascending' : 'none'">
+        <th scope="col" [class.numeric]="column.key === 'progress' || column.key === 'attempts'" [attr.aria-sort]="query().sort === column.key ? query().descending ? 'descending' : 'ascending' : 'none'">
           <button class="button button-quiet" (click)="sort(column.key)">{{ column.label }}</button></th>
       }
     </tr></thead>
       @for (group of grouped().groups; track group.name) {
         <tbody><tr class="group"><th colspan="7" scope="rowgroup">{{ group.name }} ({{ group.rows.length }})</th></tr>
           @for (row of group.rows; track row.id) {
-            <tr [attr.data-task]="row.id" [attr.data-selected]="row.id === task()">
-              <th scope="row"><button class="task-title" [title]="row.title ?? row.id" (click)="picked.emit(row.id)">{{ row.title ?? row.id }}</button>
-                <span class="data" [title]="row.id">{{ short(row.id) }}</span></th>
-              <td><span class="data" [title]="row.boardRef ?? ''">{{ row.boardRef ?? 'unknown' }}</span></td>
+            <tr [attr.data-task]="row.id" [attr.data-selected]="row.id === task()" (click)="rowPick($event, row.id)">
+              <th scope="row"><a class="task-title" [href]="taskHref(row.id)" [title]="row.title ?? row.id" (click)="pick($event, row.id)">{{ row.title && row.title !== row.id ? row.title : short(row.id) }}</a>
+                @if (row.title && row.title !== row.id) { <span class="data" [title]="row.id">{{ short(row.id) }}</span> }</th>
+              <td>@if (row.boardRef !== row.id) { <span class="data" [title]="row.boardRef ?? ''">{{ row.boardRef ?? 'unknown' }}</span> }</td>
               <td>@if (row.holder; as holder) {
                 <app-machine-bullet [name]="row.machine?.name ?? holder.machineId" />
-                <a [href]="ownerHref(holder.machineId, holder.agentId)" [title]="holder.machineId + ' / ' + holder.agentId">{{ short(holder.machineId) }} / {{ short(holder.agentId) }}</a>
+                <a [href]="ownerHref(holder.machineId, holder.agentId)" [title]="identity(holder.machineId, holder.agentId)">{{ ownerName(holder.machineId, holder.agentId) }}</a>
                 <app-status-label [state]="row.effective?.state" />
                 @if (row.warning) { <p class="warning">{{ row.warning }}</p> }
                 @if (row.effective?.conflict) { <p class="warning">{{ row.effective?.conflict }}</p> }
               } @else { {{ row.unheld }} }</td>
               <td><app-status-label [state]="row.status" /></td>
-              <td><app-meter [value]="row.progressPercent" [label]="'Progress percent for ' + row.id" /></td>
-              <td [class.warning]="row.holder && soon(row.holder.expiresAt)">{{ row.holder ? expiry(row.holder.expiresAt) : 'unknown' }}</td>
-              <td><span class="num">{{ row.attempts.length }} {{ row.attempts.length === 1 ? 'attempt' : 'attempts' }}</span>
+              <td class="numeric">@if (row.status === 'queued') { Not started } @else { <app-meter [value]="row.progressPercent" [label]="'Progress percent for ' + row.id" /> }</td>
+              <td [class.warning]="row.holder && soon(row.holder.expiresAt)">{{ row.holder ? expiry(row.holder.expiresAt) : 'No lease' }}</td>
+              <td class="numeric"><span class="num">{{ row.attempts.length }} {{ row.attempts.length === 1 ? 'attempt' : 'attempts' }}</span>
                 @if (row.rejected) { <span class="warning"> · {{ row.rejected }} late {{ row.rejected === 1 ? 'result' : 'results' }} rejected</span> }</td>
             </tr>
           }
@@ -47,7 +47,7 @@
   @if (task()) {
     <app-inspector [heading]="selected()?.title ?? task()!" (closed)="picked.emit(null)">
       @if (selected(); as work) {
-        <p class="data">{{ work.id }}</p><p>{{ work.summary ?? 'No summary recorded.' }}</p>
+        @if (work.title && work.title !== work.id) { <p class="data">{{ work.id }}</p> }<p>{{ work.summary ?? 'No summary recorded.' }}</p>
         @if (work.reason) { <p>Reason: {{ work.reason }}</p> }
         <p>Fence: not carried by the v0.1 event stream</p>
         <h3>Dependencies</h3>
@@ -66,7 +66,7 @@
               <h4 [title]="attempt.id"><span class="data">{{ short(attempt.id) }}</span> · {{ attempt.current ? 'current' : 'historical' }}</h4>
               <app-status-label [state]="attempt.status" />
               <p>Lease <span class="data" [title]="attempt.leaseId">{{ short(attempt.leaseId) }}</span></p>
-              <p [title]="attempt.machineId + ' / ' + attempt.agentId">{{ short(attempt.machineId) }} / {{ short(attempt.agentId) }}</p>
+              <p [title]="identity(attempt.machineId, attempt.agentId)">{{ ownerName(attempt.machineId, attempt.agentId) }}</p>
               <p>Acquired <app-replay-time [at]="attempt.acquiredAt" [origin]="origin()" /> · Finished <app-replay-time [at]="attempt.finishedAt" [origin]="origin()" /></p>
               @for (entry of attempt.events; track entry.event.eventId) {
                 <div class="event" [attr.data-late]="entry.late">
