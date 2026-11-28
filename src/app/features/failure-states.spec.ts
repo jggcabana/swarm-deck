@@ -9,7 +9,7 @@ import { ReplayControls } from './replay/replay-controls';
 import { ReplaySource } from './replay/replay-source';
 import { parseScenario } from './replay/scenario';
 import { Tasks } from './tasks/tasks';
-import { Topology } from './topology/topology';
+import { Fleet } from './fleet/fleet';
 
 const scenario = () => parseScenario(JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')));
 function at(sequence: number) {
@@ -26,8 +26,8 @@ function advanceTo(source: ReplaySource, predicate: (event: RelayEvent) => boole
   const sequence = scenario().events.find(predicate)!.sequence;
   while (source.cursor() < sequence) source.step();
 }
-function topology(views: ReturnType<typeof selectViews>) {
-  const fixture = TestBed.createComponent(Topology);
+function fleet(views: ReturnType<typeof selectViews>) {
+  const fixture = TestBed.createComponent(Fleet);
   fixture.componentRef.setInput('machines', views.machines);
   fixture.componentRef.setInput('controller', views.controller);
   fixture.detectChanges();
@@ -46,25 +46,25 @@ describe('failure and approval presentation', () => {
     const laptop = views.machines.find(m => m.id === 'laptop')!;
     expect(laptop.status).toBe('online');
     expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('stalled');
-    const fixture = topology(views);
+    const fixture = fleet(views);
     expect(fixture.nativeElement.textContent).toContain('Warning: no task progress');
     const disconnected = atEvent(e => e.eventType === 'MachineDisconnected').views;
     fixture.componentRef.setInput('machines', disconnected.machines);
     fixture.detectChanges();
     expect(disconnected.machines.find(m => m.id === 'relay-vm')?.agents.find(a => a.id === 'deliver')?.status).toBe('offline');
-    expect(fixture.nativeElement.textContent).toContain('offline');
+    expect(fixture.nativeElement.textContent).toContain('Offline');
     fixture.destroy();
   });
 
-  it('renders empty topology, task, approval and communication states', () => {
+  it('renders empty Fleet, task, approval and communication states', () => {
     const views = selectViews(emptyProjection());
-    const machines = topology(views);
+    const machines = fleet(views);
     const work = tasks(views);
     const feed = TestBed.createComponent(Communications);
     feed.componentRef.setInput('machines', views.machines);
     feed.componentRef.setInput('events', views.communications);
     feed.detectChanges();
-    expect(machines.nativeElement.textContent).toContain('No machines registered');
+    expect(machines.nativeElement.textContent).toContain('No machines have registered yet');
     expect(work.nativeElement.textContent).toContain('No tasks replayed');
     expect(work.nativeElement.textContent).toContain('No pending approvals');
     expect(feed.nativeElement.textContent).toContain('No communications match');
@@ -75,7 +75,7 @@ describe('failure and approval presentation', () => {
     const data = scenario();
     let state = reduceEvent(emptyProjection(), data.events[0]);
     state = reduceEvent(state, data.events[2]);
-    const fixture = topology(selectViews(state));
+    const fixture = fleet(selectViews(state));
     const alert = fixture.nativeElement.querySelector('[role=alert]');
     expect(alert.textContent).toContain('Gap detected: expected #2, received #3');
     expect(alert.textContent).toContain('incomplete');
@@ -97,7 +97,7 @@ describe('failure and approval presentation', () => {
 
   it('shows unknown usage and exhausted usage without hiding the finishing lease', () => {
     const { source, views } = atEvent(e => e.eventType === 'WorkerStateChanged' && e.payload.state === 'exhausted');
-    const fixture = topology(views);
+    const fixture = fleet(views);
     expect(fixture.nativeElement.textContent).toContain('Usage: unknown / unknown');
     expect(fixture.nativeElement.textContent).toContain('Usage: exhausted / 100%');
     expect(fixture.nativeElement.textContent).toContain('New leases: stopped: usage exhausted');
