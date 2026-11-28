@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { DeckState } from '../../app.state';
+import { RelayEvent } from '../../core/events/event';
 import { selectViews } from '../../shared/ui/view-selectors';
 import { ReplaySource } from '../replay/replay-source';
 import { parseScenario } from '../replay/scenario';
@@ -51,19 +52,36 @@ describe('Tasks board', () => {
   });
 
   it('inspects dependencies, capabilities, read-only approvals, route history, late results and verification legs', () => {
-    const { q, host, fixture } = render(105, 'delivery');
+    const { q, host, fixture, views } = render(105, 'delivery');
+    const work = views.tasks.find(t => t.id === 'delivery')!;
+    work.attempts[0].events.push({ ...work.attempts[0].events[0], sequence: 106, eventId: 'late-result', eventType: 'ResultRejected',
+      payload: { code: 'stale-attempt', summary: 'Late synthetic result' } } as RelayEvent);
+    fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.detectChanges();
     expect(q('app-inspector').textContent).toContain('Fence: not carried by the v0.1 event stream');
     expect(q('app-inspector').textContent!.split('Fence:')).toHaveLength(2);
     expect(q('app-inspector').textContent).toContain('Read-only: Relay has no approval endpoint');
     expect(q('[data-attempt=delivery-1]').classList.contains('retired')).toBe(true);
     expect(q('[data-attempt=delivery-2]').getAttribute('data-current')).toBe('true');
     expect(q('[data-task=delivery]').textContent).toContain('2 attempts');
+    expect(q('[data-task=delivery]').textContent).toContain('1 late result rejected');
+    expect(q('[data-attempt=delivery-1] [data-late=true]').textContent).toContain('Late telemetry: no authority');
+    expect(q('[data-attempt=delivery-1] [data-late=true]').textContent).toContain('stale-attempt');
+    expect(q('[data-attempt=delivery-2]').textContent).toContain('synthetic delivery verification');
     fixture.componentRef.setInput('task', 'qa'); fixture.detectChanges();
     expect(q('app-inspector h3').textContent).toBe('Dependencies');
     expect(q('app-inspector a[href*="task=delivery"]')).not.toBeNull();
     expect(q('app-inspector a[href*="task=delivery"]').classList.contains('done')).toBe(true);
     expect(q('app-inspector').textContent).toContain('Required capabilities');
     expect(host.querySelector('app-inspector')).not.toBeNull();
+  });
+
+  it('keeps zero progress distinct from unknown and names an expired unheld lease as requeued', () => {
+    const { q, fixture, views } = render(62);
+    const work = views.tasks.find(t => t.id === 'delivery')!; work.progressPercent = 0;
+    fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.detectChanges();
+    expect(q('[data-task=delivery]').textContent).toContain('none: requeued');
+    expect(q('[data-task=delivery] [role=meter]').getAttribute('aria-valuenow')).toBe('0');
+    expect(q('[data-task=delivery] .data').getAttribute('title')).toBe('delivery');
   });
 
   it('restores the opener on Escape and emits canonical replay sequences', async () => {

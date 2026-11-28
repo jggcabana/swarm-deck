@@ -47,7 +47,8 @@
   @if (task()) {
     <app-inspector [heading]="selected()?.title ?? task()!" (closed)="picked.emit(null)">
       @if (selected(); as work) {
-        <p class="data">{{ work.id }}</p><p>{{ work.summary ?? work.reason ?? 'No summary recorded.' }}</p>
+        <p class="data">{{ work.id }}</p><p>{{ work.summary ?? 'No summary recorded.' }}</p>
+        @if (work.reason) { <p>Reason: {{ work.reason }}</p> }
         <p>Fence: not carried by the v0.1 event stream</p>
         <h3>Dependencies</h3>
         <ul>@for (id of work.dependsOn; track id) { <li><a [href]="taskHref(id)" [class.done]="dependency(id) === 'completed'" [title]="id">{{ short(id) }}</a> <app-status-label [state]="dependency(id)" /></li> } @empty { <li>None</li> }</ul>
