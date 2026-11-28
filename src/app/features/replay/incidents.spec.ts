@@ -11,7 +11,7 @@ describe('replay incident selector', () => {
   // Pinned from the event files: lease expiries and exhaustion are the raw TaskLeaseExpired and
   // WorkerStateChanged events; freshness is evaluated at the end of each timestamp batch.
   it.each([
-    ['fleet.json', ['65 lease-expired', '67 lease-expired', '69 lease-expired', '117 exhausted']],
+    ['fleet.json', ['64 lease-expired', '66 lease-expired', '68 lease-expired', '115 exhausted']],
     ['recovery.json', ['31 lease-expired', '62 exhausted', '79 exhausted']],
     ['scenario.json', ['57 offline', '59 approval', '61 lease-expired', '75 exhausted', '91 stall']],
   ])('finds every incident in %s at the event that makes it visible', (file, expected) => {
@@ -20,9 +20,9 @@ describe('replay incident selector', () => {
 
   it('writes each incident as a plain sentence addressed by event', () => {
     const fleet = selectIncidents(load('fleet.json'));
-    expect(fleet.at(-1)).toEqual({ sequence: 117, kind: 'exhausted', tone: 'error',
-      sentence: 'Controller synthetic-controller-fleet-one exhausted',
-      label: 'Controller synthetic-controller-fleet-one exhausted, event 117', timestamp: load('fleet.json')[116].timestamp });
+    expect(fleet.at(-1)).toEqual({ sequence: 115, kind: 'exhausted', tone: 'error',
+      sentence: 'Controller den-controller exhausted',
+      label: 'Controller den-controller exhausted, event 115', timestamp: load('fleet.json')[114].timestamp });
     const synthetic = selectIncidents(load('scenario.json'));
     expect(synthetic.map(i => i.label)).toEqual([
       'Machine relay-vm offline, event 57', 'Approval requested for task review, event 59',

@@ -2,8 +2,8 @@
 export interface ScenarioEntry { id: string; name: string; url: string }
 
 export const SCENARIOS: readonly ScenarioEntry[] = [
-  { id: 'fleet', name: 'Recorded fleet run', url: 'demo/fleet.json' },
-  { id: 'recovery', name: 'Recorded recovery run', url: 'demo/recovery.json' },
+  { id: 'fleet', name: 'Recorded Pantry fleet run', url: 'demo/fleet.json' },
+  { id: 'recovery', name: 'Recorded Pantry recovery run', url: 'demo/recovery.json' },
   { id: 'synthetic', name: 'Synthetic 3-machine story', url: 'demo/scenario.json' },
 ];
 
