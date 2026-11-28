@@ -1,5 +1,5 @@
 :host { display: block; }
-h2 { margin: 0 0 var(--space-4); font-size: var(--text-lg); }
+h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); }
 h3 { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-md); margin: 0 0 var(--space-3); overflow-wrap: anywhere; }
 .current-value { margin-inline-start: auto; white-space: nowrap; font-size: var(--text-sm); }
 h3 span { min-inline-size: 0; }
@@ -16,6 +16,8 @@ text.high { fill: var(--state-warning); stroke: none; } text.exhausted { fill: v
 .exhausted rect { fill: var(--state-error); }
 .point { fill: var(--ink); } .target { fill: transparent; }
 g[role=button] { cursor: pointer; }
+svg[tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.focus-mark { fill: none; stroke: var(--focus); stroke-width: 2; }
 svg .current { fill: var(--ink); font-weight: var(--weight-bold); }
 .warning { color: var(--state-warning); }
 footer { color: var(--ink-2); font-size: var(--text-sm); overflow-wrap: anywhere; }
@@ -24,4 +26,5 @@ footer { color: var(--ink-2); font-size: var(--text-sm); overflow-wrap: anywhere
 th, td { text-align: start; padding: var(--space-3); border-block-end: 1px solid var(--hairline); overflow-wrap: anywhere; }
 th { max-inline-size: 12rem; } .spark { inline-size: 7rem; max-inline-size: 100%; block-size: 3rem; }
 .sim { font-size: var(--text-xs); padding-inline: var(--space-1); border: 1px solid var(--edge); }
-.chart { overflow: auto; } .chart svg { min-inline-size: 420px; }
+/* The viewBox scales with the panel, so the threshold labels stay inside the plot at every width. */
+.chart { min-inline-size: 0; }

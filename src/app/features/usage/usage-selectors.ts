@@ -20,9 +20,11 @@ export function seriesGeometry(points: readonly UsagePoint[], origin: string | n
   if (previous) path += ' H400';
   return { points: plotted, path: path.trim(), x };
 }
-export function seriesSummary(points: readonly UsagePoint[], onsets: readonly { sequence: number }[]) {
+/** Usage series name their exhaustion onsets; resource series (no `onsets`) say nothing about exhaustion. */
+export function seriesSummary(points: readonly UsagePoint[], onsets?: readonly { sequence: number }[]) {
   const values = points.flatMap(p => p.value === null ? [] : [p.value]);
-  return `Minimum ${values.length ? Math.min(...values) + '%' : 'unknown'}; maximum ${values.length ? Math.max(...values) + '%' : 'unknown'}; current ${points.at(-1)?.value == null ? 'unknown' : points.at(-1)!.value + '%'}; exhaustion onset ${onsets.length ? onsets.map(o => '#' + o.sequence).join(', ') : 'none recorded'}.`;
+  const range = `Minimum ${values.length ? Math.min(...values) + '%' : 'unknown'}; maximum ${values.length ? Math.max(...values) + '%' : 'unknown'}; current ${points.at(-1)?.value == null ? 'unknown' : points.at(-1)!.value + '%'}`;
+  return onsets ? `${range}; exhaustion onset ${onsets.length ? onsets.map(o => '#' + o.sequence).join(', ') : 'none recorded'}.` : `${range}.`;
 }
 export function selectUsage(state: ReplayViewState, clock: ReplayClock, origin: string | null) {
   const timeline = state.timeline ?? [];

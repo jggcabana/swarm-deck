@@ -1,5 +1,5 @@
 :host { display: block; }
-h2 { margin: 0 0 var(--space-4); font-size: var(--text-lg); }
+h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); }
 .filters, nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-end: var(--space-4); }
 label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 select, input[type=search] { max-inline-size: 100%; min-block-size: 2rem; background: var(--panel); color: var(--ink); border: 1px solid var(--edge); border-radius: var(--radius-control); padding: var(--space-1); }

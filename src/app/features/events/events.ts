@@ -10,7 +10,7 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
   selector: 'app-events', imports: [EmptyState, Icon], styleUrl: './events.css',
   template: `
     <h2>Events</h2>
-    <button class="button filters-toggle" aria-controls="event-filters" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">Filters ({{ active().length }} active)</button>
+    <button class="button filters-toggle" aria-controls="event-filters" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">Filters{{ active().length ? ' (' + active().length + ' active)' : '' }}</button>
     <div id="event-filters" class="filters" [class.open]="filtersOpen()">
       <label>Type <select #typeFilter [value]="type()" (change)="type.set(typeFilter.value)">
         <option value="">All events</option>
@@ -28,7 +28,8 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
       <label>Task search <input #search type="search" [value]="task()" (input)="task.set(search.value)" /></label>
       <label><input #followInput type="checkbox" [checked]="follow()" (change)="follow.set(followInput.checked)" /> Follow replay</label>
       <label><input #telemetry type="checkbox" [checked]="showTelemetry()" (change)="showTelemetry.set(telemetry.checked)" /> Show heartbeats and usage ({{ telemetryCount() }}{{ showTelemetry() ? ' shown' : ' hidden' }})</label>
-      <span>{{ active().length }} active filters</span><button class="button" (click)="clear()" [disabled]="!active().length">Clear</button>
+      @if (active().length) { <span data-active>{{ active().length }} active {{ active().length === 1 ? 'filter' : 'filters' }}</span>
+        <button class="button" data-clear (click)="clear()">Clear</button> } @else { <span data-active>No filters</span> }
     </div>
     <p class="num">{{ window().start }}–{{ window().end }} of {{ filtered().length }} events · Replay cursor #{{ cursor() }}</p>
     @if (window().pages > 1) {

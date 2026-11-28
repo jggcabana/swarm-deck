@@ -23,7 +23,7 @@
             <tr [attr.data-task]="row.id" [attr.data-selected]="row.id === task()" (click)="rowPick($event, row.id)">
               <th scope="row"><a class="task-title" [href]="taskHref(row.id)" [title]="row.title ?? row.id" (click)="pick($event, row.id)">{{ row.title && row.title !== row.id ? row.title : short(row.id) }}</a>
                 @if (row.title && row.title !== row.id) { <span class="data" [title]="row.id">{{ short(row.id) }}</span> }</th>
-              <td data-label="Board item">@if (row.boardRef !== row.id) { <span class="data" [title]="row.boardRef ?? ''">{{ row.boardRef ?? 'unknown' }}</span> }</td>
+              <td data-label="Board item">@if (row.boardRef?.toLowerCase() !== row.id.toLowerCase()) { <span class="data" [title]="row.boardRef ?? ''">{{ row.boardRef ?? 'unknown' }}</span> }</td>
               <td data-label="Lease holder">@if (row.holder; as holder) {
                 <span class="holder"><app-machine-bullet [name]="row.machine?.name ?? holder.machineId" />
                 <a [href]="ownerHref(holder.machineId, holder.agentId)" [title]="identity(holder.machineId, holder.agentId)">{{ ownerName(holder.machineId, holder.agentId) }}</a></span>

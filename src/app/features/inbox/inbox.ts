@@ -1,5 +1,5 @@
 import { afterEveryRender, Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
-import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { DeckState } from '../../app.state';
 import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
@@ -9,7 +9,7 @@ import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
 
 @Component({
-  selector: 'app-inbox', imports: [EmptyState, Icon, MachineBullet], styleUrl: './inbox.css',
+  selector: 'app-inbox', imports: [EmptyState, Icon, MachineBullet, RouterLink], styleUrl: './inbox.css',
   template: `
     <h2>Inbox</h2>
     <div role="tablist" aria-label="Messages">
@@ -26,7 +26,7 @@ import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
           <article [attr.data-message]="row.message.sequence" [class.selected]="selected()?.message.eventId === row.message.eventId">
             <div class="meta"><strong [class.warning]="row.type === 'QUESTION' && row.acknowledged === false">{{ row.type }}</strong>
               <span class="people"><app-machine-bullet [name]="row.message.machineId" /><span>{{ row.sender }}</span><app-icon name="chevron" /><span>{{ row.recipient }}</span></span>
-              <button class="button button-quiet data" (click)="showEvent(row.message.sequence)">#{{ row.message.sequence }}</button>
+              <a class="data event-link" routerLink="/events" [queryParams]="{ at: row.message.sequence }" [attr.aria-label]="'Show event ' + row.message.sequence + ' in Events'">#{{ row.message.sequence }}</a>
               <time class="data" [title]="row.message.timestamp">{{ offset(row.message.timestamp, origin()) }}</time></div>
             <button class="summary" (click)="selection.set(row.message.eventId)" [attr.aria-pressed]="selected()?.message.eventId === row.message.eventId">{{ row.message.payload.summary }}</button>
             <div class="receipt">@if (row.taskHref) { <a [href]="row.taskHref">{{ row.taskLabel }}</a> } @else if (row.taskLabel) { <span>{{ row.taskLabel }}</span> }
@@ -42,7 +42,7 @@ import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
           @if (row.taskHref) { <a [href]="row.taskHref">{{ row.taskLabel }}</a> }
           <h3>Ack events</h3>
           @for (ack of row.acknowledgements; track ack.eventId) {
-            <p>{{ ack.payload.recipientId }} <button class="button button-quiet data" (click)="showEvent(ack.sequence)">#{{ ack.sequence }}</button> · {{ offset(ack.timestamp, origin()) }}</p>
+            <p>{{ ack.payload.recipientId }} <a class="data" routerLink="/events" [queryParams]="{ at: ack.sequence }" [attr.aria-label]="'Show event ' + ack.sequence + ' in Events'">#{{ ack.sequence }}</a> · {{ offset(ack.timestamp, origin()) }}</p>
           } @empty { <p>No acknowledgement event recorded.</p> }
         } @else { <app-empty-state message="Select a message to read its full summary and acknowledgement history." /> }
       </section>
@@ -57,7 +57,6 @@ export class Inbox {
   protected readonly selected = computed(() => this.filtered().find(row => row.message.eventId === this.selection()) ??
     this.filtered().filter(row => row.acknowledged === false).at(-1) ?? this.filtered()[0] ?? null);
   protected readonly offset = replayOffset;
-  private readonly router = inject(Router);
   private readonly list = viewChild<ElementRef<HTMLElement>>('list');
   private tail = ''; private wasFollowing = false;
   constructor() {
@@ -75,7 +74,6 @@ export class Inbox {
         ? 'No confirmed unacknowledged messages. Some acknowledgement states are unknown.' : 'Every message has been acknowledged.') :
         'No questions have been replayed yet.';
   }
-  protected showEvent(at: number): void { void this.router.navigate(['/events'], { queryParams: { at } }); }
   protected tabKey(event: KeyboardEvent, name: InboxTab): void {
     const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
     if (!delta && event.key !== 'Home' && event.key !== 'End') return;

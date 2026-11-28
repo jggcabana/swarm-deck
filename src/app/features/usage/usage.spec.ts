@@ -22,15 +22,34 @@ describe('Usage surface', () => {
     expect(element.querySelector('footer')?.textContent).toContain('Tokens in'); expect(element.querySelector('footer')?.textContent).toContain('Source');
     expect(element.querySelector('footer')?.textContent).toContain('As of'); expect(element.querySelector('footer')?.textContent).toContain('Resets'); source.close();
   });
-  it('focuses points with value, sequence and replay time, and seeks on Enter, Space and click', () => {
+  it('makes each chart one tab stop whose arrow keys rove between points with a visible mark, and seeks on Enter, Space and click', () => {
     const source = recorded(), seek = vi.spyOn(source, 'seek');
     TestBed.configureTestingModule({ providers: [{ provide: DeckState, useValue: { source: () => source } }] });
     const fixture = TestBed.createComponent(UsagePage); fixture.detectChanges();
-    const element = fixture.nativeElement as HTMLElement, point = element.querySelector<SVGGElement>('[role=button]')!;
-    expect(point.getAttribute('aria-label')).toContain('0 % · #10 · +');
-    point.dispatchEvent(new FocusEvent('focus')); fixture.detectChanges(); expect(element.querySelector('[role=status]')?.textContent).toContain('#10');
-    for (const key of ['Enter', ' ']) { point.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })); expect(seek).toHaveBeenLastCalledWith(10); }
-    point.dispatchEvent(new MouseEvent('click', { bubbles: true })); expect(seek).toHaveBeenLastCalledWith(10); source.close();
+    const element = fixture.nativeElement as HTMLElement;
+    const chart = element.querySelector<SVGSVGElement>('.multiple svg')!, points = [...chart.querySelectorAll<SVGGElement>('[role=button]')];
+    const status = () => element.querySelector('[role=status]')?.textContent;
+    expect(points[0].getAttribute('aria-label')).toContain('0 % · #10 · +');
+    // One tab stop per chart, none per point.
+    expect(chart.getAttribute('tabindex')).toBe('0');
+    expect(points.some(point => point.hasAttribute('tabindex'))).toBe(false);
+    expect(chart.querySelector('[data-focus-mark]')).toBeNull();
+    chart.dispatchEvent(new FocusEvent('focus')); fixture.detectChanges();
+    // Focus starts on the latest report and draws a focus mark in the plot.
+    expect(chart.getAttribute('aria-activedescendant')).toBe(points.at(-1)!.id);
+    expect(points.at(-1)!.querySelector('[data-focus-mark]')).not.toBeNull();
+    const key = (name: string) => { chart.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true })); fixture.detectChanges(); };
+    key('Home');
+    expect(chart.getAttribute('aria-activedescendant')).toBe(points[0].id);
+    expect(status()).toContain('#10');
+    key('ArrowRight');
+    expect(chart.getAttribute('aria-activedescendant')).toBe(points[1].id);
+    key('ArrowLeft'); key('ArrowLeft');
+    expect(chart.getAttribute('aria-activedescendant')).toBe(points[0].id);
+    for (const name of ['Enter', ' ']) { key(name); expect(seek).toHaveBeenLastCalledWith(10); }
+    chart.dispatchEvent(new FocusEvent('blur')); fixture.detectChanges();
+    expect(chart.querySelector('[data-focus-mark]')).toBeNull();
+    points[0].dispatchEvent(new MouseEvent('click', { bubbles: true })); expect(seek).toHaveBeenLastCalledWith(10); source.close();
   });
   it('shows unknown machine resources and SIM without substituting zero, and draws resource histories', () => {
     const source = recorded(), state = structuredClone(source.projection());
@@ -38,11 +57,15 @@ describe('Usage surface', () => {
     const fixture = TestBed.createComponent(Usage); fixture.componentRef.setInput('projection', state); fixture.componentRef.setInput('origin', source.origin); fixture.detectChanges();
     const row = (fixture.nativeElement as HTMLElement).querySelector('tbody tr')!;
     expect(row.textContent).toContain('SIM'); expect(row.querySelector('td')?.textContent).toContain('unknown'); expect(row.textContent).toContain('42 %');
-    expect(row.querySelectorAll('.spark path')).toHaveLength(2); source.close();
+    expect(row.querySelectorAll('.spark path')).toHaveLength(2);
+    // Resource histories never borrow the usage exhaustion copy.
+    expect(row.textContent).not.toContain('exhaustion onset'); source.close();
   });
   it('teaches event zero and leaves each controller with no reports as an empty plot', () => {
     const fixture = TestBed.createComponent(Usage); fixture.componentRef.setInput('projection', emptyProjection()); fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement; expect(element.textContent).toContain('No usage reported yet. Controllers report usage with their heartbeats.');
+    // No agents yet: no fleet sentence about unknown tokens across zero agents.
+    expect(element.querySelector('.fleet')).toBeNull();
     const source = recorded(); fixture.componentRef.setInput('projection', { ...source.projection(), usage: new Map(), timeline: [] }); fixture.detectChanges();
     expect(element.querySelectorAll('.multiple')).toHaveLength(2); expect(element.textContent).toContain('unknown · No reports for this controller.');
     expect([...element.querySelectorAll('.multiple .series')].every(path => path.getAttribute('d') === '')).toBe(true); source.close();

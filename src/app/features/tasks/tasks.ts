@@ -50,7 +50,7 @@ export class Tasks {
     const row = this.holderRow(work.id), holder = row?.holder;
     return [
       { label: 'Task ID', value: shortId(work.id), ...(shortId(work.id) !== work.id ? { title: work.id } : {}) },
-      ...(work.boardRef && work.boardRef !== work.id ? [{ label: 'Board item', value: work.boardRef }] : []),
+      ...(work.boardRef && work.boardRef.toLowerCase() !== work.id.toLowerCase() ? [{ label: 'Board item', value: work.boardRef }] : []),
       { label: 'Status', value: work.status },
       { label: 'Summary', value: work.summary ?? 'No summary recorded.' },
       ...(work.reason ? [{ label: 'Reason', value: work.reason }] : []),

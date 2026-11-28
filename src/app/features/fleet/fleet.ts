@@ -65,7 +65,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
                 </div>
                 <div class="usage">
                   <div class="usage-meter"><app-meter [value]="agent.usage.windowPercent" [window]="true" [label]="agent.id + ' usage window percent'" />
-                    <span> · {{ agent.usage.source }} · {{ agent.usage.freshness }}</span></div>
+                    <span>· {{ agent.usage.source }} · {{ agent.usage.freshness }}</span></div>
                   <span>Resets {{ agent.usage.resetsAt ?? 'unknown' }} · New leases {{ agent.newLeases }}</span>
                 </div>
                 @if (agent.effective.conflict) { <p class="warning notice">{{ agent.effective.conflict }}</p> }

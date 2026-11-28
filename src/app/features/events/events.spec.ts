@@ -13,7 +13,7 @@ describe('Events surface', () => {
   it('connects Replay to here to the shared DeckState source', () => {
     const seek = vi.fn();
     TestBed.configureTestingModule({ providers: [{ provide: DeckState, useValue: {
-      source: () => ({ projection: () => ({ timeline: [sample(1)] }), origin: '2026-01-01T00:00:00Z', seek }),
+      source: () => ({ projection: () => ({ timeline: [sample(1)] }), origin: '2026-01-01T00:00:00Z', seekToSequence: seek }),
       views: () => ({ controller: { sequence: 1 } }),
     } }] });
     const fixture = TestBed.createComponent(EventsPage); fixture.detectChanges();

@@ -1,5 +1,5 @@
 :host { display: block; }
-h2 { margin: 0 0 var(--space-4); font-size: var(--text-lg); }
+h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); }
 h3 { font-size: var(--text-md); }
 [role=tablist] { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 [aria-selected=true] { background: var(--selection); color: var(--selection-ink); }
@@ -12,8 +12,7 @@ article.selected { outline: 2px solid var(--ink); outline-offset: -2px; }
 .meta { flex-wrap: nowrap; gap: var(--space-1); }
 .meta .people { flex: 1; min-inline-size: 0; flex-wrap: nowrap; }
 .people span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.meta .button { min-block-size: 1.5rem; }
-.people app-machine-bullet { display: none; }
+.event-link { display: inline-flex; align-items: center; min-block-size: 1.5rem; padding-inline: var(--space-1); }
 .people app-icon { rotate: -90deg; }
 .summary { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; text-align: start; inline-size: 100%; border: 0; padding: 0; background: transparent; color: var(--ink); font: inherit; font-weight: var(--weight-bold); cursor: pointer; }
 .receipt { display: flex; gap: var(--space-2); white-space: nowrap; overflow: hidden; }

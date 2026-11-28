@@ -15,7 +15,8 @@ h3 { font-size: var(--text-md); }
 .identity span { overflow-wrap: anywhere; }
 .inspect { cursor: pointer; text-align: start; }
 .inspect:hover, .inspect:focus-visible { text-decoration: underline; }
-.usage-meter { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; }
+/* A flex gap, not a leading space (flex items drop it), separates the meter reading from its source. */
+.usage-meter { display: flex; flex-wrap: wrap; align-items: center; justify-content: end; gap: var(--space-1); }
 .line { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(7rem, 1fr) minmax(8rem, 1.4fr) minmax(10rem, 1.5fr); gap: var(--space-4); padding: var(--space-4); border-block-start: 1px solid var(--hairline); }
 .line > div { min-inline-size: 0; }
 p { margin-block: var(--space-2); }

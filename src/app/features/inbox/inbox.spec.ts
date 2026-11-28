@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter, Router } from '@angular/router';
+import { provideRouter } from '@angular/router';
 import { emptyProjection } from '../../core/projections/state';
 import { Inbox } from './inbox';
 import { sample } from '../events/events-fixtures';
@@ -18,7 +18,9 @@ describe('Inbox surface', () => {
     const row = element.querySelector('article')!;
     expect(row.textContent).toContain('QUESTION'); expect(row.textContent).toContain('controller-a'); expect(row.textContent).toContain('commander');
     expect(row.textContent).toContain('Awaiting ack'); expect(row.textContent).toContain('#1');
-    expect(row.querySelector('time')?.textContent).toBe('+00:01.0'); expect(row.querySelector('a')?.getAttribute('href')).toBe('#/tasks?task=delivery');
+    expect(row.querySelector('time')?.textContent).toBe('+00:01.0'); expect(row.querySelector('.receipt a')?.getAttribute('href')).toBe('#/tasks?task=delivery');
+    // Bullets that are rendered are shown.
+    expect(row.querySelector('.people app-machine-bullet')).not.toBeNull();
     expect(row.querySelector('.warning')).not.toBeNull();
     expect(element.querySelector('.detail')?.textContent).toContain('May this synthetic task proceed?');
   });
@@ -30,8 +32,10 @@ describe('Inbox surface', () => {
     element.querySelector<HTMLButtonElement>('.summary')!.click(); fixture.detectChanges();
     expect(element.querySelector('.detail')?.textContent).toContain('May this synthetic task proceed?');
     expect(element.querySelector('.detail')?.textContent).toContain('Correlationunknown');
-    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    element.querySelector<HTMLButtonElement>('.meta button')!.click(); expect(navigate).toHaveBeenCalledWith(['/events'], { queryParams: { at: 1 } });
+    // The #N control navigates, so it is a link named for where it goes, not a replay button.
+    const show = element.querySelector<HTMLAnchorElement>('.meta a')!;
+    expect([show.textContent, show.getAttribute('aria-label'), show.getAttribute('href')]).toEqual(['#1', 'Show event 1 in Events', '/events?at=1']);
+    expect(element.querySelector('.meta button')).toBeNull();
     expect([...element.querySelectorAll('button')].some(b => ['Reply', 'Acknowledge'].includes(b.textContent!.trim()))).toBe(false);
   });
   it('teaches empty replay and distinguishes the acknowledged tab empty state', () => {
