@@ -68,7 +68,7 @@ describe('Overview operator board', () => {
 
   it('draws each controller line with effective status, bullet, lease slots, usage and conflicting reports', () => {
     const { host, q } = render(117);
-    expect(host.querySelectorAll('[data-line]')).toHaveLength(3);
+    expect(host.querySelectorAll('[data-line]')).toHaveLength(2);
     const line = q('[data-line=synthetic-controller-fleet-one]');
     expect(line.querySelector('app-machine-bullet')?.getAttribute('aria-label')).toBe('synthetic-machine-fleet-one');
     expect(line.querySelector('app-status-label')?.getAttribute('data-state')).toBe('exhausted');
@@ -76,14 +76,20 @@ describe('Overview operator board', () => {
     expect(line.querySelectorAll('app-slot-strip a')).toHaveLength(3);
     expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('0.062');
     expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.062 % (simulated)');
-    expect(q('[data-kpi=machines]').textContent).toBe('3 / 3 machines online');
+    expect(q('[data-kpi=machines]').textContent).toBe('2 / 2 machines online');
+  });
+
+  it('shows unknown usage before any report without inventing a zero-valued meter', () => {
+    const { q } = render(8);
+    expect(q('.line app-meter').textContent).toContain('unknown');
+    expect(q('.line app-meter').querySelector('[role=meter]')).toBeNull();
   });
 
   it('renders one task strip, the last five event addresses, and a linked summary only at the end', () => {
     const { source, host, q, refresh } = render(148);
     expect(host.querySelectorAll('.flow')).toHaveLength(1);
-    expect(q('[data-flow=completed]').textContent).toContain('6 / 9');
-    expect(q('[data-flow=failed]').textContent).toContain('3 / 9');
+    expect(q('[data-flow=completed]').textContent).toContain('6 / 12');
+    expect(q('[data-flow=failed]').textContent).toContain('3 / 12');
     expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#148', '#147', '#146', '#145', '#144']);
     expect(q('.recent a').getAttribute('href')).toContain('at=148');
     const summary = q('[data-run-summary]');
