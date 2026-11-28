@@ -214,6 +214,7 @@ describe('SwarmDeck shell', () => {
       .toEqual([true, true, true]);
     expect(element.firstElementChild?.matches('a.skip[href="#main"]')).toBe(true);
     expect(element.querySelector('a[href], button, select, [tabindex]')).toBe(q('a.skip'));
+    expect(q('.band app-glossary button').textContent).toBe('Glossary');
     await act('a.skip');
     expect(document.activeElement).toBe(q('main'));
     expect(location.path()).toBe('/overview');

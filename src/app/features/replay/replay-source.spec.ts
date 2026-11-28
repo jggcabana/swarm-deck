@@ -6,7 +6,7 @@ import { validateEvent } from '../../core/events/validate-event';
 import { agentKey, attemptKey } from '../../core/projections/state';
 import { ReplayClock, TransportSnapshot } from '../../core/transports/event-transport';
 import { ReplayControls } from './replay-controls';
-import { ReplaySource } from './replay-source';
+import { ReplayPosition, ReplaySource } from './replay-source';
 import { loadScenario, parseScenario } from './scenario';
 import { selectIncidents } from './incidents';
 import { clusterStops, UNMEASURED_WIDTH } from './route-strip';
@@ -301,6 +301,32 @@ describe('deterministic replay transport', () => {
 describe('replay seek', () => {
   const recorded = (file: string) => parseScenario(JSON.parse(readFileSync(`public/demo/${file}`, 'utf8')));
 
+  it('folds at most 24 events from warm checkpoints, isolates cached maps and clears them on reset', () => {
+    const source = new ReplaySource(recorded('fleet.json')); source.seek(100);
+    const fold = vi.spyOn(source as unknown as { fold(position: ReplayPosition): ReplayPosition }, 'fold');
+    source.seek(99); expect(fold).toHaveBeenCalledTimes(24); fold.mockClear();
+    source.seek(75); expect(fold).not.toHaveBeenCalled();
+    const expected = source.snapshot(); source.projection().machines.clear(); source.seek(75);
+    expect(source.snapshot()).toEqual(expected);
+    source.reset(); fold.mockClear(); source.seek(25); expect(fold).toHaveBeenCalledTimes(25);
+    source.close();
+  });
+
+  it.each(['seek', 'pause', 'reset'] as const)('rejects a stale scheduled tick after %s even when cancel does nothing', action => {
+    const clock = new FakeClock(); clock.cancel = () => undefined;
+    const source = new ReplaySource(timingScenario(), clock); source.play(); clock.advance(0);
+    expect(source.cursor()).toBe(3);
+    const stale = clock.jobs.get(clock.id)!.callback;
+    if (action === 'seek') source.seek(7);
+    else if (action === 'pause') source.pause();
+    else source.reset();
+    const cursor = source.cursor(); source.play();
+    const current = clock.jobs.get(clock.id)!;
+    expect(current.at - clock.now()).toBe(action === 'reset' ? 0 : 1000);
+    stale(); expect(source.cursor()).toBe(cursor); expect(source.playback()).toBe('playing');
+    current.callback(); expect(source.cursor()).toBe(cursor + 1); source.close();
+  });
+
   it.each(['fleet.json', 'recovery.json', 'scenario.json'])('seek(n) equals stepping n times, for every n in %s', file => {
     // The comparator inspects Map entries, so a wrong lease or status inside a Map fails the deep equality.
     expect(new Map([['a', { status: 'busy' }]])).not.toEqual(new Map([['a', { status: 'idle' }]]));
@@ -312,7 +338,7 @@ describe('replay seek', () => {
     }
     expect(expected).toHaveLength(stepped.total + 1);
     const sought = new ReplaySource(recorded(file));
-    // Descending order proves each seek rebuilds from the initial position, not from the last one.
+    // Descending order proves each seek starts from a valid earlier checkpoint, not the last cursor.
     for (let n = stepped.total; n >= 0; n--) {
       sought.seek(n);
       expect(sought.cursor()).toBe(n);
@@ -383,6 +409,20 @@ describe('replay bar and route strip', () => {
     const said = () => q('[data-announcer]').textContent!.trim();
     return { fixture, clock, source, q, all, click, press, said };
   }
+
+  it('freezes slider value text during ticks but refreshes on pause, seek, step and end', async () => {
+    const { fixture, source, clock, q } = await bar();
+    const slider = q('[role=slider]'), text = () => slider.getAttribute('aria-valuetext');
+    const initial = text(); source.play(); clock.advance(0); fixture.detectChanges();
+    expect(source.cursor()).toBeGreaterThan(0); expect(text()).toBe(initial);
+    expect(slider.getAttribute('aria-valuenow')).toBe(String(source.cursor()));
+    clock.advance(1000); fixture.detectChanges(); expect(text()).toBe(initial);
+    source.pause(); fixture.detectChanges(); expect(text()).toContain(`Event ${source.cursor()} of`);
+    source.seek(25); fixture.detectChanges(); expect(text()).toContain('Event 25 of');
+    source.step(); fixture.detectChanges(); expect(text()).toContain('Event 26 of');
+    source.seek(source.total - 1); source.play(); clock.advance(100000); fixture.detectChanges();
+    expect(text()).toContain(`Event ${source.total} of`); fixture.destroy();
+  });
 
   it('plays and pauses from one toggle, steps both ways, resets, sets speed and replays from the start once ended', async () => {
     const { fixture, source, q, click, press } = await bar();

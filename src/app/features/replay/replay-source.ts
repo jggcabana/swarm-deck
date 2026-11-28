@@ -19,6 +19,7 @@ export function stepReplay(position: ReplayPosition, scenario: Scenario): Replay
 }
 
 export class ReplaySource implements EventTransport {
+  private readonly checkpoints = new Map<number, ReplayPosition>([[0, { cursor: 0, state: emptyProjection() }]]);
   private readonly scenario: Scenario;
   private readonly position = signal<ReplayPosition>({ cursor: 0, state: emptyProjection() });
   private readonly mode = signal<'paused' | 'playing' | 'ended'>('paused');
@@ -88,18 +89,22 @@ export class ReplaySource implements EventTransport {
   reset(): void {
     if (this.connection() === 'closed') return;
     this.cancelTimer();
+    this.checkpoints.clear();
+    this.checkpoints.set(0, { cursor: 0, state: emptyProjection() });
     this.position.set({ cursor: 0, state: emptyProjection() });
     this.mode.set('paused');
     this.remaining = this.nextDelay();
     for (const observer of [...this.observers]) observer.reset(this.snapshot());
   }
-  /** Pauses and rebuilds by folding stepReplay() from the initial position; the only path to an earlier cursor. */
+  /** Pauses and folds stepReplay() from the nearest cached position, isolated from public projections. */
   seek(cursor: number): void {
     if (!Number.isSafeInteger(cursor) || cursor < 0 || cursor > this.total) throw new RangeError('Invalid replay cursor');
     if (this.connection() === 'closed') return;
     this.cancelTimer();
-    let position: ReplayPosition = { cursor: 0, state: emptyProjection() };
-    while (position.cursor < cursor) position = stepReplay(position, this.scenario);
+    let checkpoint = Math.floor(cursor / 25) * 25;
+    while (!this.checkpoints.has(checkpoint)) checkpoint -= 25;
+    let position = structuredClone(this.checkpoints.get(checkpoint)!);
+    while (position.cursor < cursor) position = this.fold(position);
     this.position.set(position);
     this.mode.set(cursor === this.total ? 'ended' : 'paused');
     this.remaining = this.nextDelay();
@@ -127,10 +132,15 @@ export class ReplaySource implements EventTransport {
   private advance(): void {
     const event = this.scenario.events[this.cursor()];
     if (!event) return;
-    this.position.set(stepReplay(this.position(), this.scenario));
+    this.position.set(this.fold(this.position()));
     this.remaining = this.nextDelay();
     if (this.cursor() === this.total) this.mode.set('ended');
     for (const observer of [...this.observers]) observer.next(structuredClone(event));
+  }
+  private fold(position: ReplayPosition): ReplayPosition {
+    const next = stepReplay(position, this.scenario);
+    if (next.cursor % 25 === 0) this.checkpoints.set(next.cursor, structuredClone(next));
+    return next;
   }
   private cancelTimer(): void {
     ++this.generation;

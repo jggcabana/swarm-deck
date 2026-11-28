@@ -3,7 +3,8 @@ import { readFileSync } from 'node:fs';
 const css = readFileSync('src/styles.css', 'utf8');
 const declarations = (block: string) => new Map([...block.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(m => [m[1], m[2].trim()]));
 const light = declarations(/^:root\s*\{([^}]*)\}/m.exec(css)![1]);
-const dark = new Map([...light, ...declarations(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(css)![1])]);
+const darkOverrides = declarations(/@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(css)![1]);
+const dark = new Map([...light, ...darkOverrides]);
 
 function resolve(theme: Map<string, string>, name: string, depth = 0): string {
   const value = theme.get(name);
@@ -27,6 +28,28 @@ function contrast(theme: Map<string, string>, a: string, b: string): number {
 const textTokens = ['--ink', '--ink-2', '--state-in-service', '--state-running', '--state-warning', '--state-error', '--state-unknown'];
 
 describe('design tokens in src/styles.css', () => {
+  it('overrides every concrete themed colour in dark, including the roots of derived colour aliases', () => {
+    const colour = /^(#|rgba?\(|hsla?\(|oklch\(|color\()/i;
+    const colours = [...light.keys()].filter(name => colour.test(resolve(light, name)));
+    expect(colours.length).toBeGreaterThanOrEqual(15);
+    for (const name of colours) {
+      // Derived aliases intentionally inherit their dark-remapped root rather than duplicating a value.
+      let root = name;
+      for (let depth = 0; depth < 8; depth++) {
+        const alias = /^var\((--[\w-]+)\)$/.exec(light.get(root)!);
+        if (!alias) break;
+        root = alias[1];
+      }
+      expect(darkOverrides.has(root), `${name} needs a dark override for ${root}`).toBe(true);
+    }
+  });
+  it('declares spacing, radius, overlay shadow and motion tokens', () => {
+    for (const name of ['--space-1', '--space-2', '--space-3', '--space-4', '--space-5', '--space-6', '--space-8', '--space-12',
+      '--row', '--rail', '--band-height', '--radius-control', '--radius-round', '--shadow-overlay', '--duration-fast', '--duration', '--ease-out']) {
+      expect(light.has(name), name).toBe(true); expect(resolve(light, name).length, name).toBeGreaterThan(0);
+    }
+    expect(darkOverrides.has('--shadow-overlay')).toBe(true);
+  });
   for (const [name, theme] of [['light', light], ['dark', dark]] as const) {
     describe(`${name} theme`, () => {
       for (const token of textTokens) {

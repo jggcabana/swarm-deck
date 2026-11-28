@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, input, linkedSignal, output, signal, untracked, viewChild } from '@angular/core';
 import { replayOffset } from '../../shared/ui/format';
 import { STATUS_MARKS } from '../../shared/ui/status-label';
 import { Incident } from './incidents';
@@ -153,7 +153,14 @@ export class RouteStrip {
   }));
   protected readonly closed = computed(() => this.source().connection() === 'closed');
   protected readonly ratio = computed(() => this.source().cursor() / this.source().total);
-  protected readonly valueText = computed(() => positionText(this.source()));
+  protected readonly valueText = linkedSignal({
+    source: () => {
+      const source = this.source();
+      return { source, text: source.playback() === 'playing' ? null : positionText(source) };
+    },
+    computation: (current, previous): string => current.text ??
+      (previous?.source.source === current.source ? previous.value : untracked(() => positionText(current.source))),
+  });
   /** Next-stop display: the stop under focus or pointer, else the nearer of the last incident passed and the next ahead. */
   protected readonly caption = computed((): { text: string; tone?: Incident['tone'] } => {
     const say = (incident: Incident) => `${SEVERITY[incident.tone]} · ${incident.sentence}`;

@@ -5,7 +5,7 @@
       <app-icon name="menu" /><span class="visually-hidden">Menu, current view </span><span data-view>{{ view() }}</span>
       @if (alerting()) { <span class="alert-mark" data-alert-mark></span><span class="visually-hidden">, needs attention</span> }
     </button>
-    <h1 class="wordmark">SwarmDeck</h1>
+    <h1 class="wordmark">SwarmDeck</h1><app-glossary />
     <form id="scenario" class="scenario" (submit)="load($event)">
       <label for="scenario-pick">Scenario</label>
       <select id="scenario-pick" #pick (change)="choice.set(pick.value)">

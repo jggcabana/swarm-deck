@@ -28,3 +28,5 @@ jobs:
         run: npm test -- --watch=false
       - name: Production build
         run: npx ng build
+      - name: Impeccable detector
+        run: npx --yes impeccable@4.11.1 detect --github src/
