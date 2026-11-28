@@ -20,6 +20,7 @@ export class Tasks {
   readonly tasks = input.required<DeckViews['tasks']>();
   readonly machines = input<DeckViews['machines']>([]);
   readonly rejections = input<ProjectionState['rejectedResults']>([]);
+  readonly history = input<readonly RelayEvent[]>([]);
   readonly now = input<string | null>(null);
   readonly origin = input<string | null>(null);
   readonly task = input<string | null>(null);
@@ -35,7 +36,7 @@ export class Tasks {
   ];
   protected readonly grouped = computed(() => selectTaskGroups(this.tasks(), this.machines(), this.query(), this.rejections()));
   protected readonly selected = computed(() => this.tasks().find(t => t.id === this.task()));
-  protected readonly attempts = computed(() => this.selected() ? selectAttempts(this.selected()!) : []);
+  protected readonly attempts = computed(() => this.selected() ? selectAttempts(this.selected()!, this.history()) : []);
   protected readonly unmatched = computed(() => this.rejections().filter(e => e.taskId === this.task() &&
     !this.selected()?.attempts.some(a => a.id === e.attemptId)));
   protected readonly short = shortId;
@@ -63,6 +64,7 @@ export class Tasks {
   template: `<app-tasks [tasks]="deck.views().tasks" [machines]="deck.views().machines" [now]="deck.source()?.projection()?.asOf ?? null"
     [origin]="deck.source()?.origin ?? null" [task]="params()?.get('task') ?? null" [filter]="params()?.get('status') ?? 'all'"
     [rejections]="deck.source()?.projection()?.rejectedResults ?? []"
+    [history]="deck.source()?.projection()?.timeline ?? []"
     [closed]="deck.source()?.connection() === 'closed'" (picked)="select($event)" (replayed)="deck.source()?.seek($event)" />` })
 export class TaskBoardPage {
   protected readonly deck = inject(DeckState);

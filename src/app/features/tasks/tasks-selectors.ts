@@ -1,4 +1,5 @@
 import { compareUtcTimestamps } from '../../core/events/validate-event';
+import { RelayEvent } from '../../core/events/event';
 import { ProjectionState } from '../../core/projections/state';
 import { effectiveStatus } from '../../shared/ui/effective-status';
 import { DeckViews } from '../../shared/ui/view-selectors';
@@ -10,11 +11,14 @@ export const TASK_STATUSES = ['queued', 'leased', 'running', 'blocked', 'awaitin
 export interface TaskQuery { search: string; status: string; approvals: boolean; sort: TaskSort; descending: boolean }
 export const DEFAULT_TASK_QUERY: TaskQuery = { search: '', status: 'all', approvals: false, sort: 'task', descending: false };
 
-export function selectAttempts(task: TaskView) {
+export function selectAttempts(task: TaskView, history: readonly RelayEvent[] = []) {
   const attempts = [...task.attempts].sort((a, b) => (a.events[0]?.sequence ?? 0) - (b.events[0]?.sequence ?? 0));
   return attempts.map((attempt, index) => {
     const terminal = attempt.events.find(e => ['TaskCompleted', 'TaskFailed', 'TaskLeaseExpired'].includes(e.eventType));
-    const retiredAt = Math.min(terminal?.sequence ?? Infinity, attempts[index + 1]?.events[0]?.sequence ?? Infinity);
+    const retired = history.filter(e => e.taskId === task.id && e.sequence > (attempt.events[0]?.sequence ?? 0) &&
+      ['TaskCancelled', 'TaskPoisoned', 'TaskExpired', 'TaskRequeued'].includes(e.eventType));
+    const retiredAt = Math.min(terminal?.sequence ?? Infinity, attempts[index + 1]?.events[0]?.sequence ?? Infinity,
+      ...retired.map(e => e.sequence));
     return { ...attempt, events: attempt.events.map(event => ({ event,
       late: event.eventType === 'ResultRejected' || event.sequence > retiredAt ||
         !!attempt.finishedAt && compareUtcTimestamps(event.timestamp, attempt.finishedAt) > 0,

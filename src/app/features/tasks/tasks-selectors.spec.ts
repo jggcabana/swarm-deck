@@ -77,4 +77,10 @@ describe('Tasks selectors', () => {
     old.events.push(event(5, 'TaskCompleted', { summary: 'Late', verification: [{ command: 'build', status: 'PASS' }] }));
     expect(selectAttempts(work)[0].events[2]).toMatchObject({ late: true, verification: [{ command: 'build', status: 'PASS' }] });
   });
+
+  it.each(['TaskCancelled', 'TaskPoisoned', 'TaskExpired', 'TaskRequeued'])('marks same-timestamp telemetry after %s as no authority', type => {
+    const work = { ...task('a'), attempts: [{ ...attempt('old'), status: 'cancelled' as const,
+      events: [event(1, 'TaskAssigned'), event(3, 'TaskProgressReported', { summary: 'Too late' })] }] };
+    expect(selectAttempts(work, [event(2, type)])[0].events[1].late).toBe(true);
+  });
 });

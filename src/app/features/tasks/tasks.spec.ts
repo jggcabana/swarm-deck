@@ -81,10 +81,11 @@ describe('Tasks board', () => {
   it('keeps zero progress distinct from unknown and names an expired unheld lease as requeued', () => {
     const { q, fixture, views } = render(62);
     const work = views.tasks.find(t => t.id === 'delivery')!; work.progressPercent = 0;
-    fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.detectChanges();
+    fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.componentRef.setInput('task', 'delivery'); fixture.detectChanges();
     expect(q('[data-task=delivery]').textContent).toContain('none: requeued');
     expect(q('[data-task=delivery] [role=meter]').getAttribute('aria-valuenow')).toBe('0');
     expect(q('[data-task=delivery] .data').getAttribute('title')).toBe('delivery');
+    expect(q('app-inspector').textContent).toContain('Reason:');
   });
 
   it('restores the opener on Escape and emits canonical replay sequences', async () => {
