@@ -13,6 +13,17 @@ import { Inspector } from './inspector';
 class Host { readonly open = signal(false); closes = 0; sheet: number | null = null; }
 
 describe('Inspector', () => {
+  const inertDescriptor = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'inert');
+  beforeAll(() => {
+    // jsdom lacks inert; model its native boolean-attribute reflection without changing the assertions.
+    if (!inertDescriptor) Object.defineProperty(HTMLElement.prototype, 'inert', {
+      configurable: true,
+      get(this: HTMLElement): boolean { return this.hasAttribute('inert'); },
+      set(this: HTMLElement, value: boolean) { this.toggleAttribute('inert', value); },
+    });
+  });
+  afterAll(() => { if (!inertDescriptor) Reflect.deleteProperty(HTMLElement.prototype, 'inert'); });
+
   const openInspector = async (sheet: number | null = null) => {
     const fixture = TestBed.createComponent(Host);
     fixture.componentInstance.sheet = sheet;
@@ -82,6 +93,7 @@ describe('Inspector', () => {
     const { fixture, host } = await openInspector(1100);
     expect(host.querySelector('aside')!.getAttribute('role')).toBeNull();
     expect(host.querySelector<HTMLElement>('#behind')!.inert).toBe(false);
+    expect(host.querySelector('#behind')!.hasAttribute('inert')).toBe(false);
     vi.unstubAllGlobals();
     fixture.destroy();
   });
