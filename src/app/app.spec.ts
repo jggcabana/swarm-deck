@@ -156,11 +156,11 @@ describe('SwarmDeck shell', () => {
     expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0 / 5 agents busy / online');
     await go('/fleet');
     expect(q('main').textContent).toContain('Offline');
-    await go('/tasks?task=delivery');
-    expect(q('[data-attempt=delivery-2]').getAttribute('data-current')).toBe('true');
-    expect(q('[data-attempt=delivery-2]').textContent).toContain('current');
-    expect(q('[data-attempt=delivery-1]').getAttribute('data-current')).toBe('false');
-    expect(q('[data-attempt=delivery-1]').textContent).toContain('historical');
+    await go('/tasks?task=pan-303');
+    expect(q('[data-attempt=pan-303-2]').getAttribute('data-current')).toBe('true');
+    expect(q('[data-attempt=pan-303-2]').textContent).toContain('current');
+    expect(q('[data-attempt=pan-303-1]').getAttribute('data-current')).toBe('false');
+    expect(q('[data-attempt=pan-303-1]').textContent).toContain('historical');
     source.reset(); await fixture.whenStable();
     expect(q('main').textContent).toContain('No tasks yet. Tasks appear as the board publishes them.');
     fixture.destroy();
@@ -197,11 +197,11 @@ describe('SwarmDeck shell', () => {
     source.seek(events.find(e => e.eventId === 'qa-stall-heartbeat')!.sequence);
     await fixture.whenStable();
     // QA last progressed at 34s: 17s < injected 25s (default 15s would stall).
-    const laptop = deck.views().machines.find(m => m.id === 'laptop')!;
+    const laptop = deck.views().machines.find(m => m.id === 'attic-laptop')!;
     expect(laptop.status).toBe('online');
-    expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('busy');
+    expect(laptop.agents.find(a => a.id === 'recipe-tester')?.status).toBe('busy');
     // Reviewer usage interval ended at 31s: now 20s old, stale with injected 1s limit.
-    expect(laptop.agents.find(a => a.id === 'review')?.usage.freshness).toBe('stale');
+    expect(laptop.agents.find(a => a.id === 'import-reviewer')?.usage.freshness).toBe('stale');
     expect(q('[data-kpi=busy]').textContent?.trim()).toBe('1 / 5 agents busy / online');
     // Incidents use the same thresholds: no stall is visible under the 25 s limit.
     expect(deck.incidents().filter(i => i.kind === 'stall')).toEqual([]);

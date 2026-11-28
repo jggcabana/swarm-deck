@@ -43,15 +43,15 @@ function tasks(views: ReturnType<typeof selectViews>) {
 describe('failure and approval presentation', () => {
   it('distinguishes a QA progress stall with healthy heartbeat from a disconnected worker', () => {
     const { views } = atEvent(e => e.eventId === 'qa-stall-heartbeat');
-    const laptop = views.machines.find(m => m.id === 'laptop')!;
+    const laptop = views.machines.find(m => m.id === 'attic-laptop')!;
     expect(laptop.status).toBe('online');
-    expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('stalled');
+    expect(laptop.agents.find(a => a.id === 'recipe-tester')?.status).toBe('stalled');
     const fixture = fleet(views);
     expect(fixture.nativeElement.textContent).toContain('Warning: no task progress');
     const disconnected = atEvent(e => e.eventType === 'MachineDisconnected').views;
     fixture.componentRef.setInput('machines', disconnected.machines);
     fixture.detectChanges();
-    expect(disconnected.machines.find(m => m.id === 'relay-vm')?.agents.find(a => a.id === 'deliver')?.status).toBe('offline');
+    expect(disconnected.machines.find(m => m.id === 'shelf-mini')?.agents.find(a => a.id === 'recipe-sync')?.status).toBe('offline');
     expect(fixture.nativeElement.textContent).toContain('Offline');
     fixture.destroy();
   });
@@ -82,19 +82,19 @@ describe('failure and approval presentation', () => {
   });
 
   it('shows expired and replacement ownership in tasks and in the ordered timeline', () => {
-    const { views } = atEvent(e => e.eventType === 'TaskStarted' && e.attemptId === 'delivery-2');
+    const { views } = atEvent(e => e.eventType === 'TaskStarted' && e.attemptId === 'pan-303-2');
     const fixture = tasks(views);
-    fixture.componentRef.setInput('task', 'delivery'); fixture.detectChanges();
-    const old = fixture.nativeElement.querySelector('[data-attempt=delivery-1]');
-    const current = fixture.nativeElement.querySelector('[data-attempt=delivery-2]');
-    expect(old.textContent).toContain('relay-vm / deliver');
+    fixture.componentRef.setInput('task', 'pan-303'); fixture.detectChanges();
+    const old = fixture.nativeElement.querySelector('[data-attempt=pan-303-1]');
+    const current = fixture.nativeElement.querySelector('[data-attempt=pan-303-2]');
+    expect(old.textContent).toContain('shelf-mini / recipe-sync');
     expect(old.textContent).toContain('historical');
     expect(old.querySelector('app-status-label').textContent).toContain('Expired');
-    expect(current.textContent).toContain('desktop / rescue');
+    expect(current.textContent).toContain('den-tower / sync-recovery');
     expect(current.textContent).toContain('current');
     expect(current.querySelector('app-status-label').textContent).toContain('Running');
     expect(views.communications.filter(e => ['TaskLeaseExpired', 'TaskRequeued', 'TaskAssigned'].includes(e.type))
-      .filter(e => e.summary.startsWith('delivery /')).map(e => e.sequence)).toEqual([45, 61, 62, 63]);
+      .filter(e => e.summary.startsWith('pan-303 /')).map(e => e.sequence)).toEqual([45, 61, 62, 63]);
     fixture.destroy();
   });
 
@@ -105,18 +105,18 @@ describe('failure and approval presentation', () => {
     expect(fixture.nativeElement.textContent).toContain('Usage: exhausted / 100%');
     expect(fixture.nativeElement.textContent).toContain('New leases: stopped: usage exhausted');
     const remaining = scenario().events.slice(source.cursor());
-    expect(remaining.some(e => e.eventType === 'TaskAssigned' && e.machineId === 'laptop' && e.agentId === 'review')).toBe(false);
+    expect(remaining.some(e => e.eventType === 'TaskAssigned' && e.machineId === 'attic-laptop' && e.agentId === 'import-reviewer')).toBe(false);
     while (source.playback() !== 'ended') source.step();
-    expect(selectViews(source.projection()).tasks.find(t => t.id === 'review')?.attempts[0].status).toBe('completed');
+    expect(selectViews(source.projection()).tasks.find(t => t.id === 'pan-304')?.attempts[0].status).toBe('completed');
     fixture.destroy();
   });
 
   it('lists approval reason and impact until a labeled simulated resolution is replayed', () => {
     const { source, views } = atEvent(e => e.eventType === 'ApprovalRequested');
     const fixture = tasks(views);
-    fixture.componentRef.setInput('task', 'review'); fixture.detectChanges();
+    fixture.componentRef.setInput('task', 'pan-304'); fixture.detectChanges();
     const text = () => fixture.nativeElement.textContent as string;
-    expect(text()).toContain('Approve additive synthetic contract field');
+    expect(text()).toContain('Approve changing the recipe import format');
     expect(text()).toContain('Simulation only');
     expect(text()).toContain('Simulated approval');
     expect(text()).toContain('No external action');
@@ -150,7 +150,7 @@ describe('failure and approval presentation', () => {
   it('keeps a complete original-event feed through reset and accepts configurable replay freshness', () => {
     const { source } = atEvent(e => e.eventId === 'qa-stall-heartbeat');
     const custom = selectViews(source.projection(), { heartbeatTimeoutMs: 60000, stallTimeoutMs: 25000, usageStaleMs: 60000 });
-    expect(custom.machines.find(m => m.id === 'laptop')?.agents.find(a => a.id === 'qa')?.status).toBe('busy');
+    expect(custom.machines.find(m => m.id === 'attic-laptop')?.agents.find(a => a.id === 'recipe-tester')?.status).toBe('busy');
     while (source.playback() !== 'ended') source.step();
     const first = selectViews(source.projection()).communications;
     expect(first.map(e => e.type)).toEqual(scenario().events.map(e => e.eventType));
