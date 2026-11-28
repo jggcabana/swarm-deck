@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: none (operator UX redesign shipped)
+assignment: DCK-019 (Impeccable gate fixes)
 branch: main (pushed at b198b2d; hosted CI, gitleaks and commit-identity green)
 state: operator UX redesign shipped. Six views on the transit design, DESIGN.md, the Pantry story in all three scenarios and README screenshots. 413/413 specs, build, smoke, mirror and detector all pass.
 
@@ -12,7 +12,6 @@ state: operator UX redesign shipped. Six views on the transit design, DESIGN.md,
 
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
 2. Follow-ups (P3): the Impeccable critique and audit gates were never re-run on the finished deck (the last critique was 29/40 on the shell only, before the design pass); machine bullets use the last word's initial (den-tower shows T); the detector advises a 2px radius in route-strip.ts that is outside DESIGN.md.
-3. Remove the merged worktrees under C:/src/.worktrees (deleting them is outside this repo's working tree, so it needs the owner's OK).
 4. Pages publication (parked; see below), then the roadmap's Sunday polish (READMEs, fresh-clone smoke).
 
 Open questions / decisions (recommended default in brackets)
@@ -20,6 +19,15 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: Impeccable gates were run on the finished deck at main f57a25a by the dual-agent method (Opus A and B, plus an Opus code-audit leg). Before scores: critique 26/40, up from the 19/40 baseline, with P1 2 and heuristics 1, 2, 4 and 8 at 2; audit 13/20, with P1 2. The detector found 0 primary findings and 4 advisories: three `rgb(0,0,0)` false positives (the static scan does not resolve Angular styleUrl) and one real 2px radius. The gates fail, so the findings go into DCK-019. Decisions:
+  - The 2px cursor radius becomes `--radius-round`, with no new token. On a 4px bar it renders the same.
+  - Machine bullets use the first letter of the machine name. The shipped machines give D, S, A and C, with no collisions.
+  - flat-type-hierarchy is accepted. DESIGN.md's 1.2 scale is deliberate, per the type-specimen raise.
+  - The replay performance finding is P2, not P1. It is projected from code, not measured. Shipped runs are 146 events or fewer, and a seek takes about 10ms. DCK-019 removes the timeline and checkpoint copies and coalesces drag seeks. The reducer copy-on-write rewrite and the 5,000-event benchmark are deferred: no 5k path exists without new code, so they are rejected for this pass.
+  - Implementers and reviewers run no tests, by owner instruction. The owner runs the suite at the end.
+  - Reversible.
+- 2026-11-28 (Task 1, owner approved): removed 13 merged worktrees under C:/src/.worktrees. That is 11 swarm-deck ones (dck-012 to dck-018b and fix-tests) and 2 swarm-relay ones (rel-023 and fix-hash). Each node_modules junction was unlinked first with a non-recursive delete, and C:/src/swarm-deck/node_modules/@angular/core was verified after each. The 13 merged local branches were deleted with `git branch -d`, and the worktrees were pruned. Remote branches were left alone. Not reversible locally, but every branch tip is on main.
 
 - 2026-11-28: The owner asked to test and fix.
   - First run: deck 410/413 and Relay 403/405.
