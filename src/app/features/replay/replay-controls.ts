@@ -165,7 +165,7 @@ export class ReplayControls {
     const sequences = this.incidents().map(incident => incident.sequence);
     const target = direction > 0 ? sequences.find(s => s > cursor) : sequences.filter(s => s < cursor).at(-1);
     if (this.closed() || target === undefined) return;
-    this.source().seek(target);
+    this.source().seekToSequence(target);
     this.announceIncident(this.incidents().find(incident => incident.sequence === target)!);
   }
   setSingleKeys(on: boolean): void {

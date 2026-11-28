@@ -1,6 +1,5 @@
 :host { display: block; }
 h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); }
-p { text-wrap: pretty; }
 h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-md); }
 h4, p { margin: 0 0 var(--space-2); }
 .toolbar, .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-block-end: var(--space-4); }
@@ -18,7 +17,6 @@ thead button { justify-content: start; padding-inline: var(--space-2); }
 /* Progress is right-aligned and Lease expires left-aligned: a gutter keeps the two headings apart. */
 th.numeric + th, td.numeric + td { padding-inline-start: var(--space-5); }
 .holder { display: inline-flex; align-items: center; gap: var(--space-2); }
-[data-soon] { margin-inline-start: var(--space-1); }
 .numeric { text-align: end; } th.numeric button { justify-content: end; }
 [data-task] { cursor: pointer; } [data-task]:hover { background: var(--ground); }
 thead { position: sticky; top: 0; z-index: 2; background: var(--panel); }
@@ -49,7 +47,7 @@ app-inspector { flex: 0 0 24rem; min-inline-size: 0; max-inline-size: 100%; over
 @media (max-width: 767.98px) {
   .table-scroll { max-block-size: none; overflow: visible; }
   table, tbody { display: block; } thead { display: none; }
-  .group, .group th { display: block; position: static; }
+  caption, .group, .group th { display: block; position: static; }
   [data-task] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-1) var(--space-3);
     height: auto; padding-block: var(--space-2); border-block-end: 1px solid var(--hairline); }
   [data-task] > * { min-inline-size: 0; border: 0; padding: 0 !important; text-align: start; }

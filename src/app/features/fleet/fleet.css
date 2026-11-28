@@ -11,7 +11,7 @@ h3 { font-size: var(--text-md); }
 .machine { background: var(--panel); border-block: 1px solid var(--hairline); margin-block-end: var(--space-5); }
 .machine header, .machine > p { padding: var(--space-3); margin: 0; }
 .machine header { background: var(--ground); }
-.identity { display: grid; justify-items: start; min-inline-size: 0; }
+.identity { display: grid; justify-items: start; align-content: start; min-inline-size: 0; }
 .identity span { overflow-wrap: anywhere; }
 .inspect { cursor: pointer; text-align: start; }
 .inspect:hover, .inspect:focus-visible { text-decoration: underline; }

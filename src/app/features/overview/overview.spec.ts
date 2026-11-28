@@ -79,14 +79,14 @@ describe('Overview operator board', () => {
     expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('0.055');
     expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.06 % (simulated)');
     expect(q('[data-kpi=machines]').textContent).toBe('2 of 2 machines online');
-    expect(q('[data-kpi=busy]').textContent).toBe('0 of 2 agents running');
+    expect(q('[data-kpi=busy]').textContent).toBe('0 running · 2 in service');
   });
 
   it('draws worker lines too and counts the summary over the lines it draws, never beside an empty panel', () => {
     const { host, q } = render(50, 'recovery');
     expect([...host.querySelectorAll('[data-line]')].map(l => l.getAttribute('data-kind'))).toEqual(['Worker', 'Worker']);
     expect(q('[data-line=attic-worker-1] a').textContent).toBe('Worker attic-worker-1');
-    expect(q('[data-kpi=busy]').textContent).toBe('0 of 2 agents running');
+    expect(q('[data-kpi=busy]').textContent).toBe('0 running · 2 in service');
     expect(q('[aria-labelledby=lines-heading] app-empty-state')).toBeNull();
   });
 

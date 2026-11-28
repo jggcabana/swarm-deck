@@ -160,10 +160,11 @@ export function selectLines(state: ProjectionState, machines: DeckViews['machine
       slots: fleet.activeLeases.map(lease => ({ label: `Task ${lease.taskId}`, href: `#${entityRoute('tasks', 'task', lease.taskId)}` })) };
   }));
 }
-/** "n of m agents running", counted over exactly the lines drawn: in-service lines on online machines. */
+/** "1 running · 5 in service · 2 offline": every count is over exactly the lines drawn, and they add up. */
 export function summarizeLines(lines: readonly LineView[]) {
-  const live = lines.filter(line => line.online && line.effective.state !== 'offline');
-  return { running: live.filter(line => line.effective.state === 'busy').length, online: live.length, total: lines.length };
+  const offline = lines.filter(line => !line.online || line.effective.state === 'offline').length;
+  return { running: lines.filter(line => line.online && line.effective.state === 'busy').length,
+    inService: lines.length - offline, offline, total: lines.length };
 }
 
 export interface RecentRow {

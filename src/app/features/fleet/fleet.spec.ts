@@ -42,7 +42,9 @@ describe('Fleet surface', () => {
     expect(section.querySelector('h3')?.textContent).toContain('Workshop');
     expect(section.getAttribute('aria-labelledby')).toBe(section.querySelector('h3')?.id);
     expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('85');
-    expect(line.textContent).toContain('Resets 2026-01-01T01:00:00Z');
+    // Reset time is replay-relative, with the ISO time in the title.
+    expect(line.querySelector('.usage time')?.getAttribute('title')).toBe('2026-01-01T01:00:00Z');
+    expect(line.textContent).not.toContain('Resets 2026-');
   });
 
   it('labels simulated resources, keeps null CPU unknown, and greys offline blocks with their reason', () => {
@@ -106,6 +108,9 @@ describe('Fleet surface', () => {
     expect(inspector.textContent).toContain('Progress reported');
     expect(inspector.textContent).not.toContain('TaskProgressReported');
     expect(inspector.querySelectorAll('button')[1].getAttribute('aria-label')).toBe('Replay to event 12');
+    // Status words come from the status vocabulary, never raw state names.
+    expect(inspector.textContent).toContain('StatusRunning');
+    expect(inspector.textContent).toContain('Worker stateIn service');
     expect(inspector.textContent).toContain('pause by synthetic operator');
     expect(inspector.querySelectorAll('button').length).toBe(11);
     expect(inspector.textContent).not.toContain('progress 1Replay');

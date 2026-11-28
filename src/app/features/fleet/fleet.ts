@@ -35,10 +35,10 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
     <div class="layout" [class.inspecting]="selected() !== null">
       <div class="lines">
         @for (machine of visible(); track machine.id) {
-          <section class="machine" [attr.data-machine]="machine.id" [attr.data-offline]="machine.status === 'offline'" [attr.aria-labelledby]="'machine-' + machine.id">
+          <section class="machine" [attr.data-machine]="machine.id" [attr.data-offline]="machine.status === 'offline'" [attr.aria-labelledby]="headingId(machine.id)">
             <header>
               <app-machine-bullet [name]="machine.name ?? machine.id" />
-              <h3 [id]="'machine-' + machine.id"><button class="button button-quiet identity" (click)="picked.emit(address(machine.id))">{{ machine.name ?? machine.id }} @if (machine.name && machine.name !== machine.id) { <span class="data">{{ machine.id }}</span> }</button></h3>
+              <h3 [id]="headingId(machine.id)"><button class="button button-quiet identity" (click)="open($event, address(machine.id))">{{ machine.name ?? machine.id }} @if (machine.name && machine.name !== machine.id) { <span class="data">{{ machine.id }}</span> }</button></h3>
               <app-status-label [state]="machine.status" />
               <span [class.warning]="machine.status === 'offline'">Last heartbeat {{ age(machine.lastHeartbeat, controller().asOf) }}</span>
               <span>CPU {{ percent(machine.resources?.cpuPercent) }} · RAM {{ percent(machine.resources?.ramPercent) }} @if (machine.resources?.simulated) { <strong class="sim">SIM</strong> }</span>
@@ -47,7 +47,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
             @for (agent of machine.controllers; track agent.id) {
               <div class="line" [attr.data-controller]="agent.id">
                 <div class="identity">
-                  <button class="button button-quiet data inspect" [attr.aria-label]="'Inspect controller ' + agent.id" (click)="picked.emit(address(machine.id, agent.id))">{{ agent.id }}</button>
+                  <button class="button button-quiet data inspect" [attr.aria-label]="'Inspect controller ' + agent.id" (click)="open($event, address(machine.id, agent.id))">{{ agent.id }}</button>
                   <span>{{ agent.role ?? 'unknown' }} · {{ agent.runtime ?? 'unknown' }}</span>
                 </div>
                 <div><app-status-label [state]="agent.effective.state" />@if (agent.workerState && agent.workerState !== agent.effective.state) { <p>Worker state: {{ agent.workerState }}</p> }</div>
@@ -66,7 +66,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
                 <div class="usage">
                   <div class="usage-meter"><app-meter [value]="agent.usage.windowPercent" [window]="true" [label]="agent.id + ' usage window percent'" />
                     <span> · {{ agent.usage.source }} · {{ agent.usage.freshness }}</span></div>
-                  <span>Resets {{ agent.usage.resetsAt ?? 'unknown' }} · New leases {{ agent.newLeases }}</span>
+                  <span>Resets <time [attr.title]="agent.usage.resetsAt">{{ offset(agent.usage.resetsAt, origin()) }}</time> · New leases {{ agent.newLeases }}</span>
                 </div>
                 @if (agent.effective.conflict) { <p class="warning notice">{{ agent.effective.conflict }}</p> }
                 @if (agent.fleet.idleWithWork.value) { <p class="warning notice">Holds {{ plural(agent.slots.length, 'lease', 'leases') }}, 0 sub-agents running</p> }
@@ -80,7 +80,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
         }
       </div>
       @if (selected(); as selection) {
-        <app-inspector [heading]="selection.entity.id" [sheetBelow]="1024" (closed)="picked.emit(null)">
+        <app-inspector [heading]="selection.entity.id" [sheetBelow]="1024" [opener]="opener()" (closed)="picked.emit(null)">
           <dl class="fields">
             @for (field of selection.fields; track field.label) { <dt>{{ field.label }}</dt><dd [attr.title]="field.title ?? null">{{ field.value }}</dd> }
           </dl>
@@ -127,6 +127,11 @@ export class Fleet {
   protected readonly percent = usagePercent;
   protected readonly word = eventWord;
   protected readonly short = shortId;
+  /** The control that opened the inspector, captured on its click so focus returns there. */
+  protected readonly opener = signal<HTMLElement | null>(null);
+  protected open(event: Event, node: string): void { this.opener.set(event.currentTarget as HTMLElement); this.picked.emit(node); }
+  /** Machine IDs are opaque; the heading id keeps only characters that are safe in an id and a selector. */
+  protected headingId(id: string): string { return `machine-${[...id].map(c => /[\w-]/.test(c) ? c : `_${c.codePointAt(0)!.toString(16)}`).join('')}`; }
   protected readonly offset = replayOffset;
   protected plural(n: number, one: string, many: string): string { return `${n} ${n === 1 ? one : many}`; }
 }

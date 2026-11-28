@@ -1,7 +1,7 @@
 <h2>Tasks</h2>
 <div class="toolbar">
   <label>Search tasks <input type="search" [value]="query().search" (input)="search($event)" /></label>
-  @if (hasApprovals()) { <label><input type="checkbox" role="switch" [checked]="query().approvals" (change)="approvals($event)" /> Approvals</label> }
+  @if (hasApprovals() || query().approvals) { <label><input type="checkbox" role="switch" [checked]="query().approvals" (change)="approvals($event)" /> Approvals</label> }
 </div>
 <div class="filters" role="group" aria-label="Task status">
   <button class="button" [attr.aria-pressed]="query().status === 'all'" (click)="update({ status: 'all' })">All ({{ grouped().total }})</button>
@@ -32,7 +32,7 @@
               <td data-label="Status"><app-status-label [state]="row.status" /></td>
               <td class="numeric" data-label="Progress">@if (row.status === 'queued') { Not started } @else { <app-meter [value]="row.progressPercent" [label]="'Progress percent for ' + row.id" /> }</td>
               <td class="expiry" data-label="Lease expires" [class.warning]="row.holder && soon(row.holder.expiresAt)">{{ row.holder ? expiry(row.holder.expiresAt) : 'No lease' }}
-                @if (row.holder && soon(row.holder.expiresAt)) { <strong data-soon>soon</strong> }</td>
+                @if (row.holder && soon(row.holder.expiresAt)) { · <strong data-soon>soon</strong> }</td>
               <td class="numeric" data-label="Attempts"><span class="num">{{ row.attempts.length }} {{ row.attempts.length === 1 ? 'attempt' : 'attempts' }}</span>
                 @if (row.rejected) { <span class="warning"> · {{ row.rejected }} late {{ row.rejected === 1 ? 'result' : 'results' }} rejected</span> }</td>
             </tr>
@@ -44,7 +44,7 @@
     @else if (!grouped().groups.length) { <app-empty-state [message]="'No tasks match “' + query().search + '” and the selected filters.'" actionLabel="Clear" (action)="clear()" /> }
   </div>
   @if (task()) {
-    <app-inspector [heading]="selected()?.title ?? task()!" [sheetBelow]="1100" (closed)="picked.emit(null)">
+    <app-inspector [heading]="selected()?.title ?? task()!" [sheetBelow]="1100" [opener]="opener()" (closed)="picked.emit(null)">
       @if (selected(); as work) {
         <dl class="fields">@for (field of fields(work); track field.label) { <dt>{{ field.label }}</dt><dd [attr.title]="field.title ?? null">{{ field.value }}</dd> }</dl>
         @if (holderRow(work.id); as row) {

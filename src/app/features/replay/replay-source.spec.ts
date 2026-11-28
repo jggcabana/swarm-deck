@@ -312,13 +312,28 @@ describe('replay seek', () => {
     source.close();
   });
 
-  it('maps an event sequence to its cursor in one place and ignores sequences the run does not have', () => {
+  it('maps an event sequence to the cursor where it was accepted and ignores sequences the run does not have', () => {
     const source = new ReplaySource(recorded('fleet.json'));
+    // Nothing is folded yet: the mapping folds ahead and records where each sequence was accepted.
     source.seekToSequence(115);
     expect([source.cursor(), source.projection().lastSequence, source.playback()]).toEqual([115, 115, 'paused']);
     source.seekToSequence(146);
     expect([source.cursor(), source.playback()]).toEqual([146, 'ended']);
     for (const missing of [0, -1, 147, 2.5]) { source.seekToSequence(missing); expect(source.cursor()).toBe(146); }
+    // Back to an earlier sequence after a reset, from the recorded acceptance.
+    source.reset(); source.seekToSequence(40);
+    expect([source.cursor(), source.projection().lastSequence]).toEqual([40, 40]);
+    source.close();
+  });
+
+  it('freezes every event in the shared timeline, so no consumer can change another view', () => {
+    const source = new ReplaySource(recorded('fleet.json'));
+    source.seek(20);
+    const event = source.projection().timeline![10];
+    expect([Object.isFrozen(event), Object.isFrozen(event.payload)]).toEqual([true, true]);
+    expect(() => { (event as { sequence: number }).sequence = 999; }).toThrow(TypeError);
+    source.seek(30);
+    expect(source.projection().timeline![10].sequence).toBe(11);
     source.close();
   });
 
@@ -503,10 +518,14 @@ describe('replay bar and route strip', () => {
     const before = said();
     press('ArrowRight', q('[role=slider]'));
     expect(said()).toBe(before);
+    // Incident stops and the [ and ] jumps go through the one sequence-to-cursor mapping.
+    const mapped = vi.spyOn(source, 'seekToSequence');
     click('[data-incident="57"]');
     expect(source.cursor()).toBe(57);
+    expect(mapped).toHaveBeenLastCalledWith(57);
     expect(said()).toMatch(/^Error: Machine shelf-mini offline\. Event 57 of 105, \+00:\d\d\.\d$/);
     press(']');
+    expect(mapped).toHaveBeenLastCalledWith(59);
     expect(said()).toMatch(/^Warning: Approval requested for task pan-304\. Event 59 of 105, /);
     click('[data-action=toggle]');
     clock.advance(10 ** 6); fixture.detectChanges();

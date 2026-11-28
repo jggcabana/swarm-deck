@@ -11,6 +11,13 @@ import { parseScenario, Scenario } from './scenario';
  * of the source's shared, append-only timeline, so positions and checkpoints never copy the event history.
  */
 export interface ReplayPosition { cursor: number; state: ProjectionState; length: number }
+function deepFreeze<T>(value: T): T {
+  if (value && typeof value === 'object' && !Object.isFrozen(value)) {
+    Object.freeze(value);
+    for (const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+}
 const START = (): ReplayPosition => ({ cursor: 0, state: emptyProjection(), length: 0 });
 
 export class ReplaySource implements EventTransport {
@@ -18,6 +25,8 @@ export class ReplaySource implements EventTransport {
   private readonly scenario: Scenario;
   /** Accepted events in order. The scenario is fixed, so entry i is the same whichever path reached it. */
   private readonly timeline: RelayEvent[] = [];
+  /** The cursor at which each sequence was accepted, recorded by fold(). */
+  private readonly acceptedAt = new Map<number, number>();
   private readonly position = signal<ReplayPosition>(START());
   private readonly mode = signal<'paused' | 'playing' | 'ended'>('paused');
   private readonly rate = signal<1 | 2 | 5>(1);
@@ -110,10 +119,17 @@ export class ReplaySource implements EventTransport {
     this.remaining = this.nextDelay();
     for (const observer of [...this.observers]) observer.reset(this.snapshot());
   }
-  /** Moves to the moment event `sequence` was applied: the one sequence-to-cursor mapping. Unknown sequences are ignored. */
+  /**
+   * Moves to the cursor where event `sequence` was accepted: the one sequence-to-cursor mapping. A sequence not folded
+   * yet is found by folding ahead from the furthest checkpoint; one the run never accepts is ignored.
+   */
   seekToSequence(sequence: number): void {
-    const index = this.scenario.events.findIndex(event => event.sequence === sequence);
-    if (index >= 0) this.seek(index + 1);
+    if (!this.acceptedAt.has(sequence)) {
+      let position = structuredClone(this.checkpoints.get(Math.max(...this.checkpoints.keys()))!);
+      while (!this.acceptedAt.has(sequence) && position.cursor < this.total) position = this.fold(position);
+    }
+    const cursor = this.acceptedAt.get(sequence);
+    if (cursor !== undefined) this.seek(cursor);
   }
   setSpeed(speed: 1 | 2 | 5): void {
     if (![1, 2, 5].includes(speed)) throw new Error('Unsupported replay speed');
@@ -150,8 +166,10 @@ export class ReplaySource implements EventTransport {
     let length = position.length;
     // Only accepted events enter the feed, under the same ordered watermark as the reducer.
     if (state.lastSequence === event.sequence && state.seenIds.get(event.eventId) === event.sequence) {
-      if (this.timeline.length === length) this.timeline.push(structuredClone(event));
+      // Frozen: every projection shares these events, so none may change them.
+      if (this.timeline.length === length) this.timeline.push(deepFreeze(structuredClone(event)));
       length++;
+      if (!this.acceptedAt.has(event.sequence)) this.acceptedAt.set(event.sequence, position.cursor + 1);
     }
     const next = { cursor: position.cursor + 1, state, length };
     if (next.cursor % 25 === 0) this.checkpoints.set(next.cursor, structuredClone(next));

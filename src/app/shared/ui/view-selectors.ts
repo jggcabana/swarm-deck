@@ -4,7 +4,7 @@ import { ReplayViewState } from './replay-view-state';
 import { DEFAULT_FRESHNESS, FreshnessConfig } from './view-config';
 import { attemptKey } from '../../core/projections/state';
 import { eventWord } from './event-words';
-import { shortId, usagePercent } from './format';
+import { replayOffset, shortId, usagePercent } from './format';
 
 /** Freshness advances with the ordered replay, never the browser wall clock. */
 export function selectViews(state: ReplayViewState, freshness: FreshnessConfig = DEFAULT_FRESHNESS) {
@@ -34,10 +34,11 @@ export function selectViews(state: ReplayViewState, freshness: FreshnessConfig =
       .sort((a, b) => a.sequence - b.sequence)
       .map(event => ({ id: event.eventId, sequence: event.sequence, timestamp: event.timestamp,
         machineId: event.machineId ?? '', agentId: event.agentId ?? '', type: event.eventType,
-        summary: describeEvent(event) })),
+        summary: describeEvent(event, state.timeline?.[0]?.timestamp) })),
   };
 }
-function describeEvent(event: RelayEvent): string {
+/** `origin` is event #1's time, for replay-relative lease expiry; without it the ISO time is kept. */
+function describeEvent(event: RelayEvent, origin?: string): string {
   // Opaque attempt IDs are shortened; inspectors keep the full ID in a title.
   const context = [event.taskId, event.attemptId && shortId(event.attemptId)].filter(Boolean);
   let detail: string;
@@ -57,7 +58,7 @@ function describeEvent(event: RelayEvent): string {
     default: {
       const p = event.payload;
       detail = 'summary' in p ? p.summary : 'reason' in p && p.reason ? p.reason : 'action' in p ? p.action :
-        'leaseId' in p ? `Lease ${p.leaseId}${'expiresAt' in p ? ` expires ${p.expiresAt}` : ''}` :
+        'leaseId' in p ? `Lease ${shortId(p.leaseId)}${'expiresAt' in p ? ` expires ${origin ? replayOffset(p.expiresAt, origin) : p.expiresAt}` : ''}` :
         'state' in p ? p.state : 'status' in p ? p.status : 'name' in p ? p.name : 'role' in p ? p.role : eventWord(event.eventType);
     }
   }

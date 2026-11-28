@@ -18,7 +18,8 @@
 .rail a:hover { background: var(--hairline); }
 .rail a.current { background: var(--ink); color: var(--panel); }
 /* Inventory counts are context in secondary ink; alert counts carry the warning tone and its diamond mark. */
-.count { color: var(--ink-2); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.count { color: var(--ink-2); font-size: var(--text-sm); font-weight: var(--weight-regular);
+  transition: color var(--duration-fast) var(--ease-out); }
 .count[data-alert] { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--state-warning);
   font-weight: var(--weight-semibold); }
 .count[data-alert]::before { content: ''; inline-size: 0.4375rem; block-size: 0.4375rem; background: currentColor; rotate: 45deg; }

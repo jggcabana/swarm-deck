@@ -1,3 +1,4 @@
+import { attemptField } from './fleet-selectors';
 import { agentKey, emptyProjection } from '../../core/projections/state';
 import { selectViews } from '../../shared/ui/view-selectors';
 import { fleetFixture } from './fleet-fixtures';
@@ -48,5 +49,15 @@ describe('Fleet selectors', () => {
     expect(heartbeatAge('2026-01-01T00:00:00Z', '2026-01-01T00:00:45Z')).toBe('45 s ago');
     expect(heartbeatAge(undefined, null)).toBe('unknown');
     expect([nodeAddress('m'), nodeAddress('m', 'c')]).toEqual(['m', 'm/c']);
+  });
+});
+
+describe('Fleet inspector attempt field', () => {
+  it('reads an attempt key as the task and a shortened attempt ID, with the full ID in the title', () => {
+    expect(attemptField(JSON.stringify(['pan-103', 'b8a080f8123b41bf9b26b93ac8d78956']))).toEqual({ label: 'Active attempt',
+      value: 'pan-103 · attempt b8a080f8', title: 'pan-103 · attempt b8a080f8123b41bf9b26b93ac8d78956' });
+    expect(attemptField(JSON.stringify(['work', 'a']))).toEqual({ label: 'Active attempt', value: 'work · attempt a', title: 'work · attempt a' });
+    // Never the raw JSON key.
+    expect(attemptField('not json').value).toBe('not json');
   });
 });

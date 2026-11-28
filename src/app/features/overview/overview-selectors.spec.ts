@@ -42,7 +42,7 @@ describe('Overview attention selector', () => {
         sentence: 'Controller den-controller holds 3 leases and every sub-agent has stalled.',
       });
     }
-    // The leases expire at #64, so the cause of the warning is gone.
+    // At #64 the controller itself reads stalled, so its own stall item takes over from this one.
     expect(queue(at('fleet', 64)).some(i => i.kind === 'leaseStall')).toBe(false);
   });
 
@@ -157,11 +157,11 @@ describe('Overview line and recent-event selectors', () => {
     // Recovery registers its agents with a non-controller role: they are lines, labelled Worker.
     const recovery = lines('recovery', 50);
     expect(recovery.map(l => [l.kind, l.id])).toEqual([['Worker', 'attic-worker-1'], ['Worker', 'attic-worker-2']]);
-    expect(summarizeLines(recovery)).toEqual({ running: 0, online: 2, total: 2 });
+    expect(summarizeLines(recovery)).toEqual({ running: 0, inService: 2, offline: 0, total: 2 });
     const synthetic = lines('scenario', 80);
     expect(synthetic.map(l => l.kind)).toEqual(['Controller', 'Worker', 'Worker', 'Worker', 'Worker', 'Worker', 'Worker']);
-    // Offline lines (shelf-mini is down) are drawn but not counted as in service.
-    expect(summarizeLines(synthetic)).toEqual({ running: 1, online: 5, total: 7 });
+    // Offline lines (shelf-mini is down) are drawn and counted as offline, so the three counts cover all seven lines.
+    expect(summarizeLines(synthetic)).toEqual({ running: 1, inService: 5, offline: 2, total: 7 });
     expect(lines('fleet', 146).map(l => [l.kind, l.id, l.effective.state])).toEqual([
       ['Controller', 'den-controller', 'exhausted'], ['Controller', 'shelf-controller', 'busy']]);
   });

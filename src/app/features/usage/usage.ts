@@ -40,7 +40,7 @@ import { pointLabel, selectUsage, seriesSummary, UsagePoint, usageNumber, usageP
               <g role="button" [id]="pointId(key, index)" [attr.aria-label]="'Replay to event ' + point.sequence + ': ' + label(point, origin())"
                 (mouseenter)="note.set(label(point, origin()))" (click)="pick(key, index, point.sequence)">
                 <title>{{ label(point, origin()) }}</title>
-                @if (point.y !== null) { <circle class="target" [attr.cx]="point.x" [attr.cy]="point.y" r="12" /><circle class="point" [attr.cx]="point.x" [attr.cy]="point.y" r="3" /> }
+                @if (point.y !== null) { <path class="target" [attr.d]="'M' + point.x + ',' + point.y + 'h0.01'" /><circle class="point" [attr.cx]="point.x" [attr.cy]="point.y" r="3" /> }
                 @else { <text [attr.x]="point.x" y="162" class="num">unknown</text> }
                 @if (focused() === key && index === current) {
                   <circle class="focus-mark" data-focus-mark [attr.cx]="point.x" [attr.cy]="point.y ?? 158" r="7" />
@@ -59,7 +59,7 @@ import { pointLabel, selectUsage, seriesSummary, UsagePoint, usageNumber, usageP
         </section>
       }
     </div>
-    <p class="point-note num" role="status">{{ note() || 'Focus or hover a point for its value, event and replay time. Activate it to replay to that event.' }}</p>
+    <p class="point-note num" role="status">{{ note() || (view().hasReports ? 'Focus or hover a point for its value, event and replay time. Activate it to replay to that event.' : '') }}</p>
     <h3>Machines</h3>
     <div class="table-wrap"><table><caption class="visually-hidden">Latest machine resources and history</caption><thead><tr><th scope="col">Machine</th><th scope="col">CPU %</th><th scope="col">RAM %</th></tr></thead><tbody>
       @for (machine of view().machines; track machine.id) {

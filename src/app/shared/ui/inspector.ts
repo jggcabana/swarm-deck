@@ -35,12 +35,14 @@ export class Inspector {
   readonly heading = input.required<string>();
   /** The viewport width, in px, below which the inspector is a modal sheet; null keeps it a side panel. */
   readonly sheetBelow = input<number | null>(null);
+  /** The control that opened the panel, captured by the caller on its click; else the element focused at creation. */
+  readonly opener = input<HTMLElement | null>(null);
   readonly closed = output<void>();
   protected readonly headingId = `inspector-heading-${++nextId}`;
   protected readonly modal = signal(false);
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
   private readonly document = inject(DOCUMENT);
-  private readonly opener = this.document.activeElement as HTMLElement | null;
+  private readonly focusedAtOpen = this.document.activeElement as HTMLElement | null;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private inerted: HTMLElement[] = [];
 
@@ -62,7 +64,8 @@ export class Inspector {
 
   close(): void {
     this.setModal(false);
-    if (this.opener?.isConnected) this.opener.focus();
+    const opener = this.opener() ?? this.focusedAtOpen;
+    if (opener?.isConnected) opener.focus();
     this.closed.emit();
   }
 

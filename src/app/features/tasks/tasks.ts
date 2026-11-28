@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DeckState } from '../../app.state';
@@ -12,7 +12,7 @@ import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { ReplayAddress } from '../../shared/ui/replay-address';
 import { Meter } from '../../shared/ui/meter';
-import { StatusLabel } from '../../shared/ui/status-label';
+import { describeStatus, StatusLabel } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
 import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, selectTaskRows, taskGroup, TaskSort, TaskView } from './tasks-selectors';
 
@@ -51,11 +51,11 @@ export class Tasks {
     return [
       { label: 'Task ID', value: shortId(work.id), ...(shortId(work.id) !== work.id ? { title: work.id } : {}) },
       ...(work.boardRef && work.boardRef.toLowerCase() !== work.id.toLowerCase() ? [{ label: 'Board item', value: work.boardRef }] : []),
-      { label: 'Status', value: work.status },
+      { label: 'Status', value: describeStatus(work.status).word },
       { label: 'Summary', value: work.summary ?? 'No summary recorded.' },
       ...(work.reason ? [{ label: 'Reason', value: work.reason }] : []),
       { label: 'Progress', value: work.status === 'queued' ? 'Not started' : work.progressPercent == null ? 'unknown' : `${work.progressPercent} %` },
-      { label: 'Lease holder', value: holder ? `${identity(holder.machineId, holder.agentId)} · ${row?.effective?.state ?? 'unknown'}` : row?.unheld ?? 'No lease',
+      { label: 'Lease holder', value: holder ? `${identity(holder.machineId, holder.agentId)} · ${describeStatus(row?.effective?.state).word}` : row?.unheld ?? 'No lease',
         ...(holder ? { title: identity(holder.machineId, holder.agentId) } : {}) },
       ...(holder ? [{ label: 'Lease expires', value: this.expiry(holder.expiresAt) }] : []),
       ...(work.deadline ? [{ label: 'Deadline', value: replayOffset(work.deadline, this.origin()) }] : []),
@@ -64,12 +64,18 @@ export class Tasks {
   }
   protected readonly identity = identity;
   protected ownerName(machine: string, controller: string): string { return machine === controller ? shortId(machine) : `${shortId(machine)} · ${shortId(controller)}`; }
+  /** The control that opened the inspector, captured on its click so focus returns there. */
+  protected readonly opener = signal<HTMLElement | null>(null);
   protected pick(event: MouseEvent, id: string): void {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault(); event.stopPropagation(); this.picked.emit(id);
+    event.preventDefault(); event.stopPropagation();
+    this.opener.set(event.currentTarget as HTMLElement); this.picked.emit(id);
   }
+  /** A row click returns focus to the row's own title link. */
   protected rowPick(event: MouseEvent, id: string): void {
-    if (!(event.target as Element).closest('a, button, input')) this.picked.emit(id);
+    if ((event.target as Element).closest('a, button, input')) return;
+    this.opener.set((event.currentTarget as HTMLElement).querySelector<HTMLElement>('.task-title'));
+    this.picked.emit(id);
   }
   protected update(patch: Partial<typeof DEFAULT_TASK_QUERY>): void { this.query.update(query => ({ ...query, ...patch })); }
   protected search(event: Event): void { this.update({ search: (event.target as HTMLInputElement).value }); }

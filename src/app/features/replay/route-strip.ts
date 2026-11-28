@@ -52,7 +52,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
       <div class="line" #line>
         <div class="track" role="slider" tabindex="0" aria-label="Replay position" aria-valuemin="0"
           [attr.aria-valuemax]="source().total" [attr.aria-valuenow]="source().cursor()" [attr.aria-valuetext]="valueText()"
-          [attr.aria-disabled]="closed() || null" (keydown)="key($event)" (pointerdown)="press($event)" (pointermove)="drag($event)">
+          [attr.aria-disabled]="closed() || null" (keydown)="key($event)" (pointerdown)="press($event)" (pointermove)="drag($event)" (pointercancel)="cancelDrag()" (lostpointercapture)="cancelDrag()">
           <span class="rule"></span><span class="run" [style.transform]="'scaleX(' + ratio() + ')'"></span>
           <span class="cursor" [style.left.%]="ratio() * 100"></span>
         </div>
@@ -219,6 +219,12 @@ export class RouteStrip {
     if (typeof requestAnimationFrame === 'undefined') { this.flush(); return; }
     this.frame ??= requestAnimationFrame(() => { this.frame = null; this.flush(); });
   }
+  /** A cancelled or released drag drops the position still waiting for its frame. */
+  protected cancelDrag(): void {
+    if (this.frame !== null) cancelAnimationFrame(this.frame);
+    this.frame = null;
+    this.pending = null;
+  }
   private flush(): void {
     const pending = this.pending;
     this.pending = null;
@@ -226,7 +232,7 @@ export class RouteStrip {
   }
   protected go(incident: Incident, event?: Event): void {
     (event?.target as HTMLElement | undefined)?.closest<HTMLElement>('[popover]')?.hidePopover?.();
-    this.move(incident.sequence);
+    if (!this.closed()) this.source().seekToSequence(incident.sequence);
     this.jumped.emit(incident);
   }
   private point(track: HTMLElement, x: number): void {

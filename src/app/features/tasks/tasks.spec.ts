@@ -73,7 +73,7 @@ describe('Tasks board', () => {
     expect(lateResult.attemptId).toBe('pan-303-1');
     expect(lateResult.taskId).toBe('pan-303');
     fixture.componentRef.setInput('tasks', views.tasks.map(task => task.id === work.id ? work : task)); fixture.detectChanges();
-    expect([...host.querySelectorAll('app-inspector .fields dt')].map(dt => dt.textContent)).toEqual(['Task ID', 'Board item', 'Status',
+    expect([...host.querySelectorAll('app-inspector .fields dt')].map(dt => dt.textContent)).toEqual(['Task ID', 'Status',
       'Summary', 'Progress', 'Lease holder', 'Fence']);
     expect(q('app-inspector').textContent).toContain('Fencenot carried by the v0.1 event stream');
     expect(q('app-inspector').textContent!.split('Fence')).toHaveLength(2);

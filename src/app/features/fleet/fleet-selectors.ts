@@ -2,6 +2,7 @@ import { agentFleet } from '../../core/projections/selectors';
 import { ProjectionState } from '../../core/projections/state';
 import { effectiveStatus } from '../../shared/ui/effective-status';
 import { orUnknown, replayOffset, shortId, usagePercent } from '../../shared/ui/format';
+import { describeStatus } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
 
 export function selectFleet(state: ProjectionState, machines: DeckViews['machines']) {
@@ -31,6 +32,15 @@ export function heartbeatAge(timestamp: string | undefined, now: string | null):
   return `${Math.max(0, Math.floor((Date.parse(now) - Date.parse(timestamp)) / 1000))} s ago`;
 }
 
+/** An attempt key is the JSON tuple [taskId, attemptId]; it reads "pan-103 · attempt b8a080f8", full ID in the title. */
+export function attemptField(key: string): InspectorField {
+  let pair: unknown;
+  try { pair = JSON.parse(key); } catch { pair = null; }
+  if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(part => typeof part === 'string')) return { label: 'Active attempt', value: shortId(key), title: key };
+  const [task, attempt] = pair as [string, string];
+  return { label: 'Active attempt', value: `${task} · attempt ${shortId(attempt)}`, title: `${task} · attempt ${attempt}` };
+}
+
 /** One inspector row: a sentence-case label, the value read aloud, and the full value when the shown one is shortened. */
 export interface InspectorField { readonly label: string; readonly value: string; readonly title?: string }
 type FleetMachine = ReturnType<typeof selectFleet>[number];
@@ -46,7 +56,7 @@ export function inspectorFields(machine: FleetMachine, agent: FleetController | 
     return [
       { label: 'Name', value: orUnknown(machine.name ?? machine.id) },
       ...(machine.name && machine.name !== machine.id ? [id('Machine ID', machine.id)] : []),
-      { label: 'Status', value: machine.status },
+      { label: 'Status', value: describeStatus(machine.status).word },
       ...(machine.reason ? [{ label: 'Reason', value: machine.reason }] : []),
       { label: 'Last heartbeat', value: at(machine.lastHeartbeat) },
       { label: 'Last progress', value: at(progress) },
@@ -59,8 +69,8 @@ export function inspectorFields(machine: FleetMachine, agent: FleetController | 
     { label: 'Machine', value: orUnknown(machine.name ?? machine.id) },
     { label: 'Role', value: orUnknown(agent.role) },
     { label: 'Runtime', value: orUnknown(agent.runtime) },
-    { label: 'Status', value: agent.effective.state },
-    ...(agent.workerState && agent.workerState !== agent.effective.state ? [{ label: 'Worker state', value: agent.workerState }] : []),
+    { label: 'Status', value: describeStatus(agent.effective.state).word },
+    ...(agent.workerState && agent.workerState !== agent.effective.state ? [{ label: 'Worker state', value: describeStatus(agent.workerState).word }] : []),
     ...(agent.reason ? [{ label: 'Reason', value: agent.reason }] : []),
     { label: 'Lease capacity', value: `${agent.slots.length} of ${agent.fleet.leaseCapacity} leases held` },
     { label: 'New leases', value: agent.newLeases },
@@ -73,7 +83,7 @@ export function inspectorFields(machine: FleetMachine, agent: FleetController | 
     { label: 'Usage conflict', value: agent.effective.conflict ?? 'none' },
     { label: 'Tokens', value: `in ${orUnknown(agent.usage.inputTokens)} · out ${orUnknown(agent.usage.outputTokens)}` },
     { label: 'Reported load', value: `${orUnknown(agent.load?.activeSubagents)} sub-agents · ${orUnknown(agent.load?.assignedTasks)} tasks · as of ${at(agent.loadAsOf)}` },
-    ...(agent.activeAttempt ? [id('Active attempt', agent.activeAttempt)] : []),
+    ...(agent.activeAttempt ? [attemptField(agent.activeAttempt)] : []),
     ...agent.slots.map(slot => ({ label: `Lease for ${slot.label}`,
       value: `lease ${shortId(slot.leaseId)}, attempt ${shortId(slot.id)}, expires ${at(slot.expiresAt)}`, title: `lease ${slot.leaseId}, attempt ${slot.id}` })),
     ...(agent.load?.subagents ?? []).map(sub => ({ label: `Sub-agent ${shortId(sub.subagentId)}`, value: `${sub.runtime} · task ${sub.taskId} · ${sub.state}`,

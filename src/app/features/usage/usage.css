@@ -14,7 +14,9 @@ svg text { fill: var(--ink-2); font-size: var(--text-xs); }
 .exhausted { stroke: var(--state-error); fill: none; stroke-width: 1; }
 text.high { fill: var(--state-warning); stroke: none; } text.exhausted { fill: var(--state-error); stroke: none; }
 .exhausted rect { fill: var(--state-error); }
-.point { fill: var(--ink); } .target { fill: transparent; }
+/* The hit target is a round 24 CSS px stroke that ignores the viewBox scale, so it never shrinks on a phone. */
+.point { fill: var(--ink); }
+.target { fill: none; stroke: transparent; stroke-width: 24px; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: stroke; }
 g[role=button] { cursor: pointer; }
 svg[tabindex]:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .focus-mark { fill: none; stroke: var(--focus); stroke-width: 2; }
