@@ -1,12 +1,12 @@
 import { Component, inject } from '@angular/core';
-import { Router, Routes } from '@angular/router';
+import { Routes } from '@angular/router';
 import { DeckState } from './app.state';
 import { InboxPage } from './features/inbox/inbox';
 import { EventsPage } from './features/events/events';
 import { Overview } from './features/overview/overview';
 import { Tasks } from './features/tasks/tasks';
 import { FleetPage } from './features/fleet/fleet';
-import { EmptyState } from './shared/ui/empty-state';
+import { UsagePage } from './features/usage/usage';
 
 // Each page mounts an existing view on the shared deck state until its own brief replaces it.
 const page = ':host { display: block; padding: var(--space-5); background: var(--panel); border: 1px solid var(--hairline); }';
@@ -18,15 +18,6 @@ class OverviewPage { protected readonly deck = inject(DeckState); }
 @Component({ selector: 'app-tasks-page', imports: [Tasks], styles: page,
   template: `<app-tasks [tasks]="deck.views().tasks" />` })
 class TasksPage { protected readonly deck = inject(DeckState); }
-
-@Component({ selector: 'app-usage-page', imports: [EmptyState], styles: page + ' h2 { margin: 0; font-size: var(--text-md); }',
-  template: `<h2>Usage</h2>
-    <app-empty-state message="Usage history is not built yet. Each controller's current usage window, source and freshness are on Fleet."
-      actionLabel="Open Fleet" (action)="openFleet()" />` })
-class UsagePage {
-  private readonly router = inject(Router);
-  protected openFleet(): void { void this.router.navigate(['/fleet'], { queryParamsHandling: 'preserve' }); }
-}
 
 const title = (view: string) => `${view} · SwarmDeck · SIMULATION / REPLAY`;
 export const routes: Routes = [

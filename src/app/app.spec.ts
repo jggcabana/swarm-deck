@@ -9,7 +9,7 @@ import { DeckState, parseAt, scenarioHref } from './app.state';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 
 const VIEWS = { overview: 'app-overview', fleet: 'app-fleet', tasks: 'app-tasks', inbox: 'app-inbox',
-  usage: 'app-empty-state', events: 'app-events' } as const;
+  usage: 'app-usage', events: 'app-events' } as const;
 let file = 'scenario.json';
 
 async function shell(url = '/overview') {
