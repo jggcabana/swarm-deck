@@ -55,10 +55,14 @@ describe('Tasks board', () => {
 
   it('inspects dependencies, capabilities, read-only approvals, route history, late results and verification legs', () => {
     const { q, host, fixture, views } = render(105, 'pan-303');
-    const work = views.tasks.find(t => t.id === 'pan-303')!;
-    work.attempts[0].events.push({ ...work.attempts[0].events[0], sequence: 106, eventId: 'late-result', eventType: 'ResultRejected',
-      payload: { code: 'stale-attempt', summary: 'Late synthetic result' } } as RelayEvent);
-    fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.detectChanges();
+    const original = views.tasks.find(t => t.id === 'pan-303')!;
+    const lateResult = { ...original.attempts[0].events[0], sequence: 106, eventId: 'late-result', eventType: 'ResultRejected',
+      payload: { code: 'stale-attempt', summary: 'Late synthetic result' } } as RelayEvent;
+    const work = { ...original, attempts: original.attempts.map((attempt, index) => index === 0
+      ? { ...attempt, events: [...attempt.events, lateResult] } : attempt) };
+    expect(lateResult.attemptId).toBe('pan-303-1');
+    expect(lateResult.taskId).toBe('pan-303');
+    fixture.componentRef.setInput('tasks', views.tasks.map(task => task.id === work.id ? work : task)); fixture.detectChanges();
     expect(q('app-inspector').textContent).toContain('Fence: not carried by the v0.1 event stream');
     expect(q('app-inspector').textContent!.split('Fence:')).toHaveLength(2);
     expect(q('app-inspector').textContent).toContain('Read-only: Relay has no approval endpoint');

@@ -27,7 +27,7 @@ describe('replay incident selector', () => {
     expect(synthetic.map(i => i.label)).toEqual([
       'Machine shelf-mini offline, event 57', 'Approval requested for task pan-304, event 59',
       'Task pan-303 lease expired, event 61',
-      'Agent import-reviewer exhausted, event 75', 'Agent recipe-tester stalled, event 91']);
+      'Worker import-reviewer exhausted, event 75', 'Worker recipe-tester stalled, event 91']);
     expect(synthetic.map(i => i.tone)).toEqual(['error', 'warning', 'warning', 'error', 'warning']);
   });
 

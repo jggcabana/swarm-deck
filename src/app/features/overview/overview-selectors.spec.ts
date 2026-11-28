@@ -30,7 +30,7 @@ describe('Overview attention selector', () => {
 
   it('adds an approval at request and removes it on resolution', () => {
     expect(queue(at('scenario', 59)).find(i => i.kind === 'approval')).toMatchObject({
-      sequence: 59, route: '/tasks?task=review', tone: 'warning',
+      sequence: 59, route: '/tasks?task=pan-304', tone: 'warning',
     });
     expect(queue(at('scenario', 71)).some(i => i.kind === 'approval')).toBe(false);
   });
@@ -41,7 +41,7 @@ describe('Overview attention selector', () => {
     for (const cursor of [71, 72, 73, 87, 90]) {
       expect(queue(at('scenario', cursor)).some(i => i.kind === 'stall')).toBe(false);
     }
-    expect(queue(at('scenario', 91)).find(i => i.kind === 'stall')).toMatchObject({ sequence: 91, sentence: 'Agent qa has stalled.' });
+    expect(queue(at('scenario', 91)).find(i => i.kind === 'stall')).toMatchObject({ sequence: 91, sentence: 'Worker recipe-tester has stalled.' });
     expect(queue(at('scenario', 93)).some(i => i.kind === 'stall')).toBe(false);
     expect(queue(at('fleet', 70)).some(i => i.kind === 'stall')).toBe(false);
   });

@@ -48,7 +48,7 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     if (!endsTimestampBatch(events, index)) {
       for (const agent of state.agents.values()) {
         const key = agentKey(agent.machineId, agent.id);
-        const subject = `${agent.role === 'controller' ? 'Controller' : 'Agent'} ${agent.id}`;
+        const subject = `${agent.role === 'controller' ? 'Controller' : 'Worker'} ${agent.id}`;
         if (entered(`worker ${key}`, agent.workerState, ['exhausted'])) add('exhausted', `${subject} exhausted`);
       }
       continue;
@@ -59,7 +59,7 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     }
     for (const agent of state.agents.values()) {
       const key = agentKey(agent.machineId, agent.id);
-      const subject = `${agent.role === 'controller' ? 'Controller' : 'Agent'} ${agent.id}`;
+      const subject = `${agent.role === 'controller' ? 'Controller' : 'Worker'} ${agent.id}`;
       const status = effectiveStatus(agentStatus(state, agent, clock), agent.workerState).state;
       // An offline machine already explains its agents going offline.
       if (entered(`agent ${key}`, status, ['offline', 'stalled']) &&

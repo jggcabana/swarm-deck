@@ -54,7 +54,7 @@ export class Overview {
     if (params.has('task')) return `Task ${params.get('task')}`;
     const node = params.get('node');
     for (const a of this.state().agents.values()) if (`${a.machineId}/${a.id}` === node)
-      return `${a.role === 'controller' ? 'Controller' : 'Agent'} ${a.id}`;
+      return `${a.role === 'controller' ? 'Controller' : 'Worker'} ${a.id}`;
     const machine = node ? this.state().machines.get(node) : undefined;
     if (machine) return `Machine ${machine.name ?? machine.id}`;
     return item.kind === 'question' ? 'Question' : item.sentence.startsWith('Stream gap') ? 'Stream gap' : 'The stream';
