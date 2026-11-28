@@ -20,6 +20,8 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-28: DCK-012 scope expansion: replay-source.spec.ts is added to write_paths, only to migrate the incident onset and cluster assertions that the same-timestamp onset rule changes (sol-a reported it BLOCKED). There is concurrence: DCK-011 review ruling 3 required the onset rule in DCK-012, and this spec migration is its direct consequence. Reversible.
+
 - 2026-11-28 (owner instruction): skip tests until the end. The owner runs the suite. Work is queued to the two live sol workers (sol-a and sol-b) instead of orchestrator subagents. As a result:
   - DCK-011 is merged locally at 5039ec8 after rework round 2. The final deep re-review and critique verdict were cut off by the usage limit and are deferred to the end-of-run verification. Round 2 addressed every open finding (critique 29/40 before round 2; audit 16/20).
   - Nothing is pushed until the owner's test pass.
