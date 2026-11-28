@@ -14,7 +14,7 @@
     <table><caption>Tasks by service status</caption><thead><tr>
       @for (column of columns; track column.key) {
         <th scope="col" [attr.aria-sort]="query().sort === column.key ? query().descending ? 'descending' : 'ascending' : 'none'">
-          <button class="button-quiet" (click)="sort(column.key)">{{ column.label }}</button></th>
+          <button class="button button-quiet" (click)="sort(column.key)">{{ column.label }}</button></th>
       }
     </tr></thead>
       @for (group of grouped().groups; track group.name) {
@@ -70,7 +70,7 @@
               <p>Acquired <app-replay-time [at]="attempt.acquiredAt" [origin]="origin()" /> · Finished <app-replay-time [at]="attempt.finishedAt" [origin]="origin()" /></p>
               @for (entry of attempt.events; track entry.event.eventId) {
                 <div class="event" [attr.data-late]="entry.late">
-                  <button class="button-quiet data" [disabled]="closed()" (click)="replayed.emit(entry.event.sequence)">#{{ entry.event.sequence }}<span class="visually-hidden"> Replay to here</span></button>
+                  <button class="button button-quiet data" [disabled]="closed()" (click)="replayed.emit(entry.event.sequence)">#{{ entry.event.sequence }}<span class="visually-hidden"> Replay to here</span></button>
                   @if (entry.late) { <strong class="warning">Late telemetry: no authority</strong> }
                   <span>{{ detail(entry.event) }}</span>
                   @for (leg of entry.verification; track $index) { <p><code>{{ leg.command }}</code> · {{ leg.status }} {{ leg.reason ?? '' }}</p> }
