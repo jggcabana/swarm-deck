@@ -1,53 +1,70 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, inject, input, linkedSignal, output } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { DeckState } from '../../app.state';
+import { RelayEvent } from '../../core/events/event';
+import { ReplayTime } from '../../shared/ui/data-text';
+import { EmptyState } from '../../shared/ui/empty-state';
+import { leaseExpiry, shortId } from '../../shared/ui/format';
+import { Inspector } from '../../shared/ui/inspector';
+import { MachineBullet } from '../../shared/ui/machine-bullet';
+import { Meter } from '../../shared/ui/meter';
+import { describeStatus, StatusLabel } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
+import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, TASK_STATUSES, TaskSort, TaskView } from './tasks-selectors';
 
-@Component({
-  selector: 'app-tasks',
-  styleUrl: '../../shared/ui/panels.css',
-  template: `
-    <h2>04 / Tasks & leases</h2>
-    <p>Fence unavailable: the v0.1 event stream omits the numeric fencing token.</p>
-    <h3>Pending approvals</h3>
-    <p>SIMULATION / REPLAY: approvals resolve only through replayed events. No external action.</p>
-    @for (approval of pendingApprovals(); track approval.id) {
-      <article><h3>{{ approval.id }} / {{ approval.taskId }}</h3>
-        <p>{{ approval.request?.summary }}</p><p>{{ approval.request?.category }} / {{ approval.request?.impact }}</p>
-        <p>{{ approval.request?.simulated ? 'Simulated approval' : 'Recorded approval' }} / {{ approval.requestedAt }}</p>
-      </article>
-    } @empty { <p>No pending approvals.</p> }
-    @for (approval of resolvedApprovals(); track approval.id) {
-      <p>{{ approval.id }} / {{ approval.resolution?.simulated ? 'Simulated approval' : 'Recorded approval' }}:
-        {{ approval.resolution?.decision }} / {{ approval.resolvedAt }}</p>
-    }
-    @for (task of tasks(); track task.id) {
-      <p>{{ task.title ?? task.id }}: dependencies {{ task.dependsOn.join(', ') || 'none' }}.
-        {{ task.reason ?? task.summary ?? '' }}</p>
-    }
-    <div class="table-scroll" tabindex="0" role="region" aria-label="Task and lease table">
-      <table>
-        <caption>Task state and complete attempt history</caption>
-        <thead><tr><th scope="col">Task / status</th><th scope="col">Owner (machine / agent)</th>
-          <th scope="col">Attempt / status</th><th scope="col">Lease / fence</th><th scope="col">Expires at</th></tr></thead>
-        <tbody>
-          @for (task of tasks(); track task.id) {
-            @for (attempt of task.attempts; track attempt.id) {
-              <tr><th scope="row">{{ task.title ?? task.id }} / {{ task.id }}
-                <span class="status" [attr.data-status]="task.status">{{ task.status }}</span></th>
-                <td>{{ attempt.machineId }} / {{ attempt.agentId }}</td>
-                <td>{{ attempt.id }} / {{ attempt.status }} / {{ attempt.current ? 'current' : 'historical' }}</td>
-                <td>{{ attempt.leaseId }} / {{ attempt.fence ?? 'unavailable' }}</td><td>{{ attempt.expiresAt }}</td></tr>
-            } @empty {
-              <tr><th scope="row">{{ task.title ?? task.id }} / {{ task.id }} / {{ task.status }}</th>
-                <td>Unassigned</td><td>No attempt</td><td>Unavailable</td><td>Unavailable</td></tr>
-            }
-          } @empty { <tr><td colspan="5">No tasks replayed.</td></tr> }
-        </tbody>
-      </table>
-    </div>
-  `,
-})
+@Component({ selector: 'app-tasks', imports: [EmptyState, Inspector, MachineBullet, Meter, StatusLabel, ReplayTime],
+  templateUrl: './tasks.html', styleUrl: './tasks.css' })
 export class Tasks {
   readonly tasks = input.required<DeckViews['tasks']>();
-  readonly pendingApprovals = computed(() => this.tasks().flatMap(t => t.approvals).filter(a => a.request && !a.resolution));
-  readonly resolvedApprovals = computed(() => this.tasks().flatMap(t => t.approvals).filter(a => a.resolution));
+  readonly machines = input<DeckViews['machines']>([]);
+  readonly now = input<string | null>(null);
+  readonly origin = input<string | null>(null);
+  readonly task = input<string | null>(null);
+  readonly filter = input('all');
+  readonly picked = output<string | null>();
+  readonly replayed = output<number>();
+  readonly closed = input(false);
+  protected readonly query = linkedSignal(() => ({ ...DEFAULT_TASK_QUERY, status: this.filter() }));
+  protected readonly statuses = TASK_STATUSES;
+  protected readonly columns: { key: TaskSort; label: string }[] = [
+    { key: 'task', label: 'Task' }, { key: 'board', label: 'Board item' }, { key: 'holder', label: 'Lease holder' },
+    { key: 'status', label: 'Status' }, { key: 'progress', label: 'Progress' }, { key: 'expiry', label: 'Lease expires' }, { key: 'attempts', label: 'Attempts' },
+  ];
+  protected readonly grouped = computed(() => selectTaskGroups(this.tasks(), this.machines(), this.query()));
+  protected readonly selected = computed(() => this.tasks().find(t => t.id === this.task()));
+  protected readonly attempts = computed(() => this.selected() ? selectAttempts(this.selected()!) : []);
+  protected readonly short = shortId;
+  protected readonly word = describeStatus;
+  protected update(patch: Partial<typeof DEFAULT_TASK_QUERY>): void { this.query.update(query => ({ ...query, ...patch })); }
+  protected search(event: Event): void { this.update({ search: (event.target as HTMLInputElement).value }); }
+  protected approvals(event: Event): void { this.update({ approvals: (event.target as HTMLInputElement).checked }); }
+  protected clear(): void { this.query.set({ ...DEFAULT_TASK_QUERY }); }
+  protected hasPending(task: TaskView): boolean { return task.approvals.some(a => a.request && !a.resolution); }
+  protected taskHref(id: string): string { return `#/tasks?task=${encodeURIComponent(id)}`; }
+  protected ownerHref(machine: string, agent: string): string { return `#/fleet?node=${encodeURIComponent(`${machine}/${agent}`)}`; }
+  protected detail(event: RelayEvent): string {
+    if (event.eventType === 'ResultRejected') return `Result rejected (${event.payload.code}): ${event.payload.summary}`;
+    const payload = event.payload;
+    return 'summary' in payload ? payload.summary : 'reason' in payload && payload.reason ? payload.reason
+      : event.eventType.replace(/([a-z])([A-Z])/g, '$1 $2');
+  }
+  protected sort(key: TaskSort): void { this.update({ sort: key, descending: this.query().sort === key && !this.query().descending }); }
+  protected expiry(at: string): string { return leaseExpiry(at, this.now()); }
+  protected soon(at: string): boolean { const ms = Date.parse(at) - Date.parse(this.now() ?? ''); return ms >= 0 && ms < 30000; }
+  protected dependency(id: string): string | null { return this.tasks().find(t => t.id === id)?.status ?? null; }
+}
+
+@Component({ selector: 'app-task-board-page', imports: [Tasks],
+  template: `<app-tasks [tasks]="deck.views().tasks" [machines]="deck.views().machines" [now]="deck.source()?.projection()?.asOf ?? null"
+    [origin]="deck.source()?.origin ?? null" [task]="params()?.get('task') ?? null" [filter]="params()?.get('status') ?? 'all'"
+    [closed]="deck.source()?.connection() === 'closed'" (picked)="select($event)" (replayed)="deck.source()?.seek($event)" />` })
+export class TaskBoardPage {
+  protected readonly deck = inject(DeckState);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly params = toSignal(this.route.queryParamMap);
+  protected select(task: string | null): void {
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { task }, queryParamsHandling: 'merge', scroll: 'manual' });
+  }
 }

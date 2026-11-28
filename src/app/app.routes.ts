@@ -33,7 +33,7 @@ export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'overview' },
   { path: 'overview', component: OverviewPage, title: title('Overview') },
   { path: 'fleet', component: FleetPage, title: title('Fleet') },
-  { path: 'tasks', component: TasksPage, title: title('Tasks') },
+  { path: 'tasks', loadComponent: () => import('./features/tasks/tasks').then(m => m.TaskBoardPage), title: title('Tasks') },
   { path: 'inbox', component: InboxPage, title: title('Inbox') },
   { path: 'usage', component: UsagePage, title: title('Usage') },
   { path: 'events', component: EventsPage, title: title('Events') },
