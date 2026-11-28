@@ -8,4 +8,3 @@ export function inboxFixture() {
     summary: 'May this synthetic task proceed?', taskId: 'delivery', boardRef: 'DCK-DEMO' } }) as typeof state.messages[number]];
   return state;
 }
-
