@@ -81,7 +81,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
       </div>
       @if (selected(); as selection) {
         <app-inspector [heading]="selection.entity.id" [sheetBelow]="1024" (closed)="picked.emit(null)">
-          <dl>
+          <dl class="fields">
             @for (field of selection.fields; track field.label) { <dt>{{ field.label }}</dt><dd [attr.title]="field.title ?? null">{{ field.value }}</dd> }
           </dl>
           <h3>Control history</h3>

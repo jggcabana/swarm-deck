@@ -30,9 +30,19 @@ describe('Tasks board', () => {
     const { host, q, fixture, views } = render(56);
     expect(host.querySelectorAll('[data-task]')).toHaveLength(views.tasks.length);
     expect(host.querySelectorAll('thead button')).toHaveLength(7);
-    expect(q('[data-task=pan-303]').textContent).toContain('Warning: lease holder is offline.');
+    // The holder cell keeps one status label; the warning sentence lives in the inspector.
+    expect(q('[data-task=pan-303]').textContent).not.toContain('Warning: lease holder');
+    expect(q('[data-task=pan-303] .holder + app-status-label').getAttribute('data-state')).toBe('offline');
     expect(q('[data-task=pan-303] app-status-label[data-state=running]')).not.toBeNull();
     expect(q('[data-task=pan-303]').textContent).toMatch(/expires in|expired/);
+    // Urgency is a word as well as a colour: 6 s left is soon, 40 s is not.
+    expect(q('[data-task=pan-303] [data-soon]').textContent).toBe('soon');
+    expect(host.querySelector('[data-task=pan-304] [data-soon]')).toBeNull();
+    // No approval exists yet, so the Approvals switch is hidden.
+    expect(host.querySelector('[role=switch]')).toBeNull();
+    fixture.componentRef.setInput('task', 'pan-303'); fixture.detectChanges();
+    expect(q('[data-holder-warning]').textContent).toBe('Warning: lease holder is offline.');
+    fixture.componentRef.setInput('task', null); fixture.detectChanges();
     expect(host.textContent).not.toContain('2026-01-01T');
     expect(q('[aria-label="Task status"]').textContent).toContain('In progress ');
     const sort = q<HTMLButtonElement>('thead button'); sort.click(); fixture.detectChanges();
@@ -63,8 +73,13 @@ describe('Tasks board', () => {
     expect(lateResult.attemptId).toBe('pan-303-1');
     expect(lateResult.taskId).toBe('pan-303');
     fixture.componentRef.setInput('tasks', views.tasks.map(task => task.id === work.id ? work : task)); fixture.detectChanges();
-    expect(q('app-inspector').textContent).toContain('Fence: not carried by the v0.1 event stream');
-    expect(q('app-inspector').textContent!.split('Fence:')).toHaveLength(2);
+    expect([...host.querySelectorAll('app-inspector .fields dt')].map(dt => dt.textContent)).toEqual(['Task ID', 'Board item', 'Status',
+      'Summary', 'Progress', 'Lease holder', 'Fence']);
+    expect(q('app-inspector').textContent).toContain('Fencenot carried by the v0.1 event stream');
+    expect(q('app-inspector').textContent!.split('Fence')).toHaveLength(2);
+    expect(q('app-inspector').textContent).not.toContain('No pending approvals.');
+    expect(q('app-inspector .event app-replay-address button').getAttribute('aria-label')).toMatch(/^Replay to event \d+$/);
+    expect(q('app-inspector').textContent).not.toMatch(/Task[A-Z]/);
     expect(q('app-inspector').textContent).toContain('Read-only: Relay has no approval endpoint');
     expect(q('[data-attempt=pan-303-1]').classList.contains('retired')).toBe(true);
     expect(q('[data-attempt=pan-303-2]').getAttribute('data-current')).toBe('true');
@@ -93,7 +108,7 @@ describe('Tasks board', () => {
     work.status = 'running'; fixture.componentRef.setInput('tasks', [...views.tasks]); fixture.detectChanges();
     expect(q('[data-task=pan-303] [role=meter]').getAttribute('aria-valuenow')).toBe('0');
     expect(q('[data-task=pan-303] .data').getAttribute('title')).toBe('pan-303');
-    expect(q('app-inspector').textContent).toContain('Reason:');
+    expect([...q('app-inspector').querySelectorAll('dt')].map(dt => dt.textContent)).toContain('Reason');
     const picked = vi.fn(); fixture.componentInstance.picked.subscribe(picked); q('[data-task=pan-303]').click(); expect(picked).toHaveBeenCalledWith('pan-303');
   });
 

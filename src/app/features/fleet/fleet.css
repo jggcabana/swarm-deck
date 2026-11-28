@@ -29,8 +29,6 @@ a, li, dd { overflow-wrap: anywhere; }
 /* Offline sections dim only their plain text; state labels, marks and bullets keep their colour. */
 [data-offline=true] .identity, [data-offline=true] header > span, [data-offline=true] .line > div > span { color: var(--ink-2); }
 app-inspector { position: sticky; top: var(--space-4); max-block-size: 75vh; overflow: auto; }
-dt { font-weight: var(--weight-bold); }
-dd { margin: 0 0 var(--space-3); }
 @media (max-width: 1300px) { .line { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023.98px) {
   .layout.inspecting { grid-template-columns: minmax(0, 1fr); }

@@ -1,7 +1,7 @@
 <h2>Tasks</h2>
 <div class="toolbar">
   <label>Search tasks <input type="search" [value]="query().search" (input)="search($event)" /></label>
-  <label><input type="checkbox" role="switch" [checked]="query().approvals" (change)="approvals($event)" /> Approvals</label>
+  @if (hasApprovals()) { <label><input type="checkbox" role="switch" [checked]="query().approvals" (change)="approvals($event)" /> Approvals</label> }
 </div>
 <div class="filters" role="group" aria-label="Task status">
   <button class="button" [attr.aria-pressed]="query().status === 'all'" (click)="update({ status: 'all' })">All ({{ grouped().total }})</button>
@@ -23,18 +23,17 @@
             <tr [attr.data-task]="row.id" [attr.data-selected]="row.id === task()" (click)="rowPick($event, row.id)">
               <th scope="row"><a class="task-title" [href]="taskHref(row.id)" [title]="row.title ?? row.id" (click)="pick($event, row.id)">{{ row.title && row.title !== row.id ? row.title : short(row.id) }}</a>
                 @if (row.title && row.title !== row.id) { <span class="data" [title]="row.id">{{ short(row.id) }}</span> }</th>
-              <td>@if (row.boardRef !== row.id) { <span class="data" [title]="row.boardRef ?? ''">{{ row.boardRef ?? 'unknown' }}</span> }</td>
-              <td>@if (row.holder; as holder) {
-                <app-machine-bullet [name]="row.machine?.name ?? holder.machineId" />
-                <a [href]="ownerHref(holder.machineId, holder.agentId)" [title]="identity(holder.machineId, holder.agentId)">{{ ownerName(holder.machineId, holder.agentId) }}</a>
+              <td data-label="Board item">@if (row.boardRef !== row.id) { <span class="data" [title]="row.boardRef ?? ''">{{ row.boardRef ?? 'unknown' }}</span> }</td>
+              <td data-label="Lease holder">@if (row.holder; as holder) {
+                <span class="holder"><app-machine-bullet [name]="row.machine?.name ?? holder.machineId" />
+                <a [href]="ownerHref(holder.machineId, holder.agentId)" [title]="identity(holder.machineId, holder.agentId)">{{ ownerName(holder.machineId, holder.agentId) }}</a></span>
                 <app-status-label [state]="row.effective?.state" />
-                @if (row.warning) { <p class="warning">{{ row.warning }}</p> }
-                @if (row.effective?.conflict) { <p class="warning">{{ row.effective?.conflict }}</p> }
               } @else { {{ row.unheld }} }</td>
-              <td><app-status-label [state]="row.status" /></td>
-              <td class="numeric">@if (row.status === 'queued') { Not started } @else { <app-meter [value]="row.progressPercent" [label]="'Progress percent for ' + row.id" /> }</td>
-              <td [class.warning]="row.holder && soon(row.holder.expiresAt)">{{ row.holder ? expiry(row.holder.expiresAt) : 'No lease' }}</td>
-              <td class="numeric"><span class="num">{{ row.attempts.length }} {{ row.attempts.length === 1 ? 'attempt' : 'attempts' }}</span>
+              <td data-label="Status"><app-status-label [state]="row.status" /></td>
+              <td class="numeric" data-label="Progress">@if (row.status === 'queued') { Not started } @else { <app-meter [value]="row.progressPercent" [label]="'Progress percent for ' + row.id" /> }</td>
+              <td class="expiry" data-label="Lease expires" [class.warning]="row.holder && soon(row.holder.expiresAt)">{{ row.holder ? expiry(row.holder.expiresAt) : 'No lease' }}
+                @if (row.holder && soon(row.holder.expiresAt)) { <strong data-soon>soon</strong> }</td>
+              <td class="numeric" data-label="Attempts"><span class="num">{{ row.attempts.length }} {{ row.attempts.length === 1 ? 'attempt' : 'attempts' }}</span>
                 @if (row.rejected) { <span class="warning"> · {{ row.rejected }} late {{ row.rejected === 1 ? 'result' : 'results' }} rejected</span> }</td>
             </tr>
           }
@@ -45,11 +44,13 @@
     @else if (!grouped().groups.length) { <app-empty-state [message]="'No tasks match “' + query().search + '” and the selected filters.'" actionLabel="Clear" (action)="clear()" /> }
   </div>
   @if (task()) {
-    <app-inspector [heading]="selected()?.title ?? task()!" (closed)="picked.emit(null)">
+    <app-inspector [heading]="selected()?.title ?? task()!" [sheetBelow]="1100" (closed)="picked.emit(null)">
       @if (selected(); as work) {
-        @if (work.title && work.title !== work.id) { <p class="data">{{ work.id }}</p> }<p>{{ work.summary ?? 'No summary recorded.' }}</p>
-        @if (work.reason) { <p>Reason: {{ work.reason }}</p> }
-        <p>Fence: not carried by the v0.1 event stream</p>
+        <dl class="fields">@for (field of fields(work); track field.label) { <dt>{{ field.label }}</dt><dd [attr.title]="field.title ?? null">{{ field.value }}</dd> }</dl>
+        @if (holderRow(work.id); as row) {
+          @if (row.warning) { <p class="warning" data-holder-warning>{{ row.warning }}</p> }
+          @if (row.effective?.conflict) { <p class="warning" data-holder-conflict>{{ row.effective?.conflict }}</p> }
+        }
         <h3>Dependencies</h3>
         <ul>@for (id of work.dependsOn; track id) { <li><a [href]="taskHref(id)" [class.done]="dependency(id) === 'completed'" [title]="id">{{ short(id) }}</a> <app-status-label [state]="dependency(id)" /></li> } @empty { <li>None</li> }</ul>
         <h3>Required capabilities</h3><p>{{ work.requiredCapabilities.join(', ') || 'none' }}</p>
@@ -58,7 +59,6 @@
           <section class="approval"><p>{{ approval.request?.summary }} · {{ approval.request?.category }}</p><p>{{ approval.request?.impact }}</p>
             <p>{{ approval.request?.simulated ? 'Simulated approval' : 'Recorded approval' }}: {{ approval.resolution?.decision ?? 'pending' }}</p></section>
         } @empty { <p>No approvals recorded.</p> }
-        @if (!work.approvals.length || !hasPending(work)) { <p>No pending approvals.</p> }
         <h3>Attempt history</h3>
         <ol class="route">
           @for (attempt of attempts(); track attempt.id) {
@@ -70,9 +70,9 @@
               <p>Acquired <app-replay-time [at]="attempt.acquiredAt" [origin]="origin()" /> · Finished <app-replay-time [at]="attempt.finishedAt" [origin]="origin()" /></p>
               @for (entry of attempt.events; track entry.event.eventId) {
                 <div class="event" [attr.data-late]="entry.late">
-                  <button class="button button-quiet data" [disabled]="closed()" (click)="replayed.emit(entry.event.sequence)">#{{ entry.event.sequence }}<span class="visually-hidden"> Replay to here</span></button>
+                  <app-replay-address [sequence]="entry.event.sequence" [disabled]="closed()" (replay)="replayed.emit($event)" />
                   @if (entry.late) { <strong class="warning">Late telemetry: no authority</strong> }
-                  <span>{{ detail(entry.event) }}</span>
+                  <span>{{ word(entry.event.eventType) }}@if (detail(entry.event); as text) {: {{ text }}}</span>
                   @for (leg of entry.verification; track $index) { <p><code>{{ leg.command }}</code> · {{ leg.status }} {{ leg.reason ?? '' }}</p> }
                 </div>
               }
@@ -80,8 +80,8 @@
           } @empty { <li>No attempts recorded.</li> }
         </ol>
         @for (result of unmatched(); track result.eventId) {
-          <p class="warning" [attr.data-unmatched]="result.attemptId">Attempt <span class="data" [title]="result.attemptId">{{ short(result.attemptId) }}</span> not recorded. Late telemetry: no authority. {{ detail(result) }}
-            <button class="button button-quiet data" [disabled]="closed()" (click)="replayed.emit(result.sequence)">#{{ result.sequence }}<span class="visually-hidden"> Replay to here</span></button></p>
+          <p class="warning" [attr.data-unmatched]="result.attemptId">Attempt <span class="data" [title]="result.attemptId">{{ short(result.attemptId) }}</span> not recorded. Late telemetry: no authority. Result rejected: {{ detail(result) }}
+            <app-replay-address [sequence]="result.sequence" [disabled]="closed()" (replay)="replayed.emit($event)" /></p>
         }
       } @else { <app-empty-state message="This task has not been replayed at the current position. Close the inspector or advance the replay." /> }
     </app-inspector>

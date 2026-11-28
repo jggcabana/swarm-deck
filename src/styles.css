@@ -134,3 +134,8 @@ a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em
 .button:disabled { border-color: var(--hairline); color: var(--ink-2); cursor: default; }
 .button-quiet { min-inline-size: 2rem; justify-content: center; padding: 0; border-color: transparent; background: transparent; }
 .button-quiet:hover { border-color: var(--edge); }
+
+/* Inspector field lists: a label column and a value column, every value in the accessibility tree. */
+.fields { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0; }
+.fields dt { font-weight: var(--weight-semibold); }
+.fields dd { margin: 0; overflow-wrap: anywhere; }

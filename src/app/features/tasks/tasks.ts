@@ -6,15 +6,17 @@ import { RelayEvent } from '../../core/events/event';
 import { ProjectionState } from '../../core/projections/state';
 import { ReplayTime } from '../../shared/ui/data-text';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { identity, leaseExpiry, shortId } from '../../shared/ui/format';
+import { eventWord } from '../../shared/ui/event-words';
+import { identity, leaseExpiry, replayOffset, shortId } from '../../shared/ui/format';
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
+import { ReplayAddress } from '../../shared/ui/replay-address';
 import { Meter } from '../../shared/ui/meter';
 import { StatusLabel } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
-import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, taskGroup, TaskSort, TaskView } from './tasks-selectors';
+import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, selectTaskRows, taskGroup, TaskSort, TaskView } from './tasks-selectors';
 
-@Component({ selector: 'app-tasks', imports: [EmptyState, Inspector, MachineBullet, Meter, StatusLabel, ReplayTime],
+@Component({ selector: 'app-tasks', imports: [EmptyState, Inspector, MachineBullet, Meter, ReplayAddress, StatusLabel, ReplayTime],
   templateUrl: './tasks.html', styleUrl: './tasks.css' })
 export class Tasks {
   readonly tasks = input.required<DeckViews['tasks']>();
@@ -38,7 +40,28 @@ export class Tasks {
   protected readonly attempts = computed(() => this.selected() ? selectAttempts(this.selected()!, this.history()) : []);
   protected readonly unmatched = computed(() => this.rejections().filter(e => e.taskId === this.task() &&
     !this.selected()?.attempts.some(a => a.id === e.attemptId)));
+  protected readonly hasApprovals = computed(() => this.tasks().some(task => task.approvals.length > 0));
   protected readonly short = shortId;
+  protected readonly word = eventWord;
+  private readonly rowsById = computed(() => new Map(selectTaskRows(this.tasks(), this.machines(), this.rejections()).map(row => [row.id, row])));
+  protected holderRow(id: string) { return this.rowsById().get(id) ?? null; }
+  /** The inspector's explicit, ordered fields; opaque IDs are shortened with the full ID in the title. */
+  protected fields(work: TaskView): { label: string; value: string; title?: string }[] {
+    const row = this.holderRow(work.id), holder = row?.holder;
+    return [
+      { label: 'Task ID', value: shortId(work.id), ...(shortId(work.id) !== work.id ? { title: work.id } : {}) },
+      ...(work.boardRef && work.boardRef !== work.id ? [{ label: 'Board item', value: work.boardRef }] : []),
+      { label: 'Status', value: work.status },
+      { label: 'Summary', value: work.summary ?? 'No summary recorded.' },
+      ...(work.reason ? [{ label: 'Reason', value: work.reason }] : []),
+      { label: 'Progress', value: work.status === 'queued' ? 'Not started' : work.progressPercent == null ? 'unknown' : `${work.progressPercent} %` },
+      { label: 'Lease holder', value: holder ? `${identity(holder.machineId, holder.agentId)} · ${row?.effective?.state ?? 'unknown'}` : row?.unheld ?? 'No lease',
+        ...(holder ? { title: identity(holder.machineId, holder.agentId) } : {}) },
+      ...(holder ? [{ label: 'Lease expires', value: this.expiry(holder.expiresAt) }] : []),
+      ...(work.deadline ? [{ label: 'Deadline', value: replayOffset(work.deadline, this.origin()) }] : []),
+      { label: 'Fence', value: 'not carried by the v0.1 event stream' },
+    ];
+  }
   protected readonly identity = identity;
   protected ownerName(machine: string, controller: string): string { return machine === controller ? shortId(machine) : `${shortId(machine)} · ${shortId(controller)}`; }
   protected pick(event: MouseEvent, id: string): void {
@@ -55,11 +78,11 @@ export class Tasks {
   protected hasPending(task: TaskView): boolean { return task.approvals.some(a => a.request && !a.resolution); }
   protected taskHref(id: string): string { return `#/tasks?task=${encodeURIComponent(id)}`; }
   protected ownerHref(machine: string, agent: string): string { return `#/fleet?node=${encodeURIComponent(`${machine}/${agent}`)}`; }
+  /** The event's own words after its humanised type; empty when the type says it all. */
   protected detail(event: RelayEvent): string {
-    if (event.eventType === 'ResultRejected') return `Result rejected (${event.payload.code}): ${event.payload.summary}`;
+    if (event.eventType === 'ResultRejected') return `(${event.payload.code}) ${event.payload.summary}`;
     const payload = event.payload;
-    return 'summary' in payload ? payload.summary : 'reason' in payload && payload.reason ? payload.reason
-      : event.eventType.replace(/([a-z])([A-Z])/g, '$1 $2');
+    return 'summary' in payload ? payload.summary : 'reason' in payload && payload.reason ? payload.reason : '';
   }
   protected sort(key: TaskSort): void { this.update({ sort: key, descending: this.query().sort === key && !this.query().descending }); }
   protected expiry(at: string): string { return leaseExpiry(at, this.now()); }
