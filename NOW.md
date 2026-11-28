@@ -1,8 +1,8 @@
 # NOW
-updated: 2026-11-28   by: orchestrator
-assignment: none (DCK-019 merged locally; awaiting the owner's test pass)
-branch: main (local, ahead of origin; origin is at f57a25a, which passed hosted CI. DCK-019 is NOT pushed.)
-state: DCK-019 Impeccable gate fixes merged into local main. Gates on the verdict pass: critique 30/40 (baseline 19, pre-fix 26), every heuristic 3, no P0 or P1; audit 17/20 (pre-fix 13), no P0 or P1; detector 0 primary. Build and detector pass. Tests and smoke have not run: the owner runs them, then the push happens.
+updated: 2026-11-29   by: orchestrator
+assignment: none (DCK-019 shipped)
+branch: main (pushed at 7c40db8; hosted CI, gitleaks and commit-identity green)
+state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-fix 26) with every heuristic at 3; audit 17/20 (pre-fix 13); detector 0 primary. Neither gate has a P0 or P1. Specs 426/426; build, smoke, mirror and diff check pass.
 
 ## Done this assignment
 
@@ -10,7 +10,6 @@ state: DCK-019 Impeccable gate fixes merged into local main. Gates on the verdic
 
 ## Next (in order)
 
-0. Owner: run `npm test -- --watch=false`, `pwsh ./scripts/smoke.ps1` and `pwsh ./scripts/sync-skills.ps1 -Check` on main, then push and confirm hosted CI. The DCK-019 spec changes and new specs have never run. The reviewer flagged one spec as certain to fail, and it was fixed in round 2. The two app.spec URL tests are the least certain.
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
 2. DCK-019 follow-ups (P3):
    - D1: on phones the incident caption stays in the sticky masthead (184 of 844 px).
@@ -27,6 +26,13 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-29 (owner: test and fix on the sol workers, no Claude subagents):
+  - sol-b ran T-019B on main, read-only: ng build, smoke (fleet 146, recovery 97, synthetic 105), sync-skills -Check and diff check all pass.
+  - sol-a ran T-019A in a worktree. The first run was 425/426. The one failure was the inspector spec: jsdom does not implement `inert`. The fix models the attribute reflection in the spec only; no production change and no assertion weakened. The final run is 426/426.
+  - The orchestrator reviewed the diff, fast-forwarded main to 7c40db8 and pushed. Hosted CI, gitleaks and commit-identity are green.
+  - The worktree and branch were removed, with the junction unlinked first.
+  - Reversible.
 
 - 2026-11-28: DCK-019 was merged into local main at fba6958 as a fast-forward, after an independent Opus review (Accept with fixes) and two Opus rounds of implementation.
   - Round 1, 159f765, covers F1 to F21; round 2, a75e5e1, covers the review and verdict items R1 to R15.
