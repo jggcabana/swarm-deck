@@ -94,36 +94,36 @@ describe('static synthetic scenario', () => {
       expect(views.communications).toHaveLength(event.sequence);
       expect(views.communications.at(-1)?.summary.trim().length).toBeGreaterThan(0);
       if (event.eventId === 'qa-stall-heartbeat') {
-        const laptop = views.machines.find(m => m.id === 'laptop')!;
+        const laptop = views.machines.find(m => m.id === 'attic-laptop')!;
         expect(laptop.status).toBe('online');
-        expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('stalled');
+        expect(laptop.agents.find(a => a.id === 'recipe-tester')?.status).toBe('stalled');
         milestones.add('stall');
       }
-      if (state.tasks.get('review')?.status === 'awaiting approval') milestones.add('approval');
+      if (state.tasks.get('pan-304')?.status === 'awaiting approval') milestones.add('approval');
     }
     const state = source.snapshot().state;
     const views = selectViews(source.projection());
     expect([...milestones].sort()).toEqual(['approval', 'stall']);
-    expect([...state.machines.keys()].sort()).toEqual(['desktop', 'laptop', 'relay-vm']);
-    expect([...state.agents.values()].map(a => a.id).sort()).toEqual(['contract', 'deliver', 'ingest', 'lead', 'qa', 'rescue', 'review']);
+    expect([...state.machines.keys()].sort()).toEqual(['attic-laptop', 'den-tower', 'shelf-mini']);
+    expect([...state.agents.values()].map(a => a.id).sort()).toEqual(['den-tower-controller', 'format-editor', 'import-reviewer', 'recipe-importer', 'recipe-sync', 'recipe-tester', 'sync-recovery']);
     expect(views.controller.stream).toBe('synthetic-fleet-controller-v1');
     expect(Object.fromEntries(views.machines.map(m => [m.id, m.status])))
-      .toEqual({ desktop: 'online', 'relay-vm': 'offline', laptop: 'online' });
+      .toEqual({ 'den-tower': 'online', 'shelf-mini': 'offline', 'attic-laptop': 'online' });
     expect(Object.fromEntries(views.machines.flatMap(m => m.agents.map(a => [a.id, a.status]))))
-      .toEqual({ lead: 'idle', contract: 'idle', rescue: 'idle', ingest: 'offline', deliver: 'offline', review: 'idle', qa: 'idle' });
+      .toEqual({ 'den-tower-controller': 'idle', 'format-editor': 'idle', 'sync-recovery': 'idle', 'recipe-importer': 'offline', 'recipe-sync': 'offline', 'import-reviewer': 'idle', 'recipe-tester': 'idle' });
     expect(Object.fromEntries([...state.tasks.values()].map(t => [t.id, t.dependsOn])))
-      .toEqual({ contract: [], ingest: ['contract'], delivery: ['contract', 'ingest'],
-        review: ['contract', 'ingest'], qa: ['delivery', 'review'], package: ['qa'] });
-    expect(state.machines.get('relay-vm')?.status).toBe('offline');
-    expect(state.attempts.get(attemptKey('delivery', 'delivery-1'))?.status).toBe('expired');
-    expect(state.attempts.get(attemptKey('delivery', 'delivery-2'))?.status).toBe('completed');
-    expect([...completed].sort()).toEqual(['contract', 'delivery', 'ingest', 'package', 'qa', 'review']);
+      .toEqual({ 'pan-301': [], 'pan-302': ['pan-301'], 'pan-303': ['pan-301', 'pan-302'],
+        'pan-304': ['pan-301', 'pan-302'], 'pan-305': ['pan-303', 'pan-304'], 'pan-306': ['pan-305'] });
+    expect(state.machines.get('shelf-mini')?.status).toBe('offline');
+    expect(state.attempts.get(attemptKey('pan-303', 'pan-303-1'))?.status).toBe('expired');
+    expect(state.attempts.get(attemptKey('pan-303', 'pan-303-2'))?.status).toBe('completed');
+    expect([...completed].sort()).toEqual(['pan-301', 'pan-302', 'pan-303', 'pan-304', 'pan-305', 'pan-306']);
     expect([...state.tasks.values()].every(t => t.status === 'completed')).toBe(true);
-    expect(state.agents.get(agentKey('laptop', 'review'))?.workerState).toBe('exhausted');
-    expect(state.approvals.get('contract-change')?.resolution?.decision).toBe('approved');
-    expect(state.usage.get(agentKey('laptop', 'review'))?.[0].source).toBe('simulated');
+    expect(state.agents.get(agentKey('attic-laptop', 'import-reviewer'))?.workerState).toBe('exhausted');
+    expect(state.approvals.get('recipe-import-format')?.resolution?.decision).toBe('approved');
+    expect(state.usage.get(agentKey('attic-laptop', 'import-reviewer'))?.[0].source).toBe('simulated');
     // Independently counted from the six-task story: two online machines, five idle survivors,
-    // two offline VM agents, no pending work or approvals, and nine handoff/controller messages.
+    // two offline shelf-mini agents, no pending work or approvals, and nine handoff/controller messages.
     expect(views.kpis.machines).toEqual({ online: 2, offline: 1, unknown: 0 });
     expect(views.kpis.agents).toEqual({ idle: 5, initializing: 0, busy: 0, 'awaiting approval': 0,
       blocked: 0, stalled: 0, failed: 0, offline: 2 });
@@ -479,9 +479,9 @@ describe('replay bar and route strip', () => {
     expect(said()).toBe(before);
     click('[data-incident="57"]');
     expect(source.cursor()).toBe(57);
-    expect(said()).toMatch(/^Error: Machine relay-vm offline\. Event 57 of 105, \+00:\d\d\.\d$/);
+    expect(said()).toMatch(/^Error: Machine shelf-mini offline\. Event 57 of 105, \+00:\d\d\.\d$/);
     press(']');
-    expect(said()).toMatch(/^Warning: Approval requested for task review\. Event 59 of 105, /);
+    expect(said()).toMatch(/^Warning: Approval requested for task pan-304\. Event 59 of 105, /);
     click('[data-action=toggle]');
     clock.advance(10 ** 6); fixture.detectChanges();
     expect(said()).toMatch(/^Replay ended\. Event 105 of 105, /);

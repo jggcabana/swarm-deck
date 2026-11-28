@@ -25,9 +25,9 @@ describe('replay incident selector', () => {
       label: 'Controller den-controller exhausted, event 115', timestamp: load('fleet.json')[114].timestamp });
     const synthetic = selectIncidents(load('scenario.json'));
     expect(synthetic.map(i => i.label)).toEqual([
-      'Machine relay-vm offline, event 57', 'Approval requested for task review, event 59',
-      'Task delivery lease expired, event 61',
-      'Agent review exhausted, event 75', 'Agent qa stalled, event 91']);
+      'Machine shelf-mini offline, event 57', 'Approval requested for task pan-304, event 59',
+      'Task pan-303 lease expired, event 61',
+      'Agent import-reviewer exhausted, event 75', 'Agent recipe-tester stalled, event 91']);
     expect(synthetic.map(i => i.tone)).toEqual(['error', 'warning', 'warning', 'error', 'warning']);
   });
 
@@ -46,9 +46,9 @@ describe('replay incident selector', () => {
     const events = load('scenario.json');
     const last = events.at(-1)!;
     const violation = { ...last, eventId: 'violation-1', sequence: last.sequence + 1, eventType: 'PolicyViolationDetected',
-      machineId: null, agentId: null, taskId: 'package', attemptId: null,
+      machineId: null, agentId: null, taskId: 'pan-306', attemptId: null,
       payload: { ruleId: 'no-force-push', summary: 'Synthetic force push blocked', severity: 'high' } } as RelayEvent;
-    expect(selectIncidents([...events, violation]).at(-1)?.label).toBe('Policy violation no-force-push on task package, event 106');
+    expect(selectIncidents([...events, violation]).at(-1)?.label).toBe('Policy violation no-force-push on task pan-306, event 106');
     expect(brief(events, { heartbeatTimeoutMs: 30000, stallTimeoutMs: 60000, usageStaleMs: 60000 }))
       .toEqual(['57 offline', '59 approval', '61 lease-expired', '75 exhausted']);
   });

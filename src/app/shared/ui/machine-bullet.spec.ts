@@ -18,7 +18,7 @@ describe('MachineBullet', () => {
   });
 
   it('derives a short line code from the name', () => {
-    expect(bulletCode('Synthetic laptop')).toBe('L');
+    expect(bulletCode('attic-laptop')).toBe('L');
     expect(bulletCode('relay-vm')).toBe('V');
     expect(bulletCode('machine_103')).toBe('03');
     expect(bulletCode(undefined)).toBe('');
