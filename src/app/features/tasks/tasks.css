@@ -13,7 +13,7 @@ input[type=search] { min-inline-size: 0; max-inline-size: 100%; padding: var(--s
 table { border-collapse: collapse; width: 100%; text-align: start; }
 caption { text-align: start; padding-block-end: var(--space-3); color: var(--ink-2); }
 th, td { text-align: start; padding: var(--space-2); border-block-end: 1px solid var(--hairline); vertical-align: top; }
-tbody tr { height: var(--row); }
+tr { height: var(--row); }
 thead button { justify-content: start; padding-inline: var(--space-2); }
 /* Progress is right-aligned and Lease expires left-aligned: a gutter keeps the two headings apart. */
 th.numeric + th, td.numeric + td { padding-inline-start: var(--space-5); }

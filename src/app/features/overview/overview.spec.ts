@@ -105,7 +105,7 @@ describe('Overview operator board', () => {
     expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#146', '#145', '#144', '#141', '#138']);
     expect(q('.recent a').getAttribute('href')).toContain('at=146');
     expect(q('.recent a').getAttribute('aria-label')).toBe('Show event 146 in Events');
-    expect(host.querySelectorAll('.recent li')[2].textContent!.replace(/\s+/g, ' ').trim()).toBe('#144 Message acknowledged · 3 events from #142');
+    expect(host.querySelectorAll('.recent li span')[2].textContent!.replace(/\s+/g, ' ').trim()).toBe('Message acknowledged · 3 events from #142');
     expect(host.querySelectorAll('.recent li')[1].textContent).toContain('Message sent · To commander: Relay restart check');
     expect(q('.recent').textContent).not.toContain('commander commander');
     const summary = q('[data-run-summary]');

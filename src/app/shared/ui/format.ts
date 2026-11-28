@@ -10,9 +10,11 @@ export function orUnknown(value: string | number | null | undefined): string {
     ? UNKNOWN : String(value);
 }
 
-/** The first characters of an opaque ID; callers put the full ID in the title. */
+/** The first characters of an opaque ID (after a readable prefix such as "subagent-"); callers put the full ID in the title. */
 export function shortId(id: string | null | undefined, length = 8): string {
   if (!id) return UNKNOWN;
+  const prefixed = /^([a-z][a-z-]*-)([0-9a-f]{32})$/i.exec(id);
+  if (prefixed) return `${prefixed[1]}${prefixed[2].slice(0, length)}`;
   const opaque = /^(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})$/i.test(id) || /^[^\p{L}\p{N}_]{21,}$/u.test(id);
   return opaque ? [...id].slice(0, length).join('') : id;
 }

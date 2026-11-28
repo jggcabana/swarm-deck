@@ -5,7 +5,7 @@ import { DeckState } from '../../app.state';
 import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { eventWord } from '../../shared/ui/event-words';
-import { replayOffset, usagePercent } from '../../shared/ui/format';
+import { replayOffset, shortId, usagePercent } from '../../shared/ui/format';
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { ReplayAddress } from '../../shared/ui/replay-address';
@@ -57,7 +57,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
                     @for (slot of agent.slots; track slot.leaseId) {
                       <li><a [href]="slot.href">{{ slot.label }}</a>
                         <ul>@for (sub of slot.subagents; track sub.subagentId) {
-                          <li><span class="data">{{ sub.subagentId }}</span> · {{ sub.runtime }} · <app-status-label [state]="sub.state" /></li>
+                          <li><span class="data" [title]="sub.subagentId">{{ short(sub.subagentId) }}</span> · {{ sub.runtime }} · <app-status-label [state]="sub.state" /></li>
                         }</ul>
                       </li>
                     }
@@ -65,7 +65,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
                 </div>
                 <div class="usage">
                   <div class="usage-meter"><app-meter [value]="agent.usage.windowPercent" [window]="true" [label]="agent.id + ' usage window percent'" />
-                    <span>· {{ agent.usage.source }} · {{ agent.usage.freshness }}</span></div>
+                    <span> · {{ agent.usage.source }} · {{ agent.usage.freshness }}</span></div>
                   <span>Resets {{ agent.usage.resetsAt ?? 'unknown' }} · New leases {{ agent.newLeases }}</span>
                 </div>
                 @if (agent.effective.conflict) { <p class="warning notice">{{ agent.effective.conflict }}</p> }
@@ -126,6 +126,7 @@ export class Fleet {
   protected readonly age = heartbeatAge;
   protected readonly percent = usagePercent;
   protected readonly word = eventWord;
+  protected readonly short = shortId;
   protected readonly offset = replayOffset;
   protected plural(n: number, one: string, many: string): string { return `${n} ${n === 1 ? one : many}`; }
 }

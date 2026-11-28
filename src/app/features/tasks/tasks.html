@@ -59,6 +59,8 @@
           <section class="approval"><p>{{ approval.request?.summary }} · {{ approval.request?.category }}</p><p>{{ approval.request?.impact }}</p>
             <p>{{ approval.request?.simulated ? 'Simulated approval' : 'Recorded approval' }}: {{ approval.resolution?.decision ?? 'pending' }}</p></section>
         } @empty { <p>No approvals recorded.</p> }
+        <!-- One line, never both: none recorded, or every recorded approval resolved. -->
+        @if (work.approvals.length && !hasPending(work)) { <p>No pending approvals.</p> }
         <h3>Attempt history</h3>
         <ol class="route">
           @for (attempt of attempts(); track attempt.id) {

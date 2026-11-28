@@ -16,6 +16,8 @@ describe('shared formatters', () => {
     expect(shortId('')).toBe('unknown');
     expect(shortId('exhaust-1')).toBe('exhaust-1');
     expect(shortId('0123456789abcdef0123456789abcdef')).toBe('01234567');
+    // A readable prefix stays; only the opaque tail shortens.
+    expect(shortId('subagent-f565d6e6f8274de89c9d143df1c59420')).toBe('subagent-f565d6e6');
     expect(usagePercent(0.062)).toBe('0.06 %');
     expect(sentence('Already complete.')).toBe('Already complete.');
     expect(identity('commander', 'commander')).toBe('commander');
