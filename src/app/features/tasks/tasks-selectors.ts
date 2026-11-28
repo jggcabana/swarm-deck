@@ -1,4 +1,5 @@
 import { compareUtcTimestamps } from '../../core/events/validate-event';
+import { ProjectionState } from '../../core/projections/state';
 import { effectiveStatus } from '../../shared/ui/effective-status';
 import { DeckViews } from '../../shared/ui/view-selectors';
 
@@ -23,13 +24,14 @@ export function selectAttempts(task: TaskView) {
 }
 
 /** One row per task. Ownership is current AND live; historical attempt pointers do not hold leases. */
-export function selectTaskRows(tasks: DeckViews['tasks'], machines: DeckViews['machines']) {
+export function selectTaskRows(tasks: DeckViews['tasks'], machines: DeckViews['machines'], rejections: ProjectionState['rejectedResults'] = []) {
   return tasks.map(task => {
     const holder = task.attempts.find(a => a.current && ['leased', 'running'].includes(a.status));
     const machine = machines.find(m => m.id === holder?.machineId);
     const controller = machine?.agents.find(a => a.id === holder?.agentId);
     const effective = controller ? effectiveStatus(controller.status, controller.workerState, controller.usage) : null;
-    const rejected = new Set(task.attempts.flatMap(a => a.events.filter(e => e.eventType === 'ResultRejected').map(e => e.eventId))).size;
+    const rejected = new Set([...task.attempts.flatMap(a => a.events.filter(e => e.eventType === 'ResultRejected')),
+      ...rejections.filter(e => e.taskId === task.id)].map(e => e.eventId)).size;
     const group = ['failed', 'blocked', 'awaiting approval'].includes(task.status) || task.poisonAttempts !== undefined ? 0
       : ['leased', 'running'].includes(task.status) ? 1 : task.status === 'queued' ? 2 : task.status === 'completed' ? 3 : 4;
     return { ...task, holder, machine, effective, rejected, group,
@@ -42,9 +44,9 @@ export function selectTaskRows(tasks: DeckViews['tasks'], machines: DeckViews['m
 }
 
 /** Pure filtering, counts and stable sorting within fixed service-status groups. Unknown values sort last. */
-export function selectTaskGroups(tasks: DeckViews['tasks'], machines: DeckViews['machines'], query: TaskQuery) {
+export function selectTaskGroups(tasks: DeckViews['tasks'], machines: DeckViews['machines'], query: TaskQuery, rejections: ProjectionState['rejectedResults'] = []) {
   const search = query.search.trim().toLowerCase();
-  const matched = selectTaskRows(tasks, machines).filter(t => (!query.approvals || t.pending) &&
+  const matched = selectTaskRows(tasks, machines, rejections).filter(t => (!query.approvals || t.pending) &&
     [t.id, t.title, t.boardRef].some(value => value?.toLowerCase().includes(search)));
   const counts = Object.fromEntries(TASK_STATUSES.map(status => [status, matched.filter(t => t.status === status).length]));
   const rows = matched.filter(t => query.status === 'all' || t.status === query.status);

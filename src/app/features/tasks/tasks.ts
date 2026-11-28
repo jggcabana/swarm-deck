@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DeckState } from '../../app.state';
 import { RelayEvent } from '../../core/events/event';
+import { ProjectionState } from '../../core/projections/state';
 import { ReplayTime } from '../../shared/ui/data-text';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { leaseExpiry, shortId } from '../../shared/ui/format';
@@ -18,6 +19,7 @@ import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, TASK_STATUSES, Ta
 export class Tasks {
   readonly tasks = input.required<DeckViews['tasks']>();
   readonly machines = input<DeckViews['machines']>([]);
+  readonly rejections = input<ProjectionState['rejectedResults']>([]);
   readonly now = input<string | null>(null);
   readonly origin = input<string | null>(null);
   readonly task = input<string | null>(null);
@@ -31,9 +33,11 @@ export class Tasks {
     { key: 'task', label: 'Task' }, { key: 'board', label: 'Board item' }, { key: 'holder', label: 'Lease holder' },
     { key: 'status', label: 'Status' }, { key: 'progress', label: 'Progress' }, { key: 'expiry', label: 'Lease expires' }, { key: 'attempts', label: 'Attempts' },
   ];
-  protected readonly grouped = computed(() => selectTaskGroups(this.tasks(), this.machines(), this.query()));
+  protected readonly grouped = computed(() => selectTaskGroups(this.tasks(), this.machines(), this.query(), this.rejections()));
   protected readonly selected = computed(() => this.tasks().find(t => t.id === this.task()));
   protected readonly attempts = computed(() => this.selected() ? selectAttempts(this.selected()!) : []);
+  protected readonly unmatched = computed(() => this.rejections().filter(e => e.taskId === this.task() &&
+    !this.selected()?.attempts.some(a => a.id === e.attemptId)));
   protected readonly short = shortId;
   protected readonly word = describeStatus;
   protected update(patch: Partial<typeof DEFAULT_TASK_QUERY>): void { this.query.update(query => ({ ...query, ...patch })); }
@@ -58,6 +62,7 @@ export class Tasks {
 @Component({ selector: 'app-task-board-page', imports: [Tasks],
   template: `<app-tasks [tasks]="deck.views().tasks" [machines]="deck.views().machines" [now]="deck.source()?.projection()?.asOf ?? null"
     [origin]="deck.source()?.origin ?? null" [task]="params()?.get('task') ?? null" [filter]="params()?.get('status') ?? 'all'"
+    [rejections]="deck.source()?.projection()?.rejectedResults ?? []"
     [closed]="deck.source()?.connection() === 'closed'" (picked)="select($event)" (replayed)="deck.source()?.seek($event)" />` })
 export class TaskBoardPage {
   protected readonly deck = inject(DeckState);

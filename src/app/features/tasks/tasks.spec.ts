@@ -67,6 +67,9 @@ describe('Tasks board', () => {
     expect(q('[data-attempt=delivery-1] [data-late=true]').textContent).toContain('Late telemetry: no authority');
     expect(q('[data-attempt=delivery-1] [data-late=true]').textContent).toContain('stale-attempt');
     expect(q('[data-attempt=delivery-2]').textContent).toContain('synthetic delivery verification');
+    fixture.componentRef.setInput('rejections', [{ ...work.attempts[0].events.at(-1), eventId: 'unknown-result', attemptId: 'missing' }]); fixture.detectChanges();
+    expect(q('[data-unmatched=missing]').textContent).toContain('not recorded. Late telemetry: no authority.');
+    expect(q('[data-task=delivery]').textContent).toContain('2 late results rejected');
     fixture.componentRef.setInput('task', 'qa'); fixture.detectChanges();
     expect(q('app-inspector h3').textContent).toBe('Dependencies');
     expect(q('app-inspector a[href*="task=delivery"]')).not.toBeNull();

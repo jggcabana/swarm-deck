@@ -70,6 +70,9 @@ describe('Tasks selectors', () => {
     expect(selectTaskRows([work], [])[0].rejected).toBe(1);
     const history = selectAttempts(work);
     expect(history[0].events[1]).toMatchObject({ late: true, event: { payload: { code } } });
+    const orphan = { ...event(6, 'ResultRejected', { code, summary: 'Unknown attempt' }), attemptId: 'missing' } as typeof old.events[number];
+    const rejections = [old.events[1], orphan] as Parameters<typeof selectTaskRows>[2];
+    expect(selectTaskRows([work], [], rejections)[0].rejected).toBe(2);
     expect(history[1].events.every(e => !e.late)).toBe(true);
     old.events.push(event(5, 'TaskCompleted', { summary: 'Late', verification: [{ command: 'build', status: 'PASS' }] }));
     expect(selectAttempts(work)[0].events[2]).toMatchObject({ late: true, verification: [{ command: 'build', status: 'PASS' }] });

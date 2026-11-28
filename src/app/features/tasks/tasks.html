@@ -79,6 +79,10 @@
             </li>
           } @empty { <li>No attempts recorded.</li> }
         </ol>
+        @for (result of unmatched(); track result.eventId) {
+          <p class="warning" [attr.data-unmatched]="result.attemptId">Attempt <span class="data" [title]="result.attemptId">{{ short(result.attemptId) }}</span> not recorded. Late telemetry: no authority. {{ detail(result) }}
+            <button class="button button-quiet data" [disabled]="closed()" (click)="replayed.emit(result.sequence)">#{{ result.sequence }}<span class="visually-hidden"> Replay to here</span></button></p>
+        }
       } @else { <app-empty-state message="This task has not been replayed at the current position. Close the inspector or advance the replay." /> }
     </app-inspector>
   }
