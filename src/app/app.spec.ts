@@ -8,8 +8,8 @@ import { deckRouting } from './app.config';
 import { DeckState, parseAt, scenarioHref } from './app.state';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 
-const VIEWS = { overview: 'app-overview', fleet: 'app-fleet', tasks: 'app-tasks', inbox: 'app-communications',
-  usage: 'app-empty-state', events: 'app-communications' } as const;
+const VIEWS = { overview: 'app-overview', fleet: 'app-fleet', tasks: 'app-tasks', inbox: 'app-inbox',
+  usage: 'app-empty-state', events: 'app-events' } as const;
 let file = 'scenario.json';
 
 async function shell(url = '/overview') {
@@ -133,8 +133,8 @@ describe('SwarmDeck shell', () => {
     expect(q('[data-action=toggle]').textContent!.trim()).toBe('Play');
     await act('[data-action=step]');
     expect(source.cursor()).toBe(1);
-    expect(q('main').textContent).toContain('MachineRegistered');
-    expect(q('main').textContent).not.toContain('No communications match');
+    expect(q('main').textContent).toContain('Machine registered');
+    expect(q('main').textContent).not.toContain('No events replayed yet');
     while (source.playback() !== 'ended') source.step();
     await fixture.whenStable();
     // Story expectations are independently counted, not recomputed with the same selector.
@@ -144,7 +144,7 @@ describe('SwarmDeck shell', () => {
     expect([kpis.tasks.completed, kpis.tasks.queued, kpis.pendingApprovals, kpis.messages]).toEqual([6, 0, 0, 9]);
     expect(kpis.utilization.label).toBe('0/5');
     expect(q('main').textContent).toContain('Controller finished: six tasks complete');
-    expect(q('main').textContent).toContain('TaskLeaseExpired');
+    expect(q('main').textContent).toContain('Lease expired');
     expect(q('[data-route=events]').textContent).toBe('Events');
     expect(q('[data-route=fleet]').textContent).toBe('Fleet, 3 machines');
     expect(q('[data-count=fleet]').hasAttribute('data-alert')).toBe(false);
