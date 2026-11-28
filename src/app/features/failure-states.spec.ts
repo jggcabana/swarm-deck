@@ -61,7 +61,6 @@ describe('failure and approval presentation', () => {
     const machines = fleet(views);
     const work = tasks(views);
     const feed = TestBed.createComponent(Events);
-    feed.componentRef.setInput('machines', views.machines);
     feed.componentRef.setInput('events', []);
     feed.detectChanges();
     expect(machines.nativeElement.textContent).toContain('No machines have registered yet');

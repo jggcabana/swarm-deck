@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { Events } from './events';
+import { DeckState } from '../../app.state';
+import { Events, EventsPage } from './events';
 import { sample } from './events-fixtures';
 
 function render(events = [sample(1)], cursor = 1) {
@@ -9,6 +10,17 @@ function render(events = [sample(1)], cursor = 1) {
   return { fixture, component: fixture.componentInstance, element: fixture.nativeElement as HTMLElement };
 }
 describe('Events surface', () => {
+  it('connects Replay to here to the shared DeckState source', () => {
+    const seek = vi.fn();
+    TestBed.configureTestingModule({ providers: [{ provide: DeckState, useValue: {
+      source: () => ({ projection: () => ({ timeline: [sample(1)] }), origin: '2026-01-01T00:00:00Z', seek }),
+      views: () => ({ controller: { sequence: 1 } }),
+    } }] });
+    const fixture = TestBed.createComponent(EventsPage); fixture.detectChanges();
+    const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')];
+    buttons.find(button => button.textContent?.startsWith('Replay to here'))!.click();
+    expect(seek).toHaveBeenCalledWith(1);
+  });
   it('migrates machine/controller filtering and holds scroll when follow is off, then resumes following', () => {
     const { fixture, component, element } = render([sample(1), sample(2, { machineId: 'beta', agentId: 'b' }), sample(3, { agentId: 'b' })]);
     const timeline = element.querySelector<HTMLElement>('.timeline')!;

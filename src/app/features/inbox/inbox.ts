@@ -70,7 +70,9 @@ export class Inbox {
   protected count(tab: InboxTab): number { return inboxTab(this.rows(), tab).length; }
   protected emptyMessage(): string {
     return !this.rows().length ? 'No messages yet. Controllers report here when they pick up work or need an answer.' :
-      this.tab() === 'Unacknowledged' ? 'Every message has been acknowledged.' : 'No questions have been replayed yet.';
+      this.tab() === 'Unacknowledged' ? (this.rows().some(row => row.acknowledged === null)
+        ? 'No confirmed unacknowledged messages. Some acknowledgement states are unknown.' : 'Every message has been acknowledged.') :
+        'No questions have been replayed yet.';
   }
   protected showEvent(at: number): void { void this.router.navigate(['/events'], { queryParams: { at } }); }
   protected tabKey(event: KeyboardEvent, name: InboxTab): void {

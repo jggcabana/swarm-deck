@@ -7,7 +7,8 @@ export function selectInbox(state: ProjectionState) {
     const message = receipt.message;
     const acknowledgements = state.acknowledgements.filter(ack => receipt.acknowledgements.some(observed =>
       ack.payload.messageId === message.payload.messageId && observed.recipientId === ack.payload.recipientId && observed.acknowledgedAt === ack.timestamp));
-    const taskId = message.payload.taskId ?? message.taskId;
+    const taskId = message.payload.taskId ?? message.taskId ??
+      [...state.tasks.values()].find(task => !!message.payload.boardRef && task.boardRef === message.payload.boardRef)?.id;
     const boardRef = message.payload.boardRef ?? (taskId ? state.tasks.get(taskId)?.boardRef : undefined);
     const ack = acknowledgements.at(-1);
     return { ...receipt, acknowledgements, type: message.payload.type ?? 'STATUS',

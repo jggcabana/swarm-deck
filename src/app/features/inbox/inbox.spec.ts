@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
 import { emptyProjection } from '../../core/projections/state';
 import { Inbox } from './inbox';
-import { inboxFixture } from './inbox-selectors.spec';
+import { sample } from '../events/events-fixtures';
+import { inboxFixture } from './inbox-fixtures';
 
 function render(state = inboxFixture()) {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
@@ -37,7 +38,14 @@ describe('Inbox surface', () => {
     const { fixture, component, element } = render();
     component.tab.set('Questions'); fixture.detectChanges();
     expect(element.querySelector('article')).not.toBeNull();
-    fixture.componentRef.setInput('projection', { ...inboxFixture(), messages: [] }); fixture.detectChanges();
+    const acked = inboxFixture();
+    acked.acknowledgements = [sample(2, { eventType: 'MessageAcknowledged', payload: { messageId: 'message', recipientId: 'commander' } }) as typeof acked.acknowledgements[number]];
+    fixture.componentRef.setInput('projection', acked); component.tab.set('Unacknowledged'); fixture.detectChanges();
+    expect(element.textContent).toContain('Every message has been acknowledged.');
+    component.tab.set('All'); fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.summary')!.click(); fixture.detectChanges();
+    expect(element.querySelector('.detail')?.textContent).toContain('Acked by commander · #2');
+    fixture.componentRef.setInput('projection', { ...acked, messages: [] }); fixture.detectChanges();
     expect(element.querySelector('article')).toBeNull();
   });
   it('holds list scroll with Follow new messages off and resumes at the tail', () => {

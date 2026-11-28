@@ -1,14 +1,7 @@
-import { emptyProjection } from '../../core/projections/state';
+import { inboxFixture } from './inbox-fixtures';
 import { sample } from '../events/events-fixtures';
 import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
 
-export function inboxFixture() {
-  const state = emptyProjection();
-  state.messages = [sample(1, { eventType: 'AgentMessageSent', taskId: null, payload: { messageId: 'message',
-    recipientType: 'commander', recipientId: 'commander', senderId: 'controller-a', type: 'QUESTION',
-    summary: 'May this synthetic task proceed?', taskId: 'delivery', boardRef: 'DCK-DEMO' } }) as typeof state.messages[number]];
-  return state;
-}
 describe('Inbox selectors', () => {
   it('counts All, Questions and Unacknowledged from messageReceipts', () => {
     const rows = selectInbox(inboxFixture());
