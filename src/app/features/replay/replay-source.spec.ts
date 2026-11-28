@@ -8,6 +8,10 @@ import { ReplayClock, TransportSnapshot } from '../../core/transports/event-tran
 import { ReplayControls } from './replay-controls';
 import { ReplaySource } from './replay-source';
 import { loadScenario, parseScenario } from './scenario';
+import { selectIncidents } from './incidents';
+import { clusterStops, UNMEASURED_WIDTH } from './route-strip';
+import { STATUS_MARKS } from '../../shared/ui/status-label';
+import { replayOffset } from '../../shared/ui/format';
 
 class FakeClock implements ReplayClock {
   time = 0;
@@ -294,28 +298,291 @@ describe('deterministic replay transport', () => {
   });
 });
 
-describe('replay header and controls', () => {
-  it('shows state and source and operates the replay using accessible buttons', async () => {
+describe('replay seek', () => {
+  const recorded = (file: string) => parseScenario(JSON.parse(readFileSync(`public/demo/${file}`, 'utf8')));
+
+  it.each(['fleet.json', 'recovery.json', 'scenario.json'])('seek(n) equals stepping n times, for every n in %s', file => {
+    // The comparator inspects Map entries, so a wrong lease or status inside a Map fails the deep equality.
+    expect(new Map([['a', { status: 'busy' }]])).not.toEqual(new Map([['a', { status: 'idle' }]]));
+    const stepped = new ReplaySource(recorded(file));
+    const expected = [{ state: stepped.projection(), snapshot: stepped.snapshot(), playback: stepped.playback() }];
+    while (stepped.playback() !== 'ended') {
+      stepped.step();
+      expected.push({ state: stepped.projection(), snapshot: stepped.snapshot(), playback: stepped.playback() });
+    }
+    expect(expected).toHaveLength(stepped.total + 1);
+    const sought = new ReplaySource(recorded(file));
+    // Descending order proves each seek rebuilds from the initial position, not from the last one.
+    for (let n = stepped.total; n >= 0; n--) {
+      sought.seek(n);
+      expect(sought.cursor()).toBe(n);
+      expect(sought.playback()).toBe(expected[n].playback);
+      expect(sought.projection()).toEqual(expected[n].state);
+      expect(sought.snapshot()).toEqual(expected[n].snapshot);
+    }
+    sought.seek(40);
+    stepped.reset();
+    for (let n = 0; n < 41; n++) stepped.step();
+    sought.step();
+    expect(sought.projection()).toEqual(stepped.projection());
+  });
+
+  it('pauses playback, notifies observers with reset(snapshot) and resumes from the new cursor', () => {
+    const clock = new FakeClock();
+    const source = new ReplaySource(timingScenario(), clock);
+    const received: number[] = [];
+    const resets: TransportSnapshot[] = [];
+    source.subscribe(0, { next: event => received.push(event.sequence), reset: snapshot => resets.push(snapshot) });
+    source.play(); clock.advance(0);
+    expect(received).toEqual([1, 2, 3]);
+    source.seek(5);
+    expect(source.playback()).toBe('paused');
+    expect(clock.jobs.size).toBe(0);
+    expect(resets.map(r => r.watermark)).toEqual([5]);
+    expect(resets[0].state).toEqual(source.snapshot().state);
+    source.step();
+    expect(received.at(-1)).toBe(6);
+    source.seek(source.total);
+    expect(source.playback()).toBe('ended');
+    source.play(); clock.advance(10000);
+    expect(clock.jobs.size).toBe(0);
+    expect(source.cursor()).toBe(source.total);
+  });
+
+  it('rejects non-integer and out-of-range cursors without changing state, and ignores a closed replay', () => {
+    const source = new ReplaySource(scenario());
+    source.seek(3);
+    const before = source.snapshot();
+    for (const cursor of [-1, source.total + 1, 1.5, NaN, Infinity]) expect(() => source.seek(cursor)).toThrow(RangeError);
+    expect(source.snapshot()).toEqual(before);
+    source.close();
+    source.seek(0);
+    expect(source.cursor()).toBe(3);
+  });
+});
+
+describe('replay bar and route strip', () => {
+  async function bar(file = 'scenario.json') {
     await TestBed.configureTestingModule({ imports: [ReplayControls] }).compileComponents();
     const fixture = TestBed.createComponent(ReplayControls);
-    const source = new ReplaySource(scenario(), new FakeClock());
+    const clock = new FakeClock();
+    const data = parseScenario(JSON.parse(readFileSync(`public/demo/${file}`, 'utf8')));
+    const source = new ReplaySource(data, clock);
     fixture.componentRef.setInput('source', source);
+    fixture.componentRef.setInput('incidents', selectIncidents(data.events));
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    const click = (label: string): void => {
-      const button = [...element.querySelectorAll('button')].find(b => b.textContent?.trim() === label)!;
-      button.click(); fixture.detectChanges();
+    const q = <T extends HTMLElement = HTMLElement>(selector: string) => element.querySelector<T>(selector)!;
+    const all = (selector: string) => [...element.querySelectorAll<HTMLElement>(selector)];
+    const click = (selector: string): void => { q(selector).click(); fixture.detectChanges(); };
+    const press = (key: string, target: EventTarget = document.body, init: KeyboardEventInit = {}): KeyboardEvent => {
+      const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...init });
+      target.dispatchEvent(event); fixture.detectChanges();
+      return event;
     };
-    expect(element.querySelector('header')?.textContent).toContain('Synthetic fleet controller and three-machine recovery');
-    expect(element.querySelector('header')?.textContent).toContain('paused');
-    click('Play'); expect(source.playback()).toBe('playing');
-    expect(element.querySelector('header')?.textContent).toContain('playing');
-    click('Pause'); expect(source.playback()).toBe('paused');
-    click('Step'); expect(source.cursor()).toBe(1);
-    for (const speed of [2, 5, 1]) { click(`${speed}x`); expect(source.speed()).toBe(speed); }
-    click('Reset'); expect(source.cursor()).toBe(0);
-    finish(source); fixture.detectChanges();
-    expect(element.querySelector('header')?.textContent).toContain('ended');
+    const said = () => q('[data-announcer]').textContent!.trim();
+    return { fixture, clock, source, q, all, click, press, said };
+  }
+
+  it('plays and pauses from one toggle, steps both ways, resets, sets speed and replays from the start once ended', async () => {
+    const { fixture, source, q, click, press } = await bar();
+    const toggle = q<HTMLButtonElement>('[data-action=toggle]');
+    expect(toggle.textContent!.trim()).toBe('Play');
+    click('[data-action=toggle]');
+    expect(source.playback()).toBe('playing');
+    expect(toggle.textContent!.trim()).toBe('Pause');
+    expect(toggle.querySelector('app-icon')?.getAttribute('data-icon')).toBe('pause');
+    click('[data-action=toggle]');
+    expect(source.playback()).toBe('paused');
+    expect(q<HTMLButtonElement>('[data-action=back]').disabled).toBe(true);
+    click('[data-action=step]'); click('[data-action=step]');
+    expect(source.cursor()).toBe(2);
+    expect(q('[data-position]').textContent).toContain('Event 2 / 105');
+    const seek = vi.spyOn(source, 'seek');
+    click('[data-action=back]');
+    expect(seek).toHaveBeenCalledWith(1);
+    expect(source.cursor()).toBe(1);
+    for (const speed of [2, 5, 1]) {
+      click(`[data-speed="${speed}"]`);
+      expect(source.speed()).toBe(speed);
+      expect(q(`[data-speed="${speed}"]`).getAttribute('aria-pressed')).toBe('true');
+    }
+    click('[data-action=reset]');
+    expect(source.cursor()).toBe(0);
+    expect(q('[data-ended]')).toBeNull();
+    source.seek(source.total); fixture.detectChanges();
+    expect(q('[data-ended]').textContent).toBe('Ended');
+    expect([toggle.disabled, toggle.textContent!.trim(), q<HTMLButtonElement>('[data-action=step]').disabled])
+      .toEqual([false, 'Replay from start', true]);
+    click('[data-action=toggle]');
+    expect([source.cursor(), source.playback()]).toEqual([0, 'playing']);
+    source.seek(source.total); fixture.detectChanges();
+    press(' ');
+    expect([source.cursor(), source.playback()]).toEqual([0, 'playing']);
     fixture.destroy(); source.close();
+  });
+
+  it('announces politely on pause, seek and end, never per event while playing', async () => {
+    const { fixture, clock, source, q, click, press, said } = await bar();
+    expect(q('[data-announcer]').getAttribute('role')).toBe('status');
+    expect(said()).toBe('');
+    click('[data-action=toggle]');
+    clock.advance(5000); fixture.detectChanges();
+    expect(source.cursor()).toBeGreaterThan(3);
+    expect(said()).toBe('');
+    click('[data-action=toggle]');
+    expect(said()).toMatch(new RegExp(`^Paused\\. Event ${source.cursor()} of 105, \\+00:\\d\\d\\.\\d$`));
+    click('[data-action=step]');
+    expect(said()).toMatch(new RegExp(`^Event ${source.cursor()} of 105, `));
+    const before = said();
+    press('ArrowRight', q('[role=slider]'));
+    expect(said()).toBe(before);
+    click('[data-incident="56"]');
+    expect(source.cursor()).toBe(56);
+    expect(said()).toMatch(/^Error: Machine relay-vm offline\. Event 56 of 105, \+00:\d\d\.\d$/);
+    press(']');
+    expect(said()).toMatch(/^Warning: Approval requested for task review\. Event 59 of 105, /);
+    click('[data-action=toggle]');
+    clock.advance(10 ** 6); fixture.detectChanges();
+    expect(said()).toMatch(/^Replay ended\. Event 105 of 105, /);
+    fixture.destroy(); source.close();
+  });
+
+  it('takes Space, Left, Right, [ and ] outside fields, leaves Home to the page, and lists them in the shortcuts popover', async () => {
+    const { fixture, source, q, press } = await bar();
+    press(' ');
+    expect(source.playback()).toBe('playing');
+    expect(press(' ').defaultPrevented).toBe(true);
+    expect(source.playback()).toBe('paused');
+    press('ArrowRight'); press('ArrowRight'); press('ArrowRight');
+    expect(source.cursor()).toBe(3);
+    press('ArrowLeft');
+    expect(source.cursor()).toBe(2);
+    const field = document.createElement('input');
+    const select = document.createElement('select');
+    document.body.append(field, select);
+    for (const target of [field, select]) expect(press('ArrowRight', target).defaultPrevented).toBe(false);
+    field.remove(); select.remove();
+    press('ArrowRight', document.body, { ctrlKey: true });
+    press(' ', q('[data-action=step]'));
+    expect([source.cursor(), source.playback()]).toEqual([2, 'paused']);
+    // Synthetic incidents fall at #56, #59, #61, #72, #75 and #87.
+    const jumps = ([']', ']', '[', '[', '[', ']'] as const).map(key => (press(key), source.cursor()));
+    expect(jumps).toEqual([56, 59, 56, 56, 56, 59]);
+    expect(press('Home').defaultPrevented).toBe(false);
+    expect(source.cursor()).toBe(59);
+    expect(q('[data-action=shortcuts]').getAttribute('popovertarget')).toBe('replay-shortcuts');
+    expect(q('#replay-shortcuts').hasAttribute('popover')).toBe(true);
+    expect([...q('#replay-shortcuts').querySelectorAll('kbd')].map(k => k.textContent))
+      .toEqual(['Space', 'Left arrow', 'Right arrow', '[', ']']);
+    fixture.destroy(); source.close();
+  });
+
+  it('is a slider with arrows, Page Up, Page Down, Home and End', async () => {
+    const { fixture, source, q, press } = await bar();
+    const slider = q('[role=slider]');
+    const value = () => [slider.getAttribute('aria-valuenow'), slider.getAttribute('aria-valuetext')];
+    expect([slider.getAttribute('aria-valuemin'), slider.getAttribute('aria-valuemax'), slider.tabIndex]).toEqual(['0', '105', 0]);
+    expect(slider.getAttribute('aria-label')).toBe('Replay position');
+    expect(value()).toEqual(['0', 'Event 0 of 105, +00:00.0']);
+    const steps: [string, number][] = [['ArrowRight', 1], ['PageUp', 11], ['ArrowUp', 12], ['PageDown', 2], ['ArrowDown', 1],
+      ['ArrowLeft', 0], ['ArrowLeft', 0], ['End', 105], ['ArrowRight', 105], ['Home', 0]];
+    for (const [key, cursor] of steps) {
+      expect(press(key, slider).defaultPrevented).toBe(true);
+      expect(source.cursor()).toBe(cursor);
+      expect(value()[0]).toBe(String(cursor));
+    }
+    press('End', slider);
+    expect(source.playback()).toBe('ended');
+    expect(value()[1]).toBe(`Event 105 of 105, ${replayOffset(source.projection().asOf, source.origin)}`);
+    fixture.destroy(); source.close();
+  });
+
+  it('clusters stops that would sit closer than one 24 px target, by the measured strip width', () => {
+    const shape = (file: string, width: number) => clusterStops(selectIncidents(parseScenario(JSON.parse(
+      readFileSync(`public/demo/${file}`, 'utf8'))).events), file === 'fleet.json' ? 148 : 105, width)
+      .map(stop => `${stop.sequence}x${stop.items.length}`);
+    expect(shape('fleet.json', 1300)).toEqual(['65x3', '69x1', '117x1']);
+    expect(shape('fleet.json', 700)).toEqual(['65x4', '117x1']);
+    expect(shape('fleet.json', 0)).toEqual(shape('fleet.json', UNMEASURED_WIDTH));
+    expect(shape('scenario.json', 1300)).toEqual(['56x1', '59x1', '61x1', '72x1', '75x1', '87x1']);
+    expect(shape('scenario.json', 300)).toEqual(['56x3', '72x2', '87x1']);
+  });
+
+  it('draws the signature route: termini, passed and hollow stops, clusters with a list, and a next-stop caption', async () => {
+    const { fixture, source, q, all, click } = await bar('fleet.json');
+    const caption = () => q('[data-caption]').textContent!.trim();
+    expect(all('.terminus').map(t => t.textContent)).toEqual(['#1', '#148']);
+    expect(all('.terminus').every(t => t.classList.contains('data'))).toBe(true);
+    expect(caption()).toBe('Next stop #65 · Warning · Task work-1 lease expired');
+    const stops = all('[data-stop]') as HTMLButtonElement[];
+    expect(stops.map(s => [s.dataset['stop'], s.getAttribute('aria-label'), s.dataset['tone'], s.textContent!.trim()])).toEqual([
+      ['65', '4 incidents (Warning), events 65 to 69', 'warning', '4'],
+      ['117', 'Error: Controller synthetic-controller-fleet-one exhausted, event 117', 'error', '']]);
+    // Severity is a shape as well as a colour: the status-label diamond (warning) and square (error) sit in each stop.
+    expect(stops.map(s => s.querySelector('path')!.getAttribute('d'))).toEqual([STATUS_MARKS.warning, STATUS_MARKS.error]);
+    expect(q('[data-caption] path').getAttribute('d')).toBe(STATUS_MARKS.warning);
+    // The stops layer passes pointers to the slider; the stops and their lists take them back.
+    expect([q('ol.stops'), stops[0], q('#stop-65')].map(e => getComputedStyle(e).pointerEvents)).toEqual(['none', 'auto', 'auto']);
+    expect(stops[0].getAttribute('popovertarget')).toBe('stop-65');
+    expect(q('#stop-65').hasAttribute('popover')).toBe(true);
+    expect(all('#stop-65 [data-incident]').map(b => [b.dataset['incident'], b.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([
+      ['65', '#65 Warning: Task work-1 lease expired'], ['65', '#65 Warning: Controller synthetic-controller-fleet-one stalled'],
+      ['67', '#67 Warning: Task work-2 lease expired'], ['69', '#69 Warning: Task work-3 lease expired']]);
+    click('#stop-65 [data-incident="67"]');
+    expect([source.cursor(), source.playback()]).toEqual([67, 'paused']);
+    // Three of the group's four incidents are passed: it is partly passed, and says so.
+    expect(stops.map(s => s.dataset['passed'])).toEqual(['some', 'none']);
+    expect(stops[0].getAttribute('aria-label')).toBe('4 incidents (Warning), events 65 to 69, 3 of 4 passed');
+    expect(caption()).toBe('Last stop #67 · Warning · Task work-2 lease expired · +00:00.0 ago');
+    stops[1].dispatchEvent(new FocusEvent('focus')); fixture.detectChanges();
+    expect(caption()).toBe('#117 · Error · Controller synthetic-controller-fleet-one exhausted');
+    expect(q('[data-caption]').dataset['tone']).toBe('error');
+    stops[0].dispatchEvent(new Event('pointerenter')); fixture.detectChanges();
+    expect(caption()).toBe('#65 · Warning · Task work-1 lease expired, and 3 more');
+    stops[0].dispatchEvent(new Event('pointerleave')); fixture.detectChanges();
+    source.seek(100); fixture.detectChanges();
+    expect(caption()).toBe('Next stop #117 · Error · Controller synthetic-controller-fleet-one exhausted');
+    click('[data-stop="117"]');
+    expect([source.cursor(), stops.map(s => s.dataset['passed'])]).toEqual([117, ['all', 'all']]);
+    expect(caption()).toMatch(/^Last stop #117 · Error · Controller synthetic-controller-fleet-one exhausted · \+00:00\.0 ago$/);
+    // The cursor is placed by left (nothing translates a full-width box past the line), and the stops paint after it.
+    expect(parseFloat(q('.cursor').style.left)).toBeCloseTo(117 / 148 * 100, 3);
+    expect(all('[style*=translate]')).toEqual([]);
+    expect(q('[role=slider]').compareDocumentPosition(q('ol.stops')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fixture.destroy(); source.close();
+  });
+
+  it('turns single-key shortcuts (Space, [ and ]) off with a remembered switch; the arrows stay on', async () => {
+    localStorage.removeItem('swarm-deck.single-key-shortcuts');
+    const first = await bar();
+    const toggle = first.q<HTMLInputElement>('#replay-shortcuts input[role=switch][data-single-keys]');
+    expect([toggle.type, toggle.checked, toggle.parentElement!.textContent!.trim()]).toEqual(['checkbox', true, 'Single-key shortcuts']);
+    toggle.checked = false;
+    toggle.dispatchEvent(new Event('change'));
+    for (const key of [' ', ']', '[']) expect(first.press(key).defaultPrevented).toBe(false);
+    expect([first.source.cursor(), first.source.playback()]).toEqual([0, 'paused']);
+    first.press('ArrowRight');
+    expect(first.source.cursor()).toBe(1);
+    expect(localStorage.getItem('swarm-deck.single-key-shortcuts')).toBe('off');
+    first.fixture.destroy(); first.source.close();
+    TestBed.resetTestingModule();
+    const second = await bar();
+    expect(second.q<HTMLInputElement>('[data-single-keys]').checked).toBe(false);
+    second.fixture.destroy(); second.source.close();
+    localStorage.removeItem('swarm-deck.single-key-shortcuts');
+    TestBed.resetTestingModule();
+    const blocked = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    const third = await bar();
+    expect(third.q<HTMLInputElement>('[data-single-keys]').checked).toBe(true);
+    blocked.mockRestore();
+    // Coarse pointers hide the Keys button, so character keys then act only with focus inside the bar.
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    third.press(']');
+    expect(third.source.cursor()).toBe(0);
+    third.press(']', third.q('[data-action=step]'));
+    expect(third.source.cursor()).toBe(56);
+    vi.unstubAllGlobals();
+    third.fixture.destroy(); third.source.close();
   });
 });

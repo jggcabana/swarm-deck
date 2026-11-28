@@ -2,7 +2,8 @@ import { RelayEvent } from '../../core/events/event';
 import { compareUtcTimestamps, validateEvent } from '../../core/events/validate-event';
 
 export interface Scenario {
-  metadata: { label: string; synthetic: boolean };
+  /** `source` is provenance for recorded runs; it is read, never trusted for validation. */
+  metadata: { label: string; synthetic: boolean; source?: { commit?: unknown; eventCount?: unknown } };
   events: RelayEvent[];
 }
 

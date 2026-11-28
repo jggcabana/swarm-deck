@@ -1,47 +1,44 @@
-:host {
-  display: block;
-  min-height: 100dvh;
+:host { --masthead: 9.5rem; position: relative; display: block; min-block-size: 100dvh; }
+
+.skip { position: absolute; z-index: 10; inset-block-start: var(--space-2); inset-inline-start: var(--space-4);
+  padding: var(--space-2) var(--space-3); background: var(--panel); color: var(--ink); font-weight: var(--weight-semibold);
+  translate: 0 -200%; }
+.skip:focus { translate: none; }
+
+/* Band and replay bar are one sticky masthead, so provenance and position never scroll away. */
+.masthead { position: sticky; top: 0; z-index: 3; }
+
+.rail { position: fixed; inset-block: var(--masthead) 0; inset-inline-start: 0; inline-size: var(--rail); overflow-y: auto;
+  padding: var(--space-3) var(--space-2); border-inline-end: 1px solid var(--hairline); background: var(--ground); }
+.rail ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.rail a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2);
+  min-block-size: var(--row); padding: var(--space-1) var(--space-3); border-radius: var(--radius-control); color: var(--ink);
+  font-weight: var(--weight-semibold); text-decoration: none; transition: background-color var(--duration-fast) var(--ease-out); }
+.rail a:hover { background: var(--hairline); }
+.rail a.current { background: var(--ink); color: var(--panel); }
+/* Inventory counts are context in secondary ink; alert counts carry the warning tone and its diamond mark. */
+.count { color: var(--ink-2); font-size: var(--text-sm); font-weight: var(--weight-regular); }
+.count[data-alert] { display: inline-flex; align-items: center; gap: var(--space-1); color: var(--state-warning);
+  font-weight: var(--weight-semibold); }
+.count[data-alert]::before { content: ''; inline-size: 0.4375rem; block-size: 0.4375rem; background: currentColor; rotate: 45deg; }
+.current .count { color: inherit; }
+
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4);
+  border-block-end: 1px solid var(--hairline); background: var(--panel); }
+.notice p { margin: 0; color: var(--state-error); font-weight: var(--weight-semibold); }
+main { margin-inline-start: var(--rail); padding: var(--space-5); scroll-margin-block-start: var(--masthead); }
+main:focus-visible { outline-offset: -2px; }
+
+/* Short screens (and high zoom): the masthead scrolls with the page so content and the open menu stay reachable. */
+@media (max-height: 500px) {
+  .masthead { position: static; }
+  .rail { position: absolute; inset-block-end: auto; }
+  main { scroll-margin-block-start: 0; }
 }
 
-.shell-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.25rem 1.5rem;
-  border-bottom: 1px solid var(--border);
+@media (max-width: 767.98px) {
+  .rail { display: none; position: static; inline-size: auto; overflow: visible; border-inline-end: 0;
+    border-block-end: 1px solid var(--hairline); background: var(--panel); }
+  .masthead[data-open=true] .rail { display: block; }
+  main { margin-inline-start: 0; padding: var(--space-3); }
 }
-
-h1 {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 600;
-}
-
-.replay-label {
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--fg);
-  font-size: 1rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-app-replay-controls { flex-basis: 100%; }
-nav { display: flex; flex-wrap: wrap; gap: 1rem; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); }
-a { color: var(--running); padding: .4rem; }
-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-section { padding: 1.5rem; border-bottom: 1px solid var(--border); min-width: 0; }
-#overview, #tasks { grid-column: 1 / -1; }
-#topology { border-right: 1px solid var(--border); }
-:focus-visible { outline: 2px solid var(--running); outline-offset: 3px; }
-.skip { position: absolute; left: -10000px; }
-.skip:focus { left: 1rem; top: 1rem; background: var(--bg); }
-@media (max-width: 760px) {
-  main { grid-template-columns: minmax(0, 1fr); }
-  section { padding: 1rem; }
-  #topology { border-right: 0; }
-}
-nav.scenarios { padding: 0; border: 0; gap: .5rem; }
-nav.scenarios a[aria-current=page] { color: var(--fg); border: 1px solid var(--fg); }

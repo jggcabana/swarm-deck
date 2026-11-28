@@ -1,100 +1,251 @@
 import { readFileSync } from 'node:fs';
+import { Location, LocationStrategy } from '@angular/common';
+import { MOCK_PLATFORM_LOCATION_CONFIG } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { App } from './app';
+import { deckRouting } from './app.config';
+import { DeckState, parseAt, scenarioHref } from './app.state';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 
-describe('SwarmDeck views', () => {
+const VIEWS = { overview: 'app-overview', fleet: 'app-topology', tasks: 'app-tasks', inbox: 'app-communications',
+  usage: 'app-empty-state', events: 'app-communications' } as const;
+let file = 'scenario.json';
+
+async function shell(url = '/overview') {
+  const router = TestBed.inject(Router);
+  router.initialNavigation(); // as bootstrap does: it also starts listening for Back and Forward
+  await router.navigateByUrl(url);
+  const fixture = TestBed.createComponent(App);
+  await fixture.whenStable();
+  const element = fixture.nativeElement as HTMLElement;
+  const q = <T extends HTMLElement = HTMLElement>(selector: string) => element.querySelector<T>(selector)!;
+  const go = async (path: string) => { await router.navigateByUrl(path); await fixture.whenStable(); };
+  const act = async (selector: string) => { q(selector).click(); await fixture.whenStable(); };
+  return { fixture, element, q, go, act, deck: fixture.debugElement.injector.get(DeckState), location: TestBed.inject(Location) };
+}
+
+describe('SwarmDeck shell', () => {
   beforeEach(() => {
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(readFileSync('public/demo/scenario.json', 'utf8')));
+    file = 'scenario.json';
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(readFileSync(`public/demo/${file}`, 'utf8')));
+    TestBed.configureTestingModule({ providers: deckRouting });
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('loads the recorded fleet run by default and links every scenario', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
+  it('loads the recorded fleet run by default; the scenario select changes nothing until Load, which keeps the route', async () => {
+    const { fixture, element, q, go, location } = await shell('/fleet?at=4');
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/fleet.json');
-    const links = [...(fixture.nativeElement as HTMLElement).querySelectorAll('nav.scenarios a')];
-    expect(links.map(a => a.getAttribute('href'))).toEqual(['?scenario=fleet', '?scenario=recovery', '?scenario=synthetic']);
-    expect(links[0].getAttribute('aria-current')).toBe('page');
+    const select = element.querySelector<HTMLSelectElement>('form#scenario select#scenario-pick')!;
+    expect(q('label[for=scenario-pick]').textContent).toBe('Scenario');
+    expect([...select.options].map(o => [o.value, o.selected])).toEqual([['fleet', true], ['recovery', false], ['synthetic', false]]);
+    const load = q<HTMLButtonElement>('form#scenario button[type=submit]');
+    expect([load.textContent, load.disabled]).toEqual(['Load', true]);
+    const navigate = vi.spyOn(fixture.componentInstance, 'navigate').mockImplementation(() => undefined);
+    select.value = 'recovery';
+    select.dispatchEvent(new Event('change'));
+    await fixture.whenStable();
+    expect(navigate).not.toHaveBeenCalled();
+    expect([location.path(), load.disabled]).toEqual(['/fleet?at=4', false]);
+    load.click();
+    // Sequence numbers do not map between runs, so ?at= is dropped.
+    expect(navigate).toHaveBeenCalledWith('/?scenario=recovery#/fleet');
+    await go('/tasks');
+    expect([select.value, load.disabled]).toEqual(['fleet', true]);
+    expect(scenarioHref('synthetic', '/deck/', '')).toBe('/deck/?scenario=synthetic#/overview');
+    expect(scenarioHref('synthetic', '/', '/tasks?task=x&at=1e1')).toBe('/?scenario=synthetic#/tasks');
   });
 
-  it('loads a labeled replay, wires controls, and renders KPIs from the reducer selectors', async () => {
-    const fixture = TestBed.createComponent(App);
+  it('keeps ?scenario= in the search of every URL it writes, on load, navigation and position updates', async () => {
+    TestBed.configureTestingModule({ providers: [{ provide: MOCK_PLATFORM_LOCATION_CONFIG,
+      useValue: { startUrl: 'http://localhost/deck/?scenario=synthetic' } }] });
+    const { fixture, q, act } = await shell('/fleet');
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/scenario.json');
+    expect(TestBed.inject(LocationStrategy).prepareExternalUrl('/tasks?at=3')).toBe('/deck/?scenario=synthetic#/tasks?at=3');
+    await act('[data-action=step]');
+    expect(q('[data-route=tasks]').getAttribute('href')).toBe('/deck/?scenario=synthetic#/tasks?at=1');
+    expect(fixture.componentInstance.choice()).toBe('synthetic');
+  });
+
+  it('mounts each view on its hash route, marks the current rail item and labels every route SIMULATION / REPLAY once', async () => {
+    const { element, q, go, location } = await shell('/');
+    expect(location.path()).toBe('/overview');
+    for (const route of Object.keys(VIEWS) as (keyof typeof VIEWS)[]) {
+      await go(`/${route}`);
+      const plates = element.querySelectorAll('[data-mode-plate]');
+      expect(plates.length).toBe(1);
+      expect(plates[0].textContent).toBe('SIMULATION / REPLAY, Synthetic · 105 events');
+      expect(`${q('.band').textContent}${q('app-replay-controls').textContent}`.split('SIMULATION / REPLAY')).toHaveLength(2);
+      expect(q('main').querySelector(VIEWS[route])).not.toBeNull();
+      const current = [...element.querySelectorAll('nav[aria-label=Views] a[aria-current=page]')];
+      expect(current.map(a => [a.getAttribute('data-route'), a.classList.contains('current')])).toEqual([[route, true]]);
+      expect(document.title).toBe(`${route[0].toUpperCase()}${route.slice(1)} · SwarmDeck · SIMULATION / REPLAY`);
+    }
+    await go('/missing');
+    expect(location.path()).toBe('/overview');
+  });
+
+  it('seeks to ?at= on load and keeps the position in the hash query only while paused', async () => {
+    const { deck, q, act, location } = await shell('/tasks?at=40');
+    const source = deck.source()!;
+    expect([source.cursor(), source.playback()]).toEqual([40, 'paused']);
+    expect(location.path()).toBe('/tasks?at=40');
+    expect(q('[data-route=fleet]').getAttribute('href')).toBe('/#/fleet?at=40');
+    await act('[data-action=step]');
+    expect(location.path()).toBe('/tasks?at=41');
+    await act('[data-action=toggle]');
+    expect(location.path()).toBe('/tasks');
+    expect(q('[data-route=fleet]').getAttribute('href')).toBe('/#/fleet');
+    await act('[data-action=toggle]');
+    expect(location.path()).toBe(`/tasks?at=${source.cursor()}`);
+    await act('[data-action=reset]');
+    expect(location.path()).toBe('/tasks');
+    expect([parseAt('105', 105), parseAt('106', 105), parseAt('0', 105), parseAt('1e1', 105), parseAt('2.5', 105), parseAt(null, 105)])
+      .toEqual([105, null, null, null, null, null]);
+  });
+
+  it('keeps ?at= truthful through Back and seeks when an in-app link names another position', async () => {
+    const { fixture, deck, act, go, location } = await shell('/overview');
+    const source = deck.source()!;
+    source.seek(10);
     await fixture.whenStable();
-    const source = fixture.componentInstance.source()!;
-    const shell = fixture.nativeElement as HTMLElement;
-    expect(shell.querySelector('header .replay-label')?.textContent).toBe('SIMULATION / REPLAY');
-    expect(shell.querySelector('app-replay-controls')?.textContent).toContain(source.sourceLabel);
-    expect(shell.querySelector('app-replay-controls')?.textContent).toContain('paused');
-    const step = [...shell.querySelectorAll('button')].find(b => b.textContent?.trim() === 'Step')!;
-    step.click(); fixture.detectChanges();
+    await act('[data-route=fleet]');
+    expect(location.path()).toBe('/fleet?at=10');
+    source.seek(20);
+    await fixture.whenStable();
+    expect(location.path()).toBe('/fleet?at=20');
+    location.back();
+    // Back restores the older URL (at=10); the deck keeps its position and the URL is rewritten to match it.
+    await vi.waitFor(() => expect([location.path(), source.cursor()]).toEqual(['/overview?at=20', 20]));
+    await go('/tasks?at=30');
+    expect([location.path(), source.cursor(), source.playback()]).toEqual(['/tasks?at=30', 30, 'paused']);
+  });
+
+  it('ignores an out-of-range ?at= and removes it from the URL', async () => {
+    const { deck, location } = await shell('/fleet?at=999');
+    expect(deck.source()!.cursor()).toBe(0);
+    expect(location.path()).toBe('/fleet');
+  });
+
+  it('loads a labeled replay, wires controls, and renders KPIs and rail counts from the reducer selectors', async () => {
+    const { fixture, q, go, act, deck } = await shell('/events');
+    const source = deck.source()!;
+    expect(q('[data-action=toggle]').textContent!.trim()).toBe('Play');
+    await act('[data-action=step]');
     expect(source.cursor()).toBe(1);
-    expect(shell.querySelector('#communications')?.textContent).toContain('MachineRegistered');
-    expect(shell.querySelector('#communications')?.textContent).not.toContain('No communications match');
+    expect(q('main').textContent).toContain('MachineRegistered');
+    expect(q('main').textContent).not.toContain('No communications match');
     while (source.playback() !== 'ended') source.step();
-    fixture.detectChanges();
+    await fixture.whenStable();
     // Story expectations are independently counted, not recomputed with the same selector.
-    const kpis = fixture.componentInstance.views().kpis;
+    const kpis = deck.views().kpis;
     expect(kpis.machines).toEqual({ online: 2, offline: 1, unknown: 0 });
-    expect(kpis.agents.idle).toBe(5);
-    expect(kpis.agents.offline).toBe(2);
-    expect(kpis.agents.busy).toBe(0);
-    expect(kpis.tasks.completed).toBe(6);
-    expect(kpis.tasks.queued).toBe(0);
-    expect(kpis.pendingApprovals).toBe(0);
-    expect(kpis.messages).toBe(9);
+    expect([kpis.agents.idle, kpis.agents.offline, kpis.agents.busy]).toEqual([5, 2, 0]);
+    expect([kpis.tasks.completed, kpis.tasks.queued, kpis.pendingApprovals, kpis.messages]).toEqual([6, 0, 0, 9]);
     expect(kpis.utilization.label).toBe('0/5');
-    expect(shell.querySelector('[data-kpi=machines]')?.textContent?.trim()).toBe('2');
-    expect(shell.querySelector('[data-kpi=busy]')?.textContent?.trim()).toBe('0');
-    expect(shell.querySelector('#communications')?.textContent).toContain('Controller finished: six tasks complete');
-    expect(shell.querySelector('#communications')?.textContent).toContain('TaskLeaseExpired');
-    expect(shell.querySelector('#topology')?.textContent).toContain('offline');
-    expect(shell.querySelector('#tasks')?.textContent).toContain('delivery-1');
-    expect(shell.querySelector('#tasks')?.textContent).toContain('delivery-2');
-    const attemptRows = [...shell.querySelectorAll('#tasks tbody tr')];
-    expect(attemptRows.find(row => row.textContent?.includes('delivery-2'))?.textContent).toContain('current');
-    expect(attemptRows.find(row => row.textContent?.includes('delivery-1'))?.textContent).toContain('historical');
-    expect(shell.querySelector('#tasks')?.textContent).toContain('unavailable');
-    expect(shell.querySelector('app-replay-controls')?.textContent).toContain('ended');
-    source.reset(); fixture.detectChanges();
-    expect(shell.querySelector('#tasks')?.textContent).toContain('No tasks replayed');
+    expect(q('main').textContent).toContain('Controller finished: six tasks complete');
+    expect(q('main').textContent).toContain('TaskLeaseExpired');
+    expect(q('[data-route=events]').textContent).toBe('Events');
+    expect(q('[data-route=fleet]').textContent).toBe('Fleet, 3 machines');
+    expect(q('[data-count=fleet]').hasAttribute('data-alert')).toBe(false);
+    expect(q('[data-count=tasks]')).toBeNull();
+    expect(q('[data-position]').textContent).toContain('Event 105 / 105');
+    expect(q('[data-ended]').textContent).toBe('Ended');
+    await go('/overview');
+    expect(q('[data-kpi=machines]').textContent!.trim()).toBe('2');
+    expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0');
+    await go('/fleet');
+    expect(q('main').textContent).toContain('offline');
+    await go('/tasks');
+    const rows = [...q('main').querySelectorAll('tbody tr')];
+    expect(rows.find(row => row.textContent?.includes('delivery-2'))?.textContent).toContain('current');
+    expect(rows.find(row => row.textContent?.includes('delivery-1'))?.textContent).toContain('historical');
+    source.reset(); await fixture.whenStable();
+    expect(q('main').textContent).toContain('No tasks replayed');
     fixture.destroy();
     expect(source.connection()).toBe('closed');
+  });
+
+  it('shows alert counts for unacknowledged messages and tasks needing attention', async () => {
+    file = 'fleet.json';
+    const { fixture, deck, q } = await shell('/inbox?at=61');
+    // Six messages by #61; the acks for the last three arrive at #62 to #64.
+    expect(q('[data-route=inbox]').textContent).toBe('Inbox, 3 unacknowledged');
+    expect(q('[data-count=inbox]').hasAttribute('data-alert')).toBe(true);
+    deck.source()!.seek(64);
+    await fixture.whenStable();
+    expect(q('[data-count=inbox]')).toBeNull();
+    // The exhausted controller fails exhaust-1 to exhaust-3 at #118, #120 and #122.
+    deck.source()!.seek(148);
+    await fixture.whenStable();
+    expect(q('[data-route=tasks]').textContent).toBe('Tasks, 3 need attention');
+    expect(q('.menu').textContent!.replace(/\s+/g, ' ').trim()).toBe('Menu, current view Inbox, needs attention');
   });
 
   it('applies injected heartbeat, stall and usage freshness thresholds to the running app', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: DECK_FRESHNESS, useValue: {
       heartbeatTimeoutMs: 5000, stallTimeoutMs: 25000, usageStaleMs: 1000,
     } }] });
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const app = fixture.componentInstance;
-    const source = app.source()!;
+    const { fixture, q, deck } = await shell('/overview');
+    const source = deck.source()!;
     const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events as
       { sequence: number; eventId: string; eventType: string }[];
-    const requeue = events.find(e => e.eventType === 'TaskRequeued')!.sequence;
-    while (source.cursor() < requeue) source.step();
-    fixture.detectChanges();
+    source.seek(events.find(e => e.eventType === 'TaskRequeued')!.sequence);
     // At 26s the last survivor heartbeat was 18s: 8s old, offline with the injected 5s limit.
-    expect(app.views().kpis.machines.online).toBe(0);
-    const stall = events.find(e => e.eventId === 'qa-stall-heartbeat')!.sequence;
-    while (source.cursor() < stall) source.step();
-    fixture.detectChanges();
+    expect(deck.views().kpis.machines.online).toBe(0);
+    source.seek(events.find(e => e.eventId === 'qa-stall-heartbeat')!.sequence);
+    await fixture.whenStable();
     // QA last progressed at 34s: 17s < injected 25s (default 15s would stall).
-    const laptop = app.views().machines.find(m => m.id === 'laptop')!;
+    const laptop = deck.views().machines.find(m => m.id === 'laptop')!;
     expect(laptop.status).toBe('online');
     expect(laptop.agents.find(a => a.id === 'qa')?.status).toBe('busy');
     // Reviewer usage interval ended at 31s: now 20s old, stale with injected 1s limit.
     expect(laptop.agents.find(a => a.id === 'review')?.usage.freshness).toBe('stale');
-    expect((fixture.nativeElement as HTMLElement).querySelector('[data-kpi=busy]')?.textContent?.trim()).toBe('1');
-    fixture.destroy();
+    expect(q('[data-kpi=busy]').textContent?.trim()).toBe('1');
+    // Incidents use the same thresholds: no stall is visible under the 25 s limit.
+    expect(deck.incidents().filter(i => i.kind === 'stall')).toEqual([]);
   });
 
-  it('shows a readable load failure', async () => {
-    vi.mocked(fetch).mockRejectedValue(new Error('synthetic failure'));
-    const fixture = TestBed.createComponent(App);
+  it('puts the skip link first, keeps one sticky masthead, scrolls a new view to the top and collapses the rail into a menu', async () => {
+    const { fixture, element, q, act, location, deck } = await shell('/overview');
+    expect(getComputedStyle(q('.masthead')).position).toBe('sticky');
+    expect([...q('.masthead').children].map(c => c.matches('header.band, nav#rail, app-replay-controls')))
+      .toEqual([true, true, true]);
+    expect(element.firstElementChild?.matches('a.skip[href="#main"]')).toBe(true);
+    expect(element.querySelector('a[href], button, select, [tabindex]')).toBe(q('a.skip'));
+    await act('a.skip');
+    expect(document.activeElement).toBe(q('main'));
+    expect(location.path()).toBe('/overview');
+    const menu = q('.band button[aria-controls="rail scenario"]');
+    expect([menu.textContent!.replace(/\s+/g, ' ').trim(), q('[data-alert-mark]')]).toEqual(['Menu, current view Overview', null]);
+    expect([menu.getAttribute('aria-expanded'), q('.masthead').getAttribute('data-open')]).toEqual(['false', 'false']);
+    await act('.band button[aria-controls="rail scenario"]');
+    expect([menu.getAttribute('aria-expanded'), q('.masthead').getAttribute('data-open')]).toEqual(['true', 'true']);
+    const focus = vi.spyOn(q('main'), 'focus');
+    await act('[data-route=fleet]');
+    expect(location.path()).toBe('/fleet');
+    expect([menu.getAttribute('aria-expanded'), q('[data-view]').textContent]).toEqual(['false', 'Fleet']);
+    await act('.band button[aria-controls="rail scenario"]');
+    // jsdom will not focus the button its desktop CSS hides, so the return of focus is asserted on the call.
+    const back = vi.spyOn(menu, 'focus');
+    q('[data-route=tasks]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     await fixture.whenStable();
-    expect(fixture.nativeElement.textContent).toContain('Replay unavailable');
+    expect([menu.getAttribute('aria-expanded'), back.mock.calls.length]).toEqual(['false', 1]);
+    expect([document.activeElement, focus.mock.calls[0]?.[0]]).toEqual([q('main'), { preventScroll: true }]);
+    // Position updates replace the URL without the route-change scroll to top.
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
+    deck.source()!.seek(5);
+    await fixture.whenStable();
+    expect(location.path()).toBe('/fleet?at=5');
+    expect(navigate).toHaveBeenCalledWith(expect.anything(), { replaceUrl: true, scroll: 'manual' });
+  });
+
+  it('shows a readable load failure with Reload, still labelled as a replay', async () => {
+    vi.mocked(fetch).mockRejectedValue(new Error('synthetic failure'));
+    const { fixture, q } = await shell();
+    expect(q('[role=alert]').textContent).toContain('Replay unavailable');
+    expect(q('[role=alert] button').textContent).toBe('Reload');
+    expect(q('[data-mode-plate]').textContent).toContain('SIMULATION / REPLAY');
     fixture.destroy();
   });
 });

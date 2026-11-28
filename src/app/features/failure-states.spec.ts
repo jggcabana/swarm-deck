@@ -131,8 +131,14 @@ describe('failure and approval presentation', () => {
     fixture.componentRef.setInput('source', source);
     source.close(); fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain('Replay disconnected');
-    expect([...(fixture.nativeElement as HTMLElement).querySelectorAll('button')]
-      .filter(b => ['Play', 'Step', 'Reset'].includes(b.textContent!.trim())).every(b => b.disabled)).toBe(true);
+    const actions = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>(
+      '[data-action=toggle], [data-action=back], [data-action=step], [data-action=reset], [data-speed], [data-stop]')];
+    expect(actions.length).toBeGreaterThanOrEqual(7);
+    expect(actions.every(b => b.disabled)).toBe(true);
+    const slider = fixture.nativeElement.querySelector('[role=slider]') as HTMLElement;
+    expect(slider.getAttribute('aria-disabled')).toBe('true');
+    slider.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true, cancelable: true }));
+    expect(source.cursor()).toBe(1);
     fixture.destroy();
   });
 

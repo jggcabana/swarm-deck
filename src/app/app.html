@@ -1,22 +1,43 @@
-<header class="shell-header">
-  <h1>SwarmDeck</h1>
-  <p class="replay-label">SIMULATION / REPLAY</p>
-  <nav class="scenarios" aria-label="Scenario">
-    @for (entry of scenarios; track entry.id) {
-      <a [href]="'?scenario=' + entry.id" [attr.aria-current]="entry.id === scenario.id ? 'page' : null">{{ entry.name }}</a>
-    }
+<a class="skip" href="#main" (click)="skip($event)">Skip to content</a>
+<div class="masthead" #masthead [attr.data-open]="menuOpen()" (keydown.escape)="closeMenu()">
+  <header class="band">
+    <button type="button" class="menu" #menuButton aria-controls="rail scenario" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+      <app-icon name="menu" /><span class="visually-hidden">Menu, current view </span><span data-view>{{ view() }}</span>
+      @if (alerting()) { <span class="alert-mark" data-alert-mark></span><span class="visually-hidden">, needs attention</span> }
+    </button>
+    <h1 class="wordmark">SwarmDeck</h1>
+    <form id="scenario" class="scenario" (submit)="load($event)">
+      <label for="scenario-pick">Scenario</label>
+      <select id="scenario-pick" #pick (change)="choice.set(pick.value)">
+        @for (entry of deck.scenarios; track entry.id) {
+          <option [value]="entry.id" [selected]="entry.id === choice()">{{ entry.name }}</option>
+        }
+      </select>
+      <button type="submit" class="load" [disabled]="choice() === deck.scenario.id">Load</button>
+    </form>
+    <p class="plate" data-mode-plate><strong>SIMULATION / REPLAY</strong><span><span class="visually-hidden">, </span>{{ provenance() }}</span></p>
+  </header>
+  <nav id="rail" class="rail" aria-label="Views">
+    <ul>
+      @for (item of rail; track item.path) {
+        @let n = count(item);
+        <li><a [routerLink]="item.path" [queryParams]="{ at: deck.at() }" routerLinkActive="current"
+          ariaCurrentWhenActive="page" [attr.data-route]="item.path.slice(1)">
+          <span>{{ item.label }}</span>
+          @if (n !== null) {
+            <span class="count num" [attr.data-count]="item.count" [attr.data-alert]="item.alert || null"><span class="visually-hidden">, </span>{{ n }} {{ item.unit }}</span>
+          }
+        </a></li>
+      }
+    </ul>
   </nav>
-  @if (source(); as replay) { <app-replay-controls [source]="replay" /> }
-  @else { <p role="status">{{ error() ? 'Replay unavailable. Reload to retry.' : 'Loading ' + scenario.name + '…' }}</p> }
-</header>
-<a class="skip" href="#overview">Skip to overview</a>
-<nav aria-label="Views">
-  <a href="#overview">Overview</a><a href="#topology">Topology</a>
-  <a href="#communications">Communications</a><a href="#tasks">Tasks & leases</a>
-</nav>
-<main>
-  <section id="overview" tabindex="-1" aria-label="Overview"><app-overview [kpis]="views().kpis" /></section>
-  <section id="topology" tabindex="-1" aria-label="Topology"><app-topology [controller]="views().controller" [machines]="views().machines" /></section>
-  <section id="communications" tabindex="-1" aria-label="Communications"><app-communications [events]="views().communications" [machines]="views().machines" /></section>
-  <section id="tasks" tabindex="-1" aria-label="Tasks and leases"><app-tasks [tasks]="views().tasks" /></section>
-</main>
+  @if (deck.source(); as replay) {
+    <app-replay-controls [source]="replay" [incidents]="deck.incidents()" />
+  } @else if (deck.error()) {
+    <div class="notice" role="alert"><p>Replay unavailable. The scenario file did not load.</p>
+      <button type="button" class="button" (click)="reload()">Reload</button></div>
+  } @else {
+    <p class="notice" role="status">Loading {{ deck.scenario.name }}…</p>
+  }
+</div>
+<main id="main" #main tabindex="-1"><router-outlet /></main>
