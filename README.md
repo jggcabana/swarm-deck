@@ -10,8 +10,8 @@ share a header identifying the scenario source. Three scenarios ship in
 
 | id | Source | Events |
 |---|---|---|
-| `fleet` (default) | Recorded Relay run @ `ddc9d69` (REL-018): two simulated controller machines, process loss and lease recovery, usage exhaustion, commander inbox | 148 |
-| `recovery` | Recorded Relay run @ `326b354` (REL-009): worker process loss and lease expiry recovery | 97 |
+| `fleet` (default) | Recorded Relay run @ `130ce7b` (REL-023 Pantry refresh of REL-018): two simulated controller machines, process loss and lease recovery, usage exhaustion, commander inbox | 146 |
+| `recovery` | Recorded Relay run @ `ad00f18` (REL-023 Pantry refresh of REL-009): worker process loss and lease expiry recovery | 97 |
 | `synthetic` | Original hand-written story: a fleet controller and three-machine recovery, with approvals | 105 |
 
 The recordings are Relay's `events.jsonl` copied verbatim by
@@ -19,6 +19,13 @@ The recordings are Relay's `events.jsonl` copied verbatim by
 which checks the file's sha256 against Relay's provenance. Every recorded event
 was emitted by a real Relay process; the workers were simulated. Replay controls
 step, play, pause and reset the ordered events; no real work is dispatched.
+
+**The story.** Pantry is a fictional recipe and meal-planning app. Follow four
+fleet acts: a machine drops out, the commander inbox, an exhausted usage window,
+and a controller holding work with no sub-agents. The recovery run follows two
+workers on attic-laptop. The presenter script is
+[SwarmRelay demo/STORY.md](https://github.com/jggcabana/swarm-relay/blob/6979564/demo/STORY.md).
+All work and verification results are simulated.
 
 **Public GitHub Pages is not published.** This build is for local use.
 

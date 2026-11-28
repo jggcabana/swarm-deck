@@ -18,14 +18,14 @@ const queue = (state: AttentionState) => selectAttention(state, {
 });
 
 describe('Overview attention selector', () => {
-  it('shows recorded fleet exhaustion at #117, never before, and preserves its onset', () => {
-    expect(queue(at('fleet', 116)).some(i => i.kind === 'exhausted')).toBe(false);
-    expect(queue(at('fleet', 117)).find(i => i.kind === 'exhausted')).toMatchObject({
-      sequence: 117, tone: 'error', sentence: 'Controller synthetic-controller-fleet-one is exhausted.',
-      route: '/fleet?node=synthetic-machine-fleet-one%2Fsynthetic-controller-fleet-one',
+  it('shows recorded fleet exhaustion at #115, never before, and preserves its onset', () => {
+    expect(queue(at('fleet', 114)).some(i => i.kind === 'exhausted')).toBe(false);
+    expect(queue(at('fleet', 115)).find(i => i.kind === 'exhausted')).toMatchObject({
+      sequence: 115, tone: 'error', sentence: 'Controller den-controller is exhausted.',
+      route: '/fleet?node=den-tower%2Fden-controller',
     });
-    expect(queue(at('fleet', 148)).find(i => i.kind === 'exhausted')?.sequence).toBe(117);
-    expect(queue(at('fleet', 148)).filter(i => i.kind === 'failed')).toHaveLength(3);
+    expect(queue(at('fleet', 146)).find(i => i.kind === 'exhausted')?.sequence).toBe(115);
+    expect(queue(at('fleet', 146)).filter(i => i.kind === 'failed')).toHaveLength(3);
   });
 
   it('adds an approval at request and removes it on resolution', () => {
@@ -48,7 +48,7 @@ describe('Overview attention selector', () => {
 
   it('removes lease-holder attention after recovery lease expiry and counts the re-issued lease', () => {
     const before = at('recovery', 30), expired = at('recovery', 34);
-    const key = [...before.attempts.keys()].find(key => before.attempts.get(key)?.taskId === 'loss')!;
+    const key = [...before.attempts.keys()].find(key => before.attempts.get(key)?.taskId === 'pan-201')!;
     expect(before.attempts.get(key)?.status).toBe('leased');
     expect(expired.attempts.get(key)?.status).toBe('expired');
     const owner = before.attempts.get(key)!;
@@ -97,7 +97,7 @@ describe('Overview attention selector', () => {
   });
 
   it('is pure and deterministic; empty projections and reserved characters stay honest', () => {
-    const state = at('fleet', 148), before = structuredClone(state);
+    const state = at('fleet', 146), before = structuredClone(state);
     expect(queue(state)).toEqual(queue(state));
     expect(state).toEqual(before);
     expect(queue(emptyProjection())).toEqual([]);

@@ -169,15 +169,15 @@ describe('SwarmDeck shell', () => {
 
   it('shows alert counts for unacknowledged messages and tasks needing attention', async () => {
     file = 'fleet.json';
-    const { fixture, deck, q } = await shell('/inbox?at=61');
-    // Six messages by #61; the acks for the last three arrive at #62 to #64.
+    const { fixture, deck, q } = await shell('/inbox?at=60');
+    // Six messages by #60; the acks for the last three arrive at #61 to #63.
     expect(q('[data-route=inbox]').textContent).toBe('Inbox, 3 unacknowledged');
     expect(q('[data-count=inbox]').hasAttribute('data-alert')).toBe(true);
-    deck.source()!.seek(64);
+    deck.source()!.seek(63);
     await fixture.whenStable();
     expect(q('[data-count=inbox]')).toBeNull();
-    // The exhausted controller fails exhaust-1 to exhaust-3 at #118, #120 and #122.
-    deck.source()!.seek(148);
+    // The exhausted controller fails pan-107 to pan-109 at #116, #118 and #120.
+    deck.source()!.seek(146);
     await fixture.whenStable();
     expect(q('[data-route=tasks]').textContent).toBe('Tasks, 3 need attention');
     expect(q('.menu').textContent!.replace(/\s+/g, ' ').trim()).toBe('Menu, current view Inbox, needs attention');

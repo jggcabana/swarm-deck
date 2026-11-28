@@ -50,32 +50,32 @@ describe('Overview operator board', () => {
   });
 
   it('shows severity, sentence, entity and onset; Show seeks to the onset and a closed replay disables it', () => {
-    const { source, q, host, refresh } = render(148);
+    const { source, q, host, refresh } = render(146);
     const item = q('[data-attention=exhausted]');
     expect(item.textContent).toContain('Error:');
-    expect(item.textContent).toContain('Controller synthetic-controller-fleet-one is exhausted.');
-    expect(item.textContent).toContain('since #117');
+    expect(item.textContent).toContain('Controller den-controller is exhausted.');
+    expect(item.textContent).toContain('since #115');
     expect(item.querySelector('svg path')?.getAttribute('d')).toBe('M1.5 1.5h7v7h-7z');
-    expect(item.querySelector('a')?.getAttribute('href')).toContain('node=synthetic-machine-fleet-one%2Fsynthetic-controller-fleet-one');
-    expect(item.querySelector('a')?.getAttribute('href')).toContain('at=148');
+    expect(item.querySelector('a')?.getAttribute('href')).toContain('node=den-tower%2Fden-controller');
+    expect(item.querySelector('a')?.getAttribute('href')).toContain('at=146');
     expect(host.querySelector('[data-health=clear]')).toBeNull();
     expect(q('[data-health=attention]').textContent).toContain('items need attention');
     item.querySelector<HTMLButtonElement>('button')!.click(); refresh();
-    expect([source.cursor(), source.playback()]).toEqual([117, 'paused']);
+    expect([source.cursor(), source.playback()]).toEqual([115, 'paused']);
     source.close(); refresh();
     expect([...host.querySelectorAll<HTMLButtonElement>('.queue button')].every(b => b.disabled)).toBe(true);
   });
 
   it('draws each controller line with effective status, bullet, lease slots, usage and conflicting reports', () => {
-    const { host, q } = render(117);
+    const { host, q } = render(115);
     expect(host.querySelectorAll('[data-line]')).toHaveLength(2);
-    const line = q('[data-line=synthetic-controller-fleet-one]');
-    expect(line.querySelector('app-machine-bullet')?.getAttribute('aria-label')).toBe('synthetic-machine-fleet-one');
+    const line = q('[data-line=den-controller]');
+    expect(line.querySelector('app-machine-bullet')?.getAttribute('aria-label')).toBe('den-tower');
     expect(line.querySelector('app-status-label')?.getAttribute('data-state')).toBe('exhausted');
     expect(line.querySelector('app-slot-strip ol')?.getAttribute('aria-label')).toBe('3 of 3 slots held');
     expect(line.querySelectorAll('app-slot-strip a')).toHaveLength(3);
-    expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('0.062');
-    expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.062 % (simulated)');
+    expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('0.055');
+    expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.055 % (simulated)');
     expect(q('[data-kpi=machines]').textContent).toBe('2 / 2 machines online');
   });
 
@@ -86,16 +86,16 @@ describe('Overview operator board', () => {
   });
 
   it('renders one task strip, the last five event addresses, and a linked summary only at the end', () => {
-    const { source, host, q, refresh } = render(148);
+    const { source, host, q, refresh } = render(146);
     expect(host.querySelectorAll('.flow')).toHaveLength(1);
     expect(q('[data-flow=completed]').textContent).toContain('6 / 12');
     expect(q('[data-flow=failed]').textContent).toContain('3 / 12');
-    expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#148', '#147', '#146', '#145', '#144']);
-    expect(q('.recent a').getAttribute('href')).toContain('at=148');
+    expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#146', '#145', '#144', '#143', '#142']);
+    expect(q('.recent a').getAttribute('href')).toContain('at=146');
     const summary = q('[data-run-summary]');
     expect(summary.textContent!.replace(/\s+/g, ' ')).toContain('6 completed · 3 failed · 3 leases expired and re-issued · 1 controller exhausted');
     expect(summary.querySelectorAll('a')).toHaveLength(4);
-    source.seek(147); refresh();
+    source.seek(145); refresh();
     expect(host.querySelector('[data-run-summary]')).toBeNull();
   });
 

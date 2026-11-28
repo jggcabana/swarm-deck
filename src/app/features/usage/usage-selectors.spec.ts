@@ -14,20 +14,20 @@ describe('Usage selectors', () => {
     const source = recorded(), result = view(source);
     expect(result.controllers.map(c => c.points.length)).toEqual([9, 12]);
     expect(result.controllers[0].points[0]).toMatchObject({ sequence: 10, value: 0 });
-    expect(result.controllers[0].points.at(-1)).toMatchObject({ sequence: 133, value: 0.06 });
-    expect(result.controllers[1].points.at(-1)).toMatchObject({ sequence: 140, value: 0.05 });
+    expect(result.controllers[0].points.at(-1)).toMatchObject({ sequence: 131, value: 0.055 });
+    expect(result.controllers[1].points.at(-1)).toMatchObject({ sequence: 138, value: 0.058 });
     expect(result.controllers[0].geometry.path).toContain(' H');
     expect(result.fleet.missingAgents).toBe(0); expect(result.fleet.staleAgents).toBe(0);
     expect(result.exhausted).toBe(1); source.close();
   });
-  it('marks the recorded worker exhaustion at #117 independently of low reported usage', () => {
-    const source = replay(); source.seek(116);
+  it('marks the recorded worker exhaustion at #115 independently of low reported usage', () => {
+    const source = replay(); source.seek(114);
     expect(view(source).controllers[0].onsets).toEqual([]);
-    source.seek(117); const controller = view(source).controllers[0];
-    expect(controller.onsets.map(o => o.sequence)).toEqual([117]);
-    expect(controller.usage.windowPercent).toBe(0.06);
+    source.seek(115); const controller = view(source).controllers[0];
+    expect(controller.onsets.map(o => o.sequence)).toEqual([115]);
+    expect(controller.usage.windowPercent).toBe(0.055);
     expect(controller.effective.conflict).toContain('Worker reports exhausted');
-    expect(controller.summary).toContain('exhaustion onset #117'); source.close();
+    expect(controller.summary).toContain('exhaustion onset #115'); source.close();
   });
   it('splits a recorded series at a null report without turning it into zero', () => {
     const source = recorded(), state = structuredClone(source.projection());

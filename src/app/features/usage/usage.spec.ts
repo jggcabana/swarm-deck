@@ -15,8 +15,8 @@ describe('Usage surface', () => {
     expect(element.querySelectorAll('.multiple')).toHaveLength(2);
     expect(element.querySelector('.fleet')?.textContent).toContain('1 exhausted · 0 missing · 0 stale');
     expect(element.querySelector('svg')?.textContent).toContain('80 high'); expect(element.querySelector('svg')?.textContent).toContain('100 exhausted');
-    expect(element.querySelector('svg .current')?.textContent).toBe('0.06% / 100');
-    expect(element.querySelector('.multiple .visually-hidden')?.textContent).toContain('Minimum 0%; maximum 0.24%; current 0.06%; exhaustion onset #117');
+    expect(element.querySelector('svg .current')?.textContent).toBe('0.055% / 100');
+    expect(element.querySelector('.multiple .visually-hidden')?.textContent).toContain('Minimum 0%; maximum 0.288%; current 0.055%; exhaustion onset #115');
     expect(element.querySelector('footer')?.textContent).toContain('Tokens in'); expect(element.querySelector('footer')?.textContent).toContain('Source');
     expect(element.querySelector('footer')?.textContent).toContain('As of'); expect(element.querySelector('footer')?.textContent).toContain('Resets'); source.close();
   });

@@ -540,10 +540,10 @@ describe('replay bar and route strip', () => {
 
   it('clusters stops that would sit closer than one 24 px target, by the measured strip width', () => {
     const shape = (file: string, width: number) => clusterStops(selectIncidents(parseScenario(JSON.parse(
-      readFileSync(`public/demo/${file}`, 'utf8'))).events), file === 'fleet.json' ? 148 : 105, width)
+      readFileSync(`public/demo/${file}`, 'utf8'))).events), file === 'fleet.json' ? 146 : 105, width)
       .map(stop => `${stop.sequence}x${stop.items.length}`);
-    expect(shape('fleet.json', 1300)).toEqual(['65x2', '69x1', '117x1']);
-    expect(shape('fleet.json', 700)).toEqual(['65x3', '117x1']);
+    expect(shape('fleet.json', 1300)).toEqual(['64x2', '68x1', '115x1']);
+    expect(shape('fleet.json', 700)).toEqual(['64x3', '115x1']);
     expect(shape('fleet.json', 0)).toEqual(shape('fleet.json', UNMEASURED_WIDTH));
     expect(shape('scenario.json', 1300)).toEqual(['57x1', '59x1', '61x1', '75x1', '91x1']);
     expect(shape('scenario.json', 300)).toEqual(['57x3', '75x1', '91x1']);
@@ -552,42 +552,42 @@ describe('replay bar and route strip', () => {
   it('draws the signature route: termini, passed and hollow stops, clusters with a list, and a next-stop caption', async () => {
     const { fixture, source, q, all, click } = await bar('fleet.json');
     const caption = () => q('[data-caption]').textContent!.trim();
-    expect(all('.terminus').map(t => t.textContent)).toEqual(['#1', '#148']);
+    expect(all('.terminus').map(t => t.textContent)).toEqual(['#1', '#146']);
     expect(all('.terminus').every(t => t.classList.contains('data'))).toBe(true);
-    expect(caption()).toBe('Next stop #65 · Warning · Task work-1 lease expired');
+    expect(caption()).toBe('Next stop #64 · Warning · Task pan-101 lease expired');
     const stops = all('[data-stop]') as HTMLButtonElement[];
     expect(stops.map(s => [s.dataset['stop'], s.getAttribute('aria-label'), s.dataset['tone'], s.textContent!.trim()])).toEqual([
-      ['65', '3 incidents (Warning), events 65 to 69', 'warning', '3'],
-      ['117', 'Error: Controller synthetic-controller-fleet-one exhausted, event 117', 'error', '']]);
+      ['64', '3 incidents (Warning), events 64 to 68', 'warning', '3'],
+      ['115', 'Error: Controller den-controller exhausted, event 115', 'error', '']]);
     // Severity is a shape as well as a colour: the status-label diamond (warning) and square (error) sit in each stop.
     expect(stops.map(s => s.querySelector('path')!.getAttribute('d'))).toEqual([STATUS_MARKS.warning, STATUS_MARKS.error]);
     expect(q('[data-caption] path').getAttribute('d')).toBe(STATUS_MARKS.warning);
     // The stops layer passes pointers to the slider; the stops and their lists take them back.
-    expect([q('ol.stops'), stops[0], q('#stop-65')].map(e => getComputedStyle(e).pointerEvents)).toEqual(['none', 'auto', 'auto']);
-    expect(stops[0].getAttribute('popovertarget')).toBe('stop-65');
-    expect(q('#stop-65').hasAttribute('popover')).toBe(true);
-    expect(all('#stop-65 [data-incident]').map(b => [b.dataset['incident'], b.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([
-      ['65', '#65 Warning: Task work-1 lease expired'],
-      ['67', '#67 Warning: Task work-2 lease expired'], ['69', '#69 Warning: Task work-3 lease expired']]);
-    click('#stop-65 [data-incident="67"]');
-    expect([source.cursor(), source.playback()]).toEqual([67, 'paused']);
+    expect([q('ol.stops'), stops[0], q('#stop-64')].map(e => getComputedStyle(e).pointerEvents)).toEqual(['none', 'auto', 'auto']);
+    expect(stops[0].getAttribute('popovertarget')).toBe('stop-64');
+    expect(q('#stop-64').hasAttribute('popover')).toBe(true);
+    expect(all('#stop-64 [data-incident]').map(b => [b.dataset['incident'], b.textContent!.replace(/\s+/g, ' ').trim()])).toEqual([
+      ['64', '#64 Warning: Task pan-101 lease expired'],
+      ['66', '#66 Warning: Task pan-102 lease expired'], ['68', '#68 Warning: Task pan-103 lease expired']]);
+    click('#stop-64 [data-incident="66"]');
+    expect([source.cursor(), source.playback()]).toEqual([66, 'paused']);
     // Two of the group's three incidents are passed: it is partly passed, and says so.
     expect(stops.map(s => s.dataset['passed'])).toEqual(['some', 'none']);
-    expect(stops[0].getAttribute('aria-label')).toBe('3 incidents (Warning), events 65 to 69, 2 of 3 passed');
-    expect(caption()).toBe('Last stop #67 · Warning · Task work-2 lease expired · +00:00.0 ago');
+    expect(stops[0].getAttribute('aria-label')).toBe('3 incidents (Warning), events 64 to 68, 2 of 3 passed');
+    expect(caption()).toBe('Last stop #66 · Warning · Task pan-102 lease expired · +00:00.0 ago');
     stops[1].dispatchEvent(new FocusEvent('focus')); fixture.detectChanges();
-    expect(caption()).toBe('#117 · Error · Controller synthetic-controller-fleet-one exhausted');
+    expect(caption()).toBe('#115 · Error · Controller den-controller exhausted');
     expect(q('[data-caption]').dataset['tone']).toBe('error');
     stops[0].dispatchEvent(new Event('pointerenter')); fixture.detectChanges();
-    expect(caption()).toBe('#65 · Warning · Task work-1 lease expired, and 2 more');
+    expect(caption()).toBe('#64 · Warning · Task pan-101 lease expired, and 2 more');
     stops[0].dispatchEvent(new Event('pointerleave')); fixture.detectChanges();
     source.seek(100); fixture.detectChanges();
-    expect(caption()).toBe('Next stop #117 · Error · Controller synthetic-controller-fleet-one exhausted');
-    click('[data-stop="117"]');
-    expect([source.cursor(), stops.map(s => s.dataset['passed'])]).toEqual([117, ['all', 'all']]);
-    expect(caption()).toMatch(/^Last stop #117 · Error · Controller synthetic-controller-fleet-one exhausted · \+00:00\.0 ago$/);
+    expect(caption()).toBe('Next stop #115 · Error · Controller den-controller exhausted');
+    click('[data-stop="115"]');
+    expect([source.cursor(), stops.map(s => s.dataset['passed'])]).toEqual([115, ['all', 'all']]);
+    expect(caption()).toMatch(/^Last stop #115 · Error · Controller den-controller exhausted · \+00:00\.0 ago$/);
     // The cursor is placed by left (nothing translates a full-width box past the line), and the stops paint after it.
-    expect(parseFloat(q('.cursor').style.left)).toBeCloseTo(117 / 148 * 100, 3);
+    expect(parseFloat(q('.cursor').style.left)).toBeCloseTo(115 / 146 * 100, 3);
     expect(all('[style*=translate]')).toEqual([]);
     expect(q('[role=slider]').compareDocumentPosition(q('ol.stops')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fixture.destroy(); source.close();

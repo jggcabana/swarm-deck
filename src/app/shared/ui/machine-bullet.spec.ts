@@ -4,12 +4,12 @@ import { bulletCode, MachineBullet } from './machine-bullet';
 describe('MachineBullet', () => {
   it('is an ink disc whose accessible name is the machine name', () => {
     const fixture = TestBed.createComponent(MachineBullet);
-    fixture.componentRef.setInput('name', 'synthetic-machine-fleet-two');
+    fixture.componentRef.setInput('name', 'shelf-mini');
     fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
     expect(host.getAttribute('role')).toBe('img');
-    expect(host.getAttribute('aria-label')).toBe('synthetic-machine-fleet-two');
-    expect(host.textContent?.trim()).toBe('T');
+    expect(host.getAttribute('aria-label')).toBe('shelf-mini');
+    expect(host.textContent?.trim()).toBe('M');
     fixture.componentRef.setInput('code', 'R2');
     fixture.componentRef.setInput('name', null);
     fixture.detectChanges();
