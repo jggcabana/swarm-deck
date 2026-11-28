@@ -97,9 +97,10 @@ function storedSingleKeys(): boolean {
     /* Narrow: rows wrap instead of fixed columns, so nothing is wider than the screen down to 320 px. At 390 px that is
        transport, position and Keys; the strip; caption, time and speed. At 320 px time and speed take a fourth row. */
     @media (max-width: 767.98px) {
-      :host { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); padding-inline: var(--space-3); }
-      .keys { order: 1; margin-inline-start: auto; }
-      app-replay-time, .speed { order: 4; }
+      :host { grid-template-columns: auto 1fr auto; grid-template-areas: "transport time speed" "position position keys" "strip strip strip" "caption caption caption"; gap: var(--space-1) var(--space-2); padding-inline: var(--space-3); }
+      .transport { gap: 0; } .transport .button { min-inline-size: 1.75rem; }
+      .speed button { min-inline-size: 1.5rem; padding-inline: var(--space-1); }
+      app-replay-time { justify-self: center; font-size: var(--text-xs); }
       .toggle { min-inline-size: 2rem; justify-content: center; padding: 0; }
       .toggle .label, .word { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
       .wide { display: none; }

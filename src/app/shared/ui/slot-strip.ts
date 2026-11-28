@@ -23,7 +23,7 @@ export interface Slot { readonly label?: string; readonly href?: string }
     ol { display: flex; margin: 0; padding: 0; list-style: none;
       background: linear-gradient(var(--edge), var(--edge)) center / 100% 2px no-repeat; }
     .stop { display: grid; place-items: center; inline-size: 1.5rem; block-size: 1.5rem; border-radius: var(--radius-round); }
-    .stop::before { content: ''; inline-size: .75rem; block-size: .75rem; border: 2px solid var(--ink);
+    .stop::before { content: ''; inline-size: 1rem; block-size: 1rem; border: 2px solid var(--ink);
       border-radius: var(--radius-round); background: var(--panel); transition: box-shadow var(--duration-fast) var(--ease-out); }
     .held .stop::before { background: var(--ink); }
     a.stop:hover::before { box-shadow: 0 0 0 2px var(--panel), 0 0 0 3px var(--ink); }

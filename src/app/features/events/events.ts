@@ -3,13 +3,15 @@ import { DeckState } from '../../app.state';
 import { RelayEvent } from '../../core/events/event';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { replayOffset } from '../../shared/ui/format';
+import { Icon } from '../../shared/ui/icon';
 import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, eventSeverity, eventWindow, filterEvents, isTelemetry, payloadFields } from './events-selectors';
 
 @Component({
-  selector: 'app-events', imports: [EmptyState], styleUrl: './events.css',
+  selector: 'app-events', imports: [EmptyState, Icon], styleUrl: './events.css',
   template: `
     <h2>Events</h2>
-    <div class="filters">
+    <button class="button filters-toggle" aria-controls="event-filters" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">Filters ({{ active().length }} active)</button>
+    <div id="event-filters" class="filters" [class.open]="filtersOpen()">
       <label>Type <select #typeFilter [value]="type()" (change)="type.set(typeFilter.value)">
         <option value="">All events</option>
         @for (group of groups; track group) { <optgroup [label]="group">
@@ -36,21 +38,20 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
     }
     <div #timeline class="timeline" tabindex="0" role="region" aria-label="Event log">
       <table><caption class="visually-hidden">Events in sequence order</caption>
-        <thead><tr><th scope="col">Sequence</th><th scope="col">Replay time</th><th scope="col">Type</th><th scope="col">Machine</th><th scope="col">Controller</th><th scope="col">Task</th><th scope="col">Summary</th><th scope="col">Actions</th></tr></thead>
+        <thead><tr><th scope="col">Sequence</th><th scope="col">Replay time</th><th scope="col">Type</th><th scope="col">Machine</th><th scope="col">Controller</th><th scope="col">Task</th><th scope="col">Summary</th></tr></thead>
         <tbody>@for (event of window().rows; track event.eventId) {
-          <tr [attr.data-sequence]="event.sequence" [attr.data-severity]="severity(event.eventType)" [attr.aria-current]="event.sequence === cursor() ? 'step' : null">
-            <td class="data seq"><button class="button button-quiet" (click)="replayed.emit(event.sequence)" [attr.aria-label]="'Replay to event #' + event.sequence">#{{ event.sequence }}</button></td>
-            <td class="data"><time [title]="event.timestamp">{{ offset(event.timestamp, origin()) }}</time></td>
-            <td>{{ words[event.eventType] }}<span class="severity">{{ severity(event.eventType) }}</span></td>
-            <td>@if (event.machineId) { <a [href]="link('machine', event)">{{ event.machineId }}</a> }</td>
-            <td>@if (event.agentId && event.machineId) { <a [href]="link('agent', event)">{{ event.agentId }}</a> }</td>
-            <td>@if (event.taskId) { <a [href]="link('task', event)">{{ event.taskId }}</a> }</td>
-            <td>{{ describe(event) }} @if (event.sequence === cursor()) { <strong>Replay cursor</strong> }</td>
-            <td><button class="button" (click)="replayed.emit(event.sequence)">Replay to here<span class="visually-hidden"> #{{ event.sequence }}</span></button>
-              <button class="button" [attr.aria-expanded]="expanded() === event.eventId" (click)="expanded.set(expanded() === event.eventId ? null : event.eventId)">Payload<span class="visually-hidden"> #{{ event.sequence }}</span></button></td>
+          <tr [attr.data-sequence]="event.sequence" [attr.data-severity]="severity(event.eventType)" [attr.aria-current]="event.sequence === cursor() ? 'step' : null" (click)="expandRow($event, event.eventId)">
+            <td class="data seq"><button class="button button-quiet" (click)="replayed.emit(event.sequence)" [attr.aria-label]="'Replay to event ' + event.sequence">#{{ event.sequence }}</button></td>
+            <td class="data when"><time [title]="event.timestamp">{{ offset(event.timestamp, origin()) }}</time></td>
+            <td class="kind"><button class="button button-quiet disclosure" [attr.aria-label]="'Payload for event ' + event.sequence" [attr.aria-expanded]="expanded() === event.eventId" (click)="expand(event.eventId)"><app-icon name="chevron" /></button>{{ words[event.eventType] }}
+              @if (severity(event.eventType) !== 'Routine') { <span class="severity">{{ severity(event.eventType) }}</span> }</td>
+            <td class="machine-cell" data-label="Machine">@if (event.machineId === 'commander') { commander } @else if (event.machineId) { <a [href]="link('machine', event)">{{ event.machineId }}</a> }</td>
+            <td class="controller-cell" data-label="Controller">@if (event.agentId === 'commander') { commander } @else if (event.agentId && event.machineId) { <a [href]="link('agent', event)">{{ event.agentId }}</a> }</td>
+            <td class="task-cell" data-label="Task">@if (event.taskId) { <a [href]="link('task', event)">{{ event.taskId }}</a> }</td>
+            <td class="summary-cell" [title]="describe(event)"><span>{{ describe(event) }} @if (event.sequence === cursor()) { <strong>Replay cursor</strong> }</span></td>
           </tr>
           @if (expanded() === event.eventId) {
-            <tr class="detail"><td colspan="8"><dl>
+            <tr class="detail"><td colspan="7"><dl>
               <dt>Event ID</dt><dd class="data">{{ event.eventId }}</dd><dt>Wire type</dt><dd>{{ event.eventType }}</dd>
               <dt>Correlation ID</dt><dd>{{ event.correlationId ?? 'unknown' }}</dd><dt>Attempt ID</dt><dd>{{ event.attemptId ?? 'unknown' }}</dd>
               @for (field of fields(event.payload); track field[0]) { <dt>{{ field[0] }}</dt><dd>{{ field[1] }}</dd> }
@@ -71,6 +72,9 @@ export class Events {
   readonly machine = signal(''); readonly agent = signal(''); readonly type = signal(''); readonly task = signal('');
   readonly follow = signal(true); readonly showTelemetry = signal(false); readonly page = signal(0);
   protected readonly expanded = signal<string | null>(null); protected readonly copied = signal('');
+  protected readonly filtersOpen = signal(false);
+  protected expand(id: string): void { this.expanded.update(current => current === id ? null : id); }
+  protected expandRow(event: MouseEvent, id: string): void { if (!(event.target as Element).closest('a, button')) this.expand(id); }
   protected readonly groups = EVENT_GROUPS; protected readonly words = EVENT_WORDS;
   protected readonly describe = describeEvent; protected readonly severity = eventSeverity;
   protected readonly link = entityHref; protected readonly fields = payloadFields; protected readonly offset = replayOffset;

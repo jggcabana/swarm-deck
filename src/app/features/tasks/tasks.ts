@@ -6,7 +6,7 @@ import { RelayEvent } from '../../core/events/event';
 import { ProjectionState } from '../../core/projections/state';
 import { ReplayTime } from '../../shared/ui/data-text';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { leaseExpiry, shortId } from '../../shared/ui/format';
+import { identity, leaseExpiry, shortId } from '../../shared/ui/format';
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { Meter } from '../../shared/ui/meter';
@@ -40,6 +40,15 @@ export class Tasks {
   protected readonly unmatched = computed(() => this.rejections().filter(e => e.taskId === this.task() &&
     !this.selected()?.attempts.some(a => a.id === e.attemptId)));
   protected readonly short = shortId;
+  protected readonly identity = identity;
+  protected ownerName(machine: string, controller: string): string { return machine === controller ? shortId(machine) : `${shortId(machine)} · ${shortId(controller)}`; }
+  protected pick(event: MouseEvent, id: string): void {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault(); event.stopPropagation(); this.picked.emit(id);
+  }
+  protected rowPick(event: MouseEvent, id: string): void {
+    if (!(event.target as Element).closest('a, button, input')) this.picked.emit(id);
+  }
   protected readonly word = describeStatus;
   protected update(patch: Partial<typeof DEFAULT_TASK_QUERY>): void { this.query.update(query => ({ ...query, ...patch })); }
   protected search(event: Event): void { this.update({ search: (event.target as HTMLInputElement).value }); }

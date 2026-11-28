@@ -40,7 +40,7 @@ export function selectTaskRows(tasks: DeckViews['tasks'], machines: DeckViews['m
       : ['leased', 'running'].includes(task.status) ? 1 : task.status === 'queued' ? 2 : task.status === 'completed' ? 3 : 4;
     return { ...task, holder, machine, effective, rejected, group,
       pending: task.approvals.some(a => a.request && !a.resolution),
-      unheld: task.status === 'queued' && task.attempts.some(a => a.status === 'expired') ? 'none: requeued' : `none: ${task.status}`,
+      unheld: task.status === 'queued' && task.attempts.some(a => a.status === 'expired') ? 'None (requeued)' : `None (${task.status})`,
       warning: holder && (!effective || !['idle', 'busy', 'online'].includes(effective.state))
         ? `Warning: lease holder is ${effective?.state ?? 'unknown'}.` : null,
     };
@@ -53,7 +53,8 @@ export function selectTaskGroups(tasks: DeckViews['tasks'], machines: DeckViews[
   const matched = selectTaskRows(tasks, machines, rejections).filter(t => (!query.approvals || t.pending) &&
     [t.id, t.title, t.boardRef].some(value => value?.toLowerCase().includes(search)));
   const counts = Object.fromEntries(TASK_STATUSES.map(status => [status, matched.filter(t => t.status === status).length]));
-  const rows = matched.filter(t => query.status === 'all' || t.status === query.status);
+  const groupCounts = TASK_GROUPS.map((name, index) => ({ name, count: matched.filter(t => t.group === index).length }));
+  const rows = matched.filter(t => query.status === 'all' || t.status === query.status || TASK_GROUPS[t.group] === query.status);
   const value = (row: typeof rows[number]): string | number | null | undefined => {
     switch (query.sort) {
       case 'task': return row.title ?? row.id;
@@ -72,7 +73,7 @@ export function selectTaskGroups(tasks: DeckViews['tasks'], machines: DeckViews[
       ? compareUtcTimestamps(String(left), String(right)) : String(left).localeCompare(String(right));
     return (query.descending ? -order : order) || a.id.localeCompare(b.id);
   };
-  return { counts, total: matched.length, groups: TASK_GROUPS.map((name, index) => ({ name,
+  return { counts, groupCounts: groupCounts.filter(g => g.count), total: matched.length, groups: TASK_GROUPS.map((name, index) => ({ name,
     rows: rows.filter(t => t.group === index).sort(compare),
   })).filter(group => group.rows.length) };
 }

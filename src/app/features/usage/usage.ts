@@ -17,13 +17,13 @@ import { pointLabel, selectUsage, seriesSummary, usageNumber, usagePercent } fro
     <div class="multiples">
       @for (controller of view().controllers; track controller.machineId + '/' + controller.id) {
         <section class="multiple" [attr.data-controller]="controller.id">
-          <h3><app-machine-bullet [name]="controller.machineId" /><span>{{ controller.id }}</span></h3>
+          <h3><app-machine-bullet [name]="controller.machineId" /><span>{{ controller.id }}</span><span class="current-value num">{{ percent(controller.usage.windowPercent) }} of window</span></h3>
           <p class="visually-hidden">{{ controller.summary }}</p>
           <div class="chart" tabindex="0" role="region" [attr.aria-label]="controller.id + ' chart, scroll horizontally for the full plot'"><svg viewBox="0 0 420 190" role="group" [attr.aria-label]="controller.id + ' usage window percent over replay time'">
-            <path class="axis" d="M36,24 V140 H300" />
-            <path class="high" d="M36,47.2 H300" /><path class="exhausted" d="M36,24 H300" />
-            <text x="2" y="144" class="num">0</text><text x="2" y="51" class="num high">80 high</text><text x="2" y="20" class="num exhausted">100 exhausted</text>
-            <text x="36" y="185" class="num">{{ offset(origin(), origin()) }}</text><text x="300" y="185" text-anchor="end" class="num">{{ offset(projection().asOf, origin()) }}</text>
+            <path class="axis" d="M36,24 V140 H400" />
+            <path class="high" d="M36,47.2 H400" /><path class="exhausted" d="M36,24 H400" />
+            <text x="2" y="144" class="num">0</text><text x="400" y="43" text-anchor="end" class="num high">80 high</text><text x="400" y="20" text-anchor="end" class="num exhausted">100 exhausted</text>
+            <text x="36" y="185" class="num">{{ offset(origin(), origin()) }}</text><text x="400" y="185" text-anchor="end" class="num">{{ offset(projection().asOf, origin()) }}</text>
             <path class="series" [attr.d]="controller.geometry.path" />
             @for (onset of controller.onsets; track onset.sequence) {
               <g class="exhausted"><path [attr.d]="'M' + onset.x + ',24 V140'" stroke-dasharray="3 3" />
@@ -39,7 +39,7 @@ import { pointLabel, selectUsage, seriesSummary, usageNumber, usagePercent } fro
               </g>
             }
             @if (controller.geometry.points.at(-1); as last) {
-              <text x="308" [attr.y]="last.y === null ? 155 : last.y - 8" class="current num">{{ percent(controller.usage.windowPercent) }} / 100</text>
+              <text x="400" text-anchor="end" [attr.y]="currentY(last.y)" class="current num">{{ percent(controller.usage.windowPercent) }}</text>
             }
           </svg></div>
           @if (!controller.points.length) { <p>unknown · No reports for this controller.</p> }
@@ -71,6 +71,7 @@ export class Usage {
   readonly view = computed(() => selectUsage(this.projection(), { now: this.projection().asOf ? Date.parse(this.projection().asOf!) : 0, ...this.freshness }, this.origin()));
   protected readonly note = signal(''); protected readonly label = pointLabel; protected readonly offset = replayOffset;
   protected readonly number = usageNumber; protected readonly percent = usagePercent; protected readonly summary = seriesSummary;
+  protected currentY(y: number | null): number { return y === null ? 155 : Math.max(36, y - 8); }
   protected activate(event: KeyboardEvent, sequence: number): void {
     if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); this.replayed.emit(sequence); }
   }

@@ -11,12 +11,10 @@
         @for (item of attention(); track item.key) {
           <li [attr.data-attention]="item.kind" [attr.data-tone]="item.tone">
             <svg class="mark" viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[item.tone]" /></svg>
-            <div><span class="severity">{{ item.tone === 'error' ? 'Error' : 'Warning' }}: </span>{{ item.sentence }}
-              <div class="address"><a [routerLink]="link(item.route)" [attr.aria-label]="'Open entity: ' + item.sentence">Open entity</a>
-                <span class="data">since #{{ item.sequence }} · {{ offset(item.sequence) }}</span></div>
+            <div><span class="severity">{{ item.tone === 'error' ? 'Error' : 'Warning' }}: </span><a [routerLink]="link(item.route)">{{ entity(item.sentence) }}</a>{{ item.sentence.slice(entity(item.sentence).length) }}
+              <div class="address"><button class="button button-quiet data" type="button" [attr.aria-label]="'Replay to event ' + item.sequence"
+                [disabled]="deck.source()?.connection() === 'closed'" (click)="show(item.sequence)">since #{{ item.sequence }} {{ offset(item.sequence) }}</button></div>
             </div>
-            <button class="button-quiet" type="button" [attr.aria-label]="'Show onset: ' + item.sentence"
-              [disabled]="deck.source()?.connection() === 'closed'" (click)="show(item.sequence)">Show</button>
           </li>
         }
       </ol>
@@ -29,15 +27,15 @@
   </section>
   <section aria-labelledby="lines-heading">
     <h3 id="lines-heading">Line status</h3>
-    <p data-kpi="machines">{{ kpis().machines.online }} / {{ totalMachines() }} machines online</p>
-    <p data-kpi="busy">{{ kpis().utilization.busy }} / {{ kpis().utilization.online }} agents busy / online</p>
+    <p data-kpi="machines">{{ kpis().machines.online }} of {{ totalMachines() }} machines online</p>
+    <p data-kpi="busy">{{ runningControllers() }} of {{ lines().length }} controllers running</p>
     @for (line of lines(); track line.machineId + '/' + line.id) {
       <article class="line" [attr.data-line]="line.id" [attr.data-offline]="line.effective.state === 'offline'">
         <div class="line-heading"><app-machine-bullet [name]="line.machine" />
           <a [routerLink]="link(line.route)">{{ line.id }}</a>
           <app-status-label [state]="line.effective.state" /></div>
         <app-slot-strip [held]="line.slots" [capacity]="line.capacity" />
-        <app-meter [value]="line.usage.windowPercent" [label]="line.id + ' usage window percent'" />
+        <app-meter [value]="line.usage.windowPercent" [window]="true" [label]="line.id + ' usage window percent'" />
         <p class="reading">Usage window (%) · {{ line.usage.source }} · {{ line.usage.freshness }}</p>
         @if (line.effective.conflict) { <p class="conflict">{{ line.effective.conflict }}</p> }
       </article>

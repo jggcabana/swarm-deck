@@ -1,6 +1,7 @@
 import { WorkerState } from '../../core/events/event';
 import { AgentStatus } from '../../core/projections/state';
 import { StatusState } from './status-label';
+import { usagePercent } from './format';
 
 export interface UsageReading { readonly windowPercent: number | null; readonly source: string }
 export interface EffectiveStatus {
@@ -35,5 +36,5 @@ function usageConflict(workerState: WorkerState | undefined, usage: UsageReading
 }
 
 function formatPercent(value: number): string {
-  return `${value < 1 ? Number(value.toPrecision(2)) : Math.round(value)} %`;
+  return usagePercent(value);
 }

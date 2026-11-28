@@ -44,6 +44,10 @@ export class Overview {
       };
     })));
   protected readonly totalMachines = computed(() => this.deck.views().machines.length);
+  protected readonly runningControllers = computed(() => this.lines().filter(line => line.effective.state === 'busy').length);
+  protected entity(text: string): string {
+    return text.match(/^(?:(?:Task|Controller|Agent|Machine) .+?(?= (?:is|has|holds|failed|was|awaits|result)|:)|Question|Stream gap|The stream)/)?.[0] ?? text.split(':')[0];
+  }
   protected readonly flow = computed(() => Object.entries(this.kpis().tasks).map(([status, count]) => ({ status, count })));
   protected readonly totalTasks = computed(() => this.flow().reduce((n, segment) => n + segment.count, 0));
   protected offset(sequence: number): string {

@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { usagePercent } from './format';
 
 export type MeterBand = 'unknown' | 'normal' | 'high' | 'limit';
 const number = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -37,13 +38,14 @@ export class Meter {
   readonly value = input.required<number | null | undefined>();
   readonly limit = input(100);
   readonly label = input.required<string>();
+  readonly window = input(false);
   protected readonly band = computed(() => meterBand(this.value(), this.limit()));
   /** aria-valuenow stays inside 0..limit; aria-valuetext carries the true figure. */
   protected readonly clamped = computed(() => Math.min(this.limit(), Math.max(0, this.value() ?? 0)));
   protected readonly scale = computed(() => `scaleX(${this.clamped() / this.limit()})`);
   protected readonly text = computed(() => {
     const band = this.band();
-    const figure = `${number.format(this.value() ?? 0)} of ${number.format(this.limit())}`;
+    const figure = this.window() ? `${usagePercent(this.value())} of window` : `${number.format(this.value() ?? 0)} of ${number.format(this.limit())}`;
     return band === 'limit' ? `${figure}, limit reached` : band === 'high' ? `${figure}, high` : figure;
   });
 }

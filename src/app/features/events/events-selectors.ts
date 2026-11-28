@@ -1,4 +1,5 @@
 import { EventType, RelayEvent } from '../../core/events/event';
+import { identity } from '../../shared/ui/format';
 
 export const EVENT_GROUPS = ['Fleet', 'Tasks and leases', 'Messages', 'Usage', 'Policy'] as const;
 export const EVENT_WORDS: Record<EventType, string> = {
@@ -26,7 +27,7 @@ export function describeEvent(event: RelayEvent): string {
   const p = event.payload;
   const detail = 'summary' in p ? p.summary : 'reason' in p && p.reason ? p.reason : 'title' in p ? p.title :
     'state' in p ? p.state : 'status' in p ? p.status : 'name' in p ? p.name : 'action' in p ? `${p.action} by ${p.operatorId}` : '';
-  const where = [event.machineId, event.agentId].filter(Boolean).join('/');
+  const where = event.machineId && event.agentId ? identity(event.machineId, event.agentId) : event.machineId ?? event.agentId ?? '';
   const subject = [where && `on ${where}`, event.taskId && `for ${event.taskId}`].filter(Boolean).join(' ');
   const extra = event.eventType === 'TaskLeaseExpired' ? (event.payload.willRetry ? '; retry allowed' : '; retry not allowed') : '';
   return `${EVENT_WORDS[event.eventType]}${subject ? ` ${subject}` : ''}${detail ? `: ${detail}` : ''}${extra}`;

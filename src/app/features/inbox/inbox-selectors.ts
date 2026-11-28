@@ -1,5 +1,6 @@
 import { messageReceipts } from '../../core/projections/selectors';
 import { ProjectionState } from '../../core/projections/state';
+import { identity } from '../../shared/ui/format';
 
 export type InboxTab = 'All' | 'Questions' | 'Unacknowledged';
 export function selectInbox(state: ProjectionState) {
@@ -12,7 +13,7 @@ export function selectInbox(state: ProjectionState) {
     const boardRef = message.payload.boardRef ?? (taskId ? state.tasks.get(taskId)?.boardRef : undefined);
     const ack = acknowledgements.at(-1);
     return { ...receipt, acknowledgements, type: message.payload.type ?? 'STATUS',
-      sender: message.payload.senderId ?? `${message.machineId}/${message.agentId}`,
+      sender: message.payload.senderId ?? identity(message.machineId, message.agentId),
       recipient: message.payload.recipientId, taskId, taskLabel: boardRef ?? taskId,
       taskHref: taskId ? `#/tasks?task=${encodeURIComponent(taskId)}` : null,
       ackLabel: receipt.acknowledged === true && ack ? `Acked by ${ack.payload.recipientId} · #${ack.sequence}` :

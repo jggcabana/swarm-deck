@@ -84,8 +84,9 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
       </div>
       <span class="terminus data" aria-hidden="true">#{{ source().total }}</span>
     </div>
-    <p class="caption" data-caption [attr.data-tone]="caption().tone">
-      @if (caption().tone; as tone) { <svg viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[tone]" /></svg> }{{ caption().text }}</p>
+    <button type="button" class="caption" data-caption [attr.data-tone]="caption().tone" [attr.aria-label]="caption().text" popovertarget="replay-caption">
+      @if (caption().tone; as tone) { <svg viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[tone]" /></svg> }{{ caption().text }}</button>
+    <div id="replay-caption" class="caption-detail" popover>{{ caption().text }}</div>
   `,
   styles: `
     :host { display: contents; }
@@ -129,9 +130,10 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
       border: 0; border-radius: var(--radius-control); background: none; font: inherit; text-align: start; cursor: pointer; }
     .list .data { color: var(--ink); }
     .list button:hover { background: var(--hairline); }
-    .caption { grid-area: caption; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+    .caption { padding: 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; min-block-size: 1.5rem; grid-area: caption; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
+    .caption-detail { position: fixed; inset: var(--masthead, 9.5rem) var(--space-4) auto; margin: 0; padding: var(--space-3); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-overlay); }
     .caption svg { margin-inline-end: var(--space-2); color: var(--tone); }
-    @media (max-width: 767.98px) { .route { flex: 1 0 100%; order: 2; } .caption { flex: 1 1 10rem; order: 3; } }
+    @media (max-width: 767.98px) { .route { flex: 1 0 100%; order: 2; } .caption { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
   `,
 })
 export class RouteStrip {

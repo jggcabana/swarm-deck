@@ -1,4 +1,4 @@
-:host { display: block; padding: var(--space-5); background: var(--panel); border: 1px solid var(--hairline); }
+:host { display: block; }
 h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); }
 h3 { margin: var(--space-4) 0 var(--space-2); font-size: var(--text-md); }
 h4, p { margin: 0 0 var(--space-2); }
@@ -10,7 +10,10 @@ input[type=search] { min-inline-size: 0; max-inline-size: 100%; padding: var(--s
 .table-scroll { --head-height: 3rem; flex: 1; min-inline-size: 0; overflow: auto; max-block-size: 70vh; }
 table { border-collapse: collapse; width: 100%; text-align: start; }
 caption { text-align: start; padding-block-end: var(--space-3); color: var(--ink-2); }
-th, td { padding: var(--space-2); border-block-end: 1px solid var(--hairline); vertical-align: top; min-block-size: 36px; }
+th, td { text-align: start; padding: var(--space-2); border-block-end: 1px solid var(--hairline); vertical-align: top; min-block-size: 36px; }
+thead button { justify-content: start; }
+.numeric { text-align: end; } th.numeric button { justify-content: end; }
+[data-task] { cursor: pointer; } [data-task]:hover { background: var(--ground); }
 thead { position: sticky; top: 0; z-index: 2; background: var(--panel); }
 thead th { padding: 0; height: var(--head-height); white-space: nowrap; }
 thead button { min-block-size: var(--head-height); width: 100%; }
