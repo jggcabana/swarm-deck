@@ -1,6 +1,7 @@
 import { agentFleet } from '../../core/projections/selectors';
 import { ProjectionState } from '../../core/projections/state';
 import { effectiveStatus } from '../../shared/ui/effective-status';
+import { orUnknown, replayOffset, shortId, usagePercent } from '../../shared/ui/format';
 import { DeckViews } from '../../shared/ui/view-selectors';
 
 export function selectFleet(state: ProjectionState, machines: DeckViews['machines']) {
@@ -28,4 +29,54 @@ export function nodeAddress(machineId: string, controllerId?: string): string {
 export function heartbeatAge(timestamp: string | undefined, now: string | null): string {
   if (!timestamp || !now) return 'unknown';
   return `${Math.max(0, Math.floor((Date.parse(now) - Date.parse(timestamp)) / 1000))} s ago`;
+}
+
+/** One inspector row: a sentence-case label, the value read aloud, and the full value when the shown one is shortened. */
+export interface InspectorField { readonly label: string; readonly value: string; readonly title?: string }
+type FleetMachine = ReturnType<typeof selectFleet>[number];
+type FleetController = FleetMachine['controllers'][number];
+
+/** The explicit, ordered inspector fields for a machine or one of its controllers. Times are replay-relative. */
+export function inspectorFields(machine: FleetMachine, agent: FleetController | undefined, origin: string | null): InspectorField[] {
+  const at = (time: string | null | undefined): string => time ? replayOffset(time, origin) : 'unknown';
+  const id = (label: string, value: string | null | undefined): InspectorField =>
+    ({ label, value: shortId(value), ...(value && shortId(value) !== value ? { title: value } : {}) });
+  if (!agent) {
+    const progress = machine.controllers.map(c => c.lastProgress).filter((p): p is string => !!p).sort().at(-1);
+    return [
+      { label: 'Name', value: orUnknown(machine.name ?? machine.id) },
+      ...(machine.name && machine.name !== machine.id ? [id('Machine ID', machine.id)] : []),
+      { label: 'Status', value: machine.status },
+      ...(machine.reason ? [{ label: 'Reason', value: machine.reason }] : []),
+      { label: 'Last heartbeat', value: at(machine.lastHeartbeat) },
+      { label: 'Last progress', value: at(progress) },
+      { label: 'Capabilities', value: machine.capabilities.join(', ') || 'none' },
+      { label: 'Resources', value: `CPU ${usagePercent(machine.resources?.cpuPercent)} · RAM ${usagePercent(machine.resources?.ramPercent)}${machine.resources?.simulated ? ' (simulated)' : ''}` },
+      { label: 'Resources as of', value: at(machine.resources?.asOf) },
+    ];
+  }
+  return [
+    { label: 'Machine', value: orUnknown(machine.name ?? machine.id) },
+    { label: 'Role', value: orUnknown(agent.role) },
+    { label: 'Runtime', value: orUnknown(agent.runtime) },
+    { label: 'Status', value: agent.effective.state },
+    ...(agent.workerState && agent.workerState !== agent.effective.state ? [{ label: 'Worker state', value: agent.workerState }] : []),
+    ...(agent.reason ? [{ label: 'Reason', value: agent.reason }] : []),
+    { label: 'Lease capacity', value: `${agent.slots.length} of ${agent.fleet.leaseCapacity} leases held` },
+    { label: 'New leases', value: agent.newLeases },
+    { label: 'Capabilities', value: agent.capabilities.join(', ') || 'none' },
+    { label: 'Last heartbeat', value: at(agent.lastHeartbeat) },
+    { label: 'Last progress', value: at(agent.lastProgress) },
+    { label: 'Usage', value: `${usagePercent(agent.usage.windowPercent)} of window · ${agent.usage.source} · ${agent.usage.freshness}` },
+    { label: 'Usage as of', value: at(agent.usage.asOf) },
+    { label: 'Usage resets', value: at(agent.usage.resetsAt) },
+    { label: 'Usage conflict', value: agent.effective.conflict ?? 'none' },
+    { label: 'Tokens', value: `in ${orUnknown(agent.usage.inputTokens)} · out ${orUnknown(agent.usage.outputTokens)}` },
+    { label: 'Reported load', value: `${orUnknown(agent.load?.activeSubagents)} sub-agents · ${orUnknown(agent.load?.assignedTasks)} tasks · as of ${at(agent.loadAsOf)}` },
+    ...(agent.activeAttempt ? [id('Active attempt', agent.activeAttempt)] : []),
+    ...agent.slots.map(slot => ({ label: `Lease for ${slot.label}`,
+      value: `lease ${shortId(slot.leaseId)}, attempt ${shortId(slot.id)}, expires ${at(slot.expiresAt)}`, title: `lease ${slot.leaseId}, attempt ${slot.id}` })),
+    ...(agent.load?.subagents ?? []).map(sub => ({ label: `Sub-agent ${shortId(sub.subagentId)}`, value: `${sub.runtime} · task ${sub.taskId} · ${sub.state}`,
+      ...(shortId(sub.subagentId) !== sub.subagentId ? { title: sub.subagentId } : {}) })),
+  ];
 }

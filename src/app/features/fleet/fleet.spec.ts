@@ -26,7 +26,7 @@ function render(state = fleetFixture(), node: string | null = null) {
 describe('Fleet surface', () => {
   it('renders fixed controller furniture, filled/hollow slots, boardRef task links and sub-agents', () => {
     const { element, text } = render();
-    expect(text()).toContain('1 machines · 1 controllers · 1 of 3 slots held');
+    expect(text()).toContain('1 machine · 1 controller · 1 of 3 slots held');
     const line = element.querySelector('[data-controller=c]')!;
     expect(line.querySelectorAll(':scope > div')).toHaveLength(4);
     expect(line.textContent).toContain('controller · sol');
@@ -35,7 +35,12 @@ describe('Fleet surface', () => {
     expect(line.querySelectorAll('app-slot-strip .free')).toHaveLength(2);
     expect(line.querySelector('.slots a')?.getAttribute('href')).toBe('#/tasks?task=t');
     expect(line.querySelector('.slots a')?.textContent).toBe('DCK-TEST');
-    expect(line.querySelector('.slots ul')?.textContent).toContain('sub-1 · sol · DCK-TEST · running');
+    // A sub-agent's state is a status label (mark and word), not trailing plain text.
+    expect(line.querySelector('.slots ul')?.textContent).toContain('sub-1 · sol · Running');
+    expect(line.querySelector('.slots ul app-status-label')?.getAttribute('data-state')).toBe('running');
+    const section = element.querySelector('[data-machine=m]')!;
+    expect(section.querySelector('h3')?.textContent).toContain('Workshop');
+    expect(section.getAttribute('aria-labelledby')).toBe(section.querySelector('h3')?.id);
     expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('85');
     expect(line.textContent).toContain('Resets 2026-01-01T01:00:00Z');
   });
@@ -51,7 +56,9 @@ describe('Fleet surface', () => {
     expect(element.querySelector('[data-machine=m]')?.getAttribute('data-offline')).toBe('true');
     expect(element.querySelector('[data-controller=c] app-status-label')?.textContent).toContain('Offline');
     const css = readFileSync('src/app/features/fleet/fleet.css', 'utf8');
-    expect(css).toMatch(/\[data-offline=true\][^}]*grayscale\(1\)/);
+    // Offline sections keep state colour: no filter strips the marks, only plain text dims.
+    expect(css).not.toMatch(/grayscale/);
+    expect(element.querySelector('[data-controller=c] app-status-label')?.getAttribute('data-tone')).toBe('error');
   });
 
   it('shows the idle-with-work warning and explicit worker/usage conflict', () => {
@@ -60,7 +67,7 @@ describe('Fleet surface', () => {
     agent.load!.activeSubagents = 0;
     agent.workerState = 'exhausted';
     const { text, element } = render(state);
-    expect(text()).toContain('Holds 1 leases, 0 sub-agents running');
+    expect(text()).toContain('Holds 1 lease, 0 sub-agents running');
     expect(text()).toContain('Worker reports exhausted; last usage report 85 % (simulated)');
     expect(element.querySelector('[data-controller=c] app-status-label')?.textContent).toContain('Exhausted');
     expect(text()).toContain('New leases stopped: usage exhausted');
@@ -84,10 +91,21 @@ describe('Fleet surface', () => {
     const events = Array.from({ length: 12 }, (_, index) => ({ id: String(index), sequence: index + 1,
       timestamp: '2026-01-01T00:00:10Z', machineId: 'm', agentId: 'c',
       type: index === 0 ? 'ControlIssued' : 'TaskProgressReported', summary: index === 0 ? 'pause by synthetic operator' : `progress ${index}` }));
-    fixture.componentRef.setInput('events', events); fixture.detectChanges();
+    fixture.componentRef.setInput('events', events);
+    fixture.componentRef.setInput('origin', '2026-01-01T00:00:00Z'); fixture.detectChanges();
     const inspector = element.querySelector('app-inspector')!;
     expect(inspector.textContent).toContain('build');
-    expect(inspector.textContent).toContain('Last progress2026-01-01T00:00:10Z');
+    // An explicit, ordered field list with sentence-case labels and replay-relative times.
+    expect([...inspector.querySelectorAll('dt')].map(dt => dt.textContent)).toEqual(['Machine', 'Role', 'Runtime', 'Status',
+      'Worker state', 'Lease capacity', 'New leases', 'Capabilities', 'Last heartbeat', 'Last progress', 'Usage', 'Usage as of',
+      'Usage resets', 'Usage conflict', 'Tokens', 'Reported load', 'Lease for DCK-TEST', 'Sub-agent sub-1']);
+    expect(inspector.textContent).toContain('Last progress+00:10.0');
+    expect(inspector.textContent).toContain('Lease capacity1 of 3 leases held');
+    expect(inspector.textContent).toContain('Usage resets+1:00:00.0');
+    // Event types read through the shared humaniser, never as wire names.
+    expect(inspector.textContent).toContain('Progress reported');
+    expect(inspector.textContent).not.toContain('TaskProgressReported');
+    expect(inspector.querySelectorAll('button')[1].getAttribute('aria-label')).toBe('Replay to event 12');
     expect(inspector.textContent).toContain('pause by synthetic operator');
     expect(inspector.querySelectorAll('button').length).toBe(11);
     expect(inspector.textContent).not.toContain('progress 1Replay');
@@ -97,6 +115,8 @@ describe('Fleet surface', () => {
     expect([...element.querySelectorAll('button')].some(b => ['Pause', 'Drain', 'Resume'].includes(b.textContent!.trim()))).toBe(false);
     fixture.componentRef.setInput('node', 'm'); fixture.detectChanges();
     expect(text()).toContain('linux');
+    expect([...element.querySelectorAll('app-inspector dt')].map(dt => dt.textContent)).toEqual(['Name', 'Machine ID', 'Status',
+      'Last heartbeat', 'Last progress', 'Capabilities', 'Resources', 'Resources as of']);
     fixture.componentRef.setInput('node', 'unknown'); fixture.detectChanges();
     expect(element.querySelector('app-inspector')).toBeNull();
     const css = readFileSync('src/app/features/fleet/fleet.css', 'utf8');
