@@ -1,8 +1,8 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: lanes sol-a DCK-012 then DCK-014 then DCK-016; sol-b DCK-013 then DCK-015 (worktrees under C:/src/.worktrees)
-branch: main (DCK-011 merged locally at 5039ec8; not pushed until the owner's end-of-run test pass)
-state: Deck MVP reached; operator UX redesign in progress (DCK-009 to DCK-011 merged; surfaces building in two sol lanes)
+assignment: DCK-017 part C (README screenshots, sol-b), then the owner's end-of-run test pass
+branch: main (DCK-011 to DCK-018 merged locally at 98648c5; nothing pushed until the owner's end-of-run test pass)
+state: operator UX redesign built (all six views, design-pass fixes, DESIGN.md, Pantry story in all three scenarios); tests, Impeccable gates and browser checks pending the owner's test pass
 
 ## Done this assignment
 
@@ -11,14 +11,24 @@ state: Deck MVP reached; operator UX redesign in progress (DCK-009 to DCK-011 me
 ## Next (in order)
 
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
-2. When REL-022 merges, re-import its re-recorded runs with scripts/import-recording.mjs (the wire contract is unchanged; the labels and literals in recorded.spec.ts change).
-3. Pages publication (parked; see below), then the roadmap's Sunday polish (READMEs, fresh-clone smoke).
+2. Owner end-of-run pass: run the test suite (npm test -- --watch=false), smoke and the Impeccable gates. Specs written by the sol lanes have never been run. Then push main. (Done instead of the REL-022 re-import: DCK-018 imported the REL-023 Pantry recordings.)
+3. SwarmRelay: merge feat/rel-023-story-names once the owner decides what to do with the uncommitted demo/recordings files in the Relay main checkout. The deck already imports from that branch at 130ce7b (fleet) and ad00f18 (recovery).
+4. Pages publication (parked; see below), then the roadmap's Sunday polish (READMEs, fresh-clone smoke).
 
 Open questions / decisions (recommended default in brackets)
 
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: Lanes merged with no test runs, by owner instruction:
+  - DCK-012 (Overview), DCK-013 (Fleet), DCK-014 (Tasks), DCK-015 (Inbox and Events), DCK-016 (Usage).
+  - DCK-017 part A (seek checkpoints, glossary, CI detector step, spec debts) and part B (the orchestrator's 25-finding design pass from impeccable shot captures, alias removal, DESIGN.md).
+  - DCK-018 parts A and B (the Pantry story).
+  - The orchestrator resolved the merge conflicts: Pantry names combined with the part B formats, in replay-source, usage, overview, tasks, failure-states and app specs, plus scenarios.ts.
+  - Owner ask: meaningful simulation names. The commander designed the Pantry story (SwarmRelay REL-023: den-tower, shelf-mini, attic-laptop, board items PAN-101 to PAN-306, four fleet acts in demo/STORY.md). sol-b implemented it and re-recorded from clean commits (fleet 146 events, recovery 97).
+  - Not run: the full test suite, smoke, the Impeccable audit and critique gates, the browser checks, and hosted CI. Nothing is pushed.
+  - Reversible.
 
 - 2026-11-28: DCK-012 scope expansion: replay-source.spec.ts is added to write_paths, only to migrate the incident onset and cluster assertions that the same-timestamp onset rule changes (sol-a reported it BLOCKED). There is concurrence: DCK-011 review ruling 3 required the onset rule in DCK-012, and this spec migration is its direct consequence. Reversible.
 
