@@ -75,11 +75,11 @@ describe('design tokens in src/styles.css', () => {
     });
   }
 
-  it('changes the ground in dark and keeps the legacy aliases resolving', () => {
+  it('changes the ground in dark and removes legacy aliases', () => {
     expect(resolve(dark, '--ground')).not.toBe(resolve(light, '--ground'));
     for (const legacy of ['--bg', '--fg', '--border', '--muted', '--success', '--running', '--warning', '--error']) {
-      expect(resolve(light, legacy)).toMatch(/^#/);
-      expect(resolve(dark, legacy)).toMatch(/^#/);
+      expect(light.has(legacy)).toBe(false);
+      expect(dark.has(legacy)).toBe(false);
     }
   });
 

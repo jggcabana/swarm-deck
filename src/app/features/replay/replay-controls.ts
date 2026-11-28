@@ -94,8 +94,7 @@ function storedSingleKeys(): boolean {
     .switch { display: flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-3); font-weight: var(--weight-semibold); }
     .switch input { inline-size: 1rem; block-size: 1rem; margin: 0; }
     .alert { grid-column: 1 / -1; margin: 0; color: var(--state-error); font-weight: var(--weight-semibold); }
-    /* Narrow: rows wrap instead of fixed columns, so nothing is wider than the screen down to 320 px. At 390 px that is
-       transport, position and Keys; the strip; caption, time and speed. At 320 px time and speed take a fourth row. */
+    /* Narrow transport keeps time and speed together; position and Keys share the next row. */
     @media (max-width: 767.98px) {
       :host { grid-template-columns: auto 1fr auto; grid-template-areas: "transport time speed" "position position keys" "strip strip strip" "caption caption caption"; gap: var(--space-1) var(--space-2); padding-inline: var(--space-3); }
       .transport { gap: 0; } .transport .button { min-inline-size: 1.75rem; }

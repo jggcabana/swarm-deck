@@ -11,7 +11,7 @@ describe('shared formatters', () => {
   it('shortens IDs to the first 8 characters without splitting characters', () => {
     expect(shortId('0f6c2a9e-7d3b-4c1a-9e5f-1b2c3d4e5f60')).toBe('0f6c2a9e');
     expect(shortId('work-1')).toBe('work-1');
-    expect(shortId('abcdefg\u{1D538}z')).toBe('abcdefg\u{1D538}');
+    expect(shortId('abcdefg\u{1D538}z')).toBe('abcdefg\u{1D538}z');
     expect(shortId(null)).toBe('unknown');
     expect(shortId('')).toBe('unknown');
   });

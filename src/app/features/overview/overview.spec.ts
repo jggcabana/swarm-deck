@@ -35,7 +35,7 @@ describe('Overview operator board', () => {
     ]);
     expect(host.querySelectorAll('app-empty-state')).toHaveLength(4);
     expect(text()).toContain('Disruptions, failed tasks, approvals and unanswered questions will appear here');
-    expect(q('[data-kpi=machines]').textContent).toBe('0 / 0 machines online');
+    expect(q('[data-kpi=machines]').textContent).toBe('0 of 0 machines online');
     expect(host.querySelector('[data-health=clear]')).toBeNull();
     expect(host.querySelector('[data-run-summary]')).toBeNull();
     expect(host.querySelector('.kpis')).toBeNull();
@@ -75,8 +75,8 @@ describe('Overview operator board', () => {
     expect(line.querySelector('app-slot-strip ol')?.getAttribute('aria-label')).toBe('3 of 3 slots held');
     expect(line.querySelectorAll('app-slot-strip a')).toHaveLength(3);
     expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('0.062');
-    expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.062 % (simulated)');
-    expect(q('[data-kpi=machines]').textContent).toBe('2 / 2 machines online');
+    expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.06 % (simulated)');
+    expect(q('[data-kpi=machines]').textContent).toBe('2 of 2 machines online');
   });
 
   it('shows unknown usage before any report without inventing a zero-valued meter', () => {

@@ -45,7 +45,7 @@ describe('Fleet surface', () => {
     state.machines.get('m')!.status = 'offline';
     state.machines.get('m')!.reason = 'Synthetic disconnect';
     const { element, text } = render(state);
-    expect(text()).toContain('CPU unknown · RAM 20%');
+    expect(text()).toContain('CPU unknown · RAM 20 %');
     expect(text()).toContain('SIM');
     expect(text()).toContain('Synthetic disconnect');
     expect(element.querySelector('[data-machine=m]')?.getAttribute('data-offline')).toBe('true');
@@ -63,7 +63,7 @@ describe('Fleet surface', () => {
     expect(text()).toContain('Holds 1 leases, 0 sub-agents running');
     expect(text()).toContain('Worker reports exhausted; last usage report 85 % (simulated)');
     expect(element.querySelector('[data-controller=c] app-status-label')?.textContent).toContain('Exhausted');
-    expect(text()).toContain('New leases: stopped: usage exhausted');
+    expect(text()).toContain('New leases stopped: usage exhausted');
   });
 
   it('teaches event zero and provides All/Needs attention with a no-match state', () => {

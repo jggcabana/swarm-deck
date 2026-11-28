@@ -115,7 +115,8 @@ export class Fleet {
       if (!agent && machine.id !== this.node()) continue;
       const entity = agent ?? machine;
       const events = this.events().filter(e => e.machineId === machine.id && (!agent || e.agentId === agent.id || (e.type === 'ControlIssued' && !e.agentId)));
-      const fields = Object.entries(entity).filter(([key, value]) => !['attention', 'lastProgress'].includes(key) &&
+      const fields = Object.entries(entity).filter(([key, value]) => !['attention', 'lastProgress', 'id'].includes(key) &&
+        !(key === 'name' && 'name' in entity && entity.name === entity.id) &&
         (!agent || key !== 'status') && typeof value !== 'object' && value !== undefined)
         .map(([key, value]) => [key.replace(/([A-Z])/g, ' $1'), orUnknown(value as string | number | null)]);
       fields.push(['Capabilities', entity.capabilities.join(', ') || 'unknown']);

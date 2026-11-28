@@ -18,7 +18,7 @@ describe('Events surface', () => {
     } }] });
     const fixture = TestBed.createComponent(EventsPage); fixture.detectChanges();
     const buttons = [...(fixture.nativeElement as HTMLElement).querySelectorAll<HTMLButtonElement>('button')];
-    buttons.find(button => button.textContent?.startsWith('Replay to here'))!.click();
+    buttons.find(button => button.getAttribute('aria-label') === 'Replay to event 1')!.click();
     expect(seek).toHaveBeenCalledWith(1);
   });
   it('migrates machine/controller filtering and holds scroll when follow is off, then resumes following', () => {
