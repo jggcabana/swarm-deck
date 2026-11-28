@@ -1,7 +1,9 @@
 import { RelayEvent } from '../../core/events/event';
+import { compareUtcTimestamps } from '../../core/events/validate-event';
 import { reduceEvent } from '../../core/projections/reducer';
 import { agentStatus, machineStatus } from '../../core/projections/selectors';
 import { agentKey, emptyProjection } from '../../core/projections/state';
+import { effectiveStatus } from '../../shared/ui/effective-status';
 import { DEFAULT_FRESHNESS, FreshnessConfig } from '../../shared/ui/view-config';
 
 export type IncidentKind = 'stall' | 'offline' | 'exhausted' | 'approval' | 'violation' | 'lease-expired';
@@ -14,6 +16,10 @@ export interface Incident {
 const TONE: Readonly<Record<IncidentKind, Incident['tone']>> = {
   stall: 'warning', approval: 'warning', 'lease-expired': 'warning', offline: 'error', exhausted: 'error', violation: 'error',
 };
+
+/** Both attention and the replay strip evaluate freshness once, after a timestamp batch. */
+export const endsTimestampBatch = (events: readonly RelayEvent[], index: number): boolean =>
+  !events[index + 1] || compareUtcTimestamps(events[index + 1].timestamp, events[index].timestamp) !== 0;
 
 /**
  * The moments a disruption first becomes visible on the replay clock. Folds the shared reducer and
@@ -28,7 +34,7 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     return value !== undefined && value !== before && watched.includes(value);
   };
   let state = emptyProjection();
-  for (const event of events) {
+  for (const [index, event] of events.entries()) {
     state = reduceEvent(state, event);
     if (state.lastSequence !== event.sequence || state.seenIds.get(event.eventId) !== event.sequence) continue;
     const add = (kind: IncidentKind, sentence: string) =>
@@ -37,6 +43,16 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     if (event.eventType === 'ApprovalRequested') add('approval', `Approval requested for task ${event.taskId}`);
     if (event.eventType === 'PolicyViolationDetected') add('violation', `Policy violation ${event.payload.ruleId} on task ${event.taskId}`);
     if (event.eventType === 'TaskLeaseExpired') add('lease-expired', `Task ${event.taskId} lease expired`);
+    // Freshness is a property of the completed timestamp batch, not an intermediate row.
+    // Event-borne incidents above retain their own canonical sequence.
+    if (!endsTimestampBatch(events, index)) {
+      for (const agent of state.agents.values()) {
+        const key = agentKey(agent.machineId, agent.id);
+        const subject = `${agent.role === 'controller' ? 'Controller' : 'Agent'} ${agent.id}`;
+        if (entered(`worker ${key}`, agent.workerState, ['exhausted'])) add('exhausted', `${subject} exhausted`);
+      }
+      continue;
+    }
     const clock = { now: state.asOf ? Date.parse(state.asOf) : 0, ...freshness };
     for (const machine of state.machines.values()) {
       if (entered(`machine ${machine.id}`, machineStatus(machine, clock), ['offline'])) add('offline', `Machine ${machine.id} offline`);
@@ -44,7 +60,7 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     for (const agent of state.agents.values()) {
       const key = agentKey(agent.machineId, agent.id);
       const subject = `${agent.role === 'controller' ? 'Controller' : 'Agent'} ${agent.id}`;
-      const status = agentStatus(state, agent, clock);
+      const status = effectiveStatus(agentStatus(state, agent, clock), agent.workerState).state;
       // An offline machine already explains its agents going offline.
       if (entered(`agent ${key}`, status, ['offline', 'stalled']) &&
           !(status === 'offline' && last.get(`machine ${agent.machineId}`) === 'offline')) {

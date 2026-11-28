@@ -1,21 +1,62 @@
-import { Component, input } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { DeckState } from '../../app.state';
+import { agentFleet } from '../../core/projections/selectors';
+import { emptyProjection } from '../../core/projections/state';
+import { effectiveStatus } from '../../shared/ui/effective-status';
+import { EmptyState } from '../../shared/ui/empty-state';
+import { replayOffset } from '../../shared/ui/format';
+import { MachineBullet } from '../../shared/ui/machine-bullet';
+import { Meter } from '../../shared/ui/meter';
+import { ReplayViewState } from '../../shared/ui/replay-view-state';
+import { SlotStrip } from '../../shared/ui/slot-strip';
+import { STATUS_MARKS, StatusLabel } from '../../shared/ui/status-label';
+import { DECK_FRESHNESS } from '../../shared/ui/view-config';
 import { DeckViews } from '../../shared/ui/view-selectors';
+import { entityRoute, selectAttention, selectRunSummary } from './overview-selectors';
 
 @Component({
   selector: 'app-overview',
-  styleUrl: '../../shared/ui/panels.css',
-  template: `
-    <h2>01 / Overview</h2>
-    <dl class="kpis">
-      <div><dt>Machines online</dt><dd data-kpi="machines">{{ kpis().machines.online }}</dd></div>
-      <div><dt>Agents busy</dt><dd data-kpi="busy">{{ kpis().agents.busy }}</dd></div>
-      <div><dt>Tasks queued</dt><dd>{{ kpis().tasks.queued }}</dd></div>
-      <div><dt>Tasks completed</dt><dd>{{ kpis().tasks.completed }}</dd></div>
-      <div><dt>Pending approvals</dt><dd>{{ kpis().pendingApprovals }}</dd></div>
-      <div><dt>Messages</dt><dd>{{ kpis().messages }}</dd></div>
-      <div><dt>Busy / online agents</dt><dd>{{ kpis().utilization.label }}</dd></div>
-    </dl>
-    <p>As of {{ kpis().asOf ?? 'no events replayed' }}</p>
-  `,
+  imports: [RouterLink, EmptyState, MachineBullet, Meter, SlotStrip, StatusLabel],
+  templateUrl: './overview.html',
+  styleUrl: './overview.css',
 })
-export class Overview { readonly kpis = input.required<DeckViews['kpis']>(); }
+export class Overview {
+  // Kept for the shell's existing input-driven wrapper.
+  readonly kpis = input.required<DeckViews['kpis']>();
+  protected readonly deck = inject(DeckState);
+  private readonly router = inject(Router);
+  private readonly freshness = inject(DECK_FRESHNESS);
+  protected readonly state = computed<ReplayViewState>(() => this.deck.source()?.projection() ?? emptyProjection());
+  protected readonly attention = computed(() => selectAttention({ ...this.state(), incidentOnsets: this.deck.incidents() }, {
+    ...this.freshness, now: this.state().asOf ? Date.parse(this.state().asOf!) : 0,
+  }));
+  protected readonly marks = STATUS_MARKS;
+  protected readonly summary = computed(() => selectRunSummary(this.state()));
+  protected readonly recent = computed(() => this.deck.views().communications.slice(-5).reverse());
+  protected readonly lines = computed(() => this.deck.views().machines.flatMap(machine =>
+    machine.agents.filter(agent => agent.role === 'controller').map(agent => {
+      const fleet = agentFleet(this.state(), machine.id, agent.id);
+      return { ...agent, machine: machine.name ?? machine.id,
+        effective: effectiveStatus(agent.status, agent.workerState, agent.usage),
+        route: entityRoute('fleet', 'node', `${machine.id}/${agent.id}`), capacity: fleet.leaseCapacity,
+        slots: fleet.activeLeases.map(lease => ({ label: `Task ${lease.taskId}`, href: `#${entityRoute('tasks', 'task', lease.taskId)}` })),
+      };
+    })));
+  protected readonly totalMachines = computed(() => this.deck.views().machines.length);
+  protected readonly flow = computed(() => Object.entries(this.kpis().tasks).map(([status, count]) => ({ status, count })));
+  protected readonly totalTasks = computed(() => this.flow().reduce((n, segment) => n + segment.count, 0));
+  protected offset(sequence: number): string {
+    return replayOffset(this.state().timeline?.find(e => e.sequence === sequence)?.timestamp, this.deck.source()?.origin);
+  }
+  protected link(route: string) {
+    const tree = this.router.parseUrl(route);
+    if (this.deck.at() !== null) tree.queryParams['at'] = this.deck.at();
+    return tree;
+  }
+  protected show(sequence: number): void {
+    const source = this.deck.source();
+    const index = this.state().timeline?.findIndex(e => e.sequence === sequence) ?? -1;
+    if (source && index >= 0) source.seek(index + 1);
+  }
+}

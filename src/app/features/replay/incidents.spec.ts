@@ -9,11 +9,11 @@ const brief = (events: RelayEvent[], freshness?: Parameters<typeof selectInciden
 
 describe('replay incident selector', () => {
   // Pinned from the event files: lease expiries and exhaustion are the raw TaskLeaseExpired and
-  // WorkerStateChanged events; stalls are the first event whose timestamp is 15 s past the last progress.
+  // WorkerStateChanged events; freshness is evaluated at the end of each timestamp batch.
   it.each([
-    ['fleet.json', ['65 lease-expired', '65 stall', '67 lease-expired', '69 lease-expired', '117 exhausted']],
+    ['fleet.json', ['65 lease-expired', '67 lease-expired', '69 lease-expired', '117 exhausted']],
     ['recovery.json', ['31 lease-expired', '62 exhausted', '79 exhausted']],
-    ['scenario.json', ['56 offline', '59 approval', '61 lease-expired', '72 stall', '75 exhausted', '87 stall']],
+    ['scenario.json', ['57 offline', '59 approval', '61 lease-expired', '75 exhausted', '91 stall']],
   ])('finds every incident in %s at the event that makes it visible', (file, expected) => {
     expect(brief(load(file))).toEqual(expected);
   });
@@ -25,10 +25,10 @@ describe('replay incident selector', () => {
       label: 'Controller synthetic-controller-fleet-one exhausted, event 117', timestamp: load('fleet.json')[116].timestamp });
     const synthetic = selectIncidents(load('scenario.json'));
     expect(synthetic.map(i => i.label)).toEqual([
-      'Machine relay-vm offline, event 56', 'Approval requested for task review, event 59',
-      'Task delivery lease expired, event 61', 'Agent review stalled, event 72',
-      'Agent review exhausted, event 75', 'Agent qa stalled, event 87']);
-    expect(synthetic.map(i => i.tone)).toEqual(['error', 'warning', 'warning', 'warning', 'error', 'warning']);
+      'Machine relay-vm offline, event 57', 'Approval requested for task review, event 59',
+      'Task delivery lease expired, event 61',
+      'Agent review exhausted, event 75', 'Agent qa stalled, event 91']);
+    expect(synthetic.map(i => i.tone)).toEqual(['error', 'warning', 'warning', 'error', 'warning']);
   });
 
   it('cross-checks event-borne incidents against the raw stream, one each', () => {
@@ -50,7 +50,7 @@ describe('replay incident selector', () => {
       payload: { ruleId: 'no-force-push', summary: 'Synthetic force push blocked', severity: 'high' } } as RelayEvent;
     expect(selectIncidents([...events, violation]).at(-1)?.label).toBe('Policy violation no-force-push on task package, event 106');
     expect(brief(events, { heartbeatTimeoutMs: 30000, stallTimeoutMs: 60000, usageStaleMs: 60000 }))
-      .toEqual(['56 offline', '59 approval', '61 lease-expired', '75 exhausted']);
+      .toEqual(['57 offline', '59 approval', '61 lease-expired', '75 exhausted']);
   });
 
   it('is pure: the input is untouched and a repeat call is equal', () => {
@@ -58,5 +58,16 @@ describe('replay incident selector', () => {
     const before = structuredClone(events);
     expect(selectIncidents(events)).toEqual(selectIncidents(events));
     expect(events).toEqual(before);
+  });
+
+  it('evaluates stall and offline at the last event of a same-timestamp batch, including #71-#73', () => {
+    const events = load('scenario.json');
+    expect(selectIncidents(events).some(i => i.kind === 'stall' && i.sequence >= 71 && i.sequence <= 73)).toBe(false);
+    const disconnect = events[55];
+    const heartbeat = { ...events[68], eventId: 'same-batch-reconnect', sequence: 57,
+      timestamp: disconnect.timestamp, machineId: disconnect.machineId } as RelayEvent;
+    expect(selectIncidents([...events.slice(0, 56), heartbeat]).filter(i => i.kind === 'offline')).toEqual([]);
+    const after = { ...events[56], eventId: 'batch-tail', timestamp: disconnect.timestamp };
+    expect(selectIncidents([...events.slice(0, 56), after]).filter(i => i.kind === 'offline').map(i => i.sequence)).toEqual([57]);
   });
 });
