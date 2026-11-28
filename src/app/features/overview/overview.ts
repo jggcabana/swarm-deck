@@ -13,7 +13,7 @@ import { SlotStrip } from '../../shared/ui/slot-strip';
 import { STATUS_MARKS, StatusLabel } from '../../shared/ui/status-label';
 import { DECK_FRESHNESS } from '../../shared/ui/view-config';
 import { DeckViews } from '../../shared/ui/view-selectors';
-import { entityRoute, selectAttention, selectRunSummary } from './overview-selectors';
+import { Attention, entityRoute, selectAttention, selectRunSummary } from './overview-selectors';
 
 @Component({
   selector: 'app-overview',
@@ -49,8 +49,15 @@ export class Overview {
       .map(a => effectiveStatus(a.status, a.workerState, a.usage).state).filter(status => status !== 'offline');
     return { running: workers.filter(status => status === 'busy').length, online: workers.length };
   });
-  protected entity(text: string): string {
-    return text.match(/^(?:(?:Task|Controller|Agent|Machine) .+?(?= (?:is|has|holds|failed|was|awaits|result)|:)|Question|Stream gap|The stream)/)?.[0] ?? text.split(':')[0];
+  protected entity(item: Attention): string {
+    const params = new URLSearchParams(item.route.split('?')[1]);
+    if (params.has('task')) return `Task ${params.get('task')}`;
+    const node = params.get('node');
+    for (const a of this.state().agents.values()) if (`${a.machineId}/${a.id}` === node)
+      return `${a.role === 'controller' ? 'Controller' : 'Agent'} ${a.id}`;
+    const machine = node ? this.state().machines.get(node) : undefined;
+    if (machine) return `Machine ${machine.name ?? machine.id}`;
+    return item.kind === 'question' ? 'Question' : item.sentence.startsWith('Stream gap') ? 'Stream gap' : 'The stream';
   }
   protected readonly flow = computed(() => Object.entries(this.kpis().tasks).map(([status, count]) => ({ status, count })));
   protected readonly totalTasks = computed(() => this.flow().reduce((n, segment) => n + segment.count, 0));

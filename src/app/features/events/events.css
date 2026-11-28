@@ -4,14 +4,15 @@ h2 { margin: 0 0 var(--space-4); font-size: var(--text-lg); }
 label { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 select, input[type=search] { max-inline-size: 100%; min-block-size: 2rem; background: var(--panel); color: var(--ink); border: 1px solid var(--edge); border-radius: var(--radius-control); padding: var(--space-1); }
 .timeline { max-block-size: 65vh; overflow: auto; background: var(--panel); border: 1px solid var(--hairline); }
-table { inline-size: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+table { inline-size: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-sm); }
 th, td { text-align: start; padding: var(--space-2); border-block-end: 1px solid var(--hairline); vertical-align: top; }
 th { position: sticky; top: 0; background: var(--ground); z-index: 1; }
 td { min-block-size: var(--row); overflow-wrap: anywhere; }
 .filters-toggle { display: none; }
 [data-sequence] { cursor: pointer; height: var(--row); }
 [data-sequence]:hover { background: var(--ground); }
-[data-sequence] td { padding-block: 2px; vertical-align: middle; }
+[data-sequence] td { padding-block: 2px; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+th:first-child { width: 5rem; } th:nth-child(2) { width: 7rem; } th:nth-child(3) { width: 12rem; }
 .when, .kind { white-space: nowrap; }
 .disclosure { min-inline-size: 1.5rem; min-block-size: 1.5rem; }
 .disclosure[aria-expanded=true] app-icon { rotate: 180deg; }
@@ -29,7 +30,7 @@ dt { font-weight: var(--weight-bold); } dd { margin: 0; overflow-wrap: anywhere;
   .filters:not(.open) { display: none; }
   table, tbody { display: block; } thead { display: none; }
   [data-sequence] { display: grid; height: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); border-block-end: 1px solid var(--hairline); }
-  [data-sequence] td { min-inline-size: 0; border: 0; padding: var(--space-1); overflow-wrap: anywhere; }
+  [data-sequence] td { min-inline-size: 0; white-space: normal; border: 0; padding: var(--space-1); overflow-wrap: anywhere; }
   .seq { grid-area: 1 / 1; text-align: start; } .when { grid-area: 1 / 2 / 2 / 4; text-align: end; }
   .kind { grid-area: 2 / 1 / 3 / 4; white-space: normal; }
   .summary-cell { grid-area: 3 / 1 / 4 / 4; } .summary-cell span { display: block; }

@@ -21,7 +21,7 @@
         <tbody><tr class="group"><th colspan="7" scope="rowgroup">{{ group.name }} ({{ group.rows.length }})</th></tr>
           @for (row of group.rows; track row.id) {
             <tr [attr.data-task]="row.id" [attr.data-selected]="row.id === task()" (click)="rowPick($event, row.id)">
-              <th scope="row"><a class="task-title" [href]="taskHref(row.id)" [title]="row.title ?? row.id" (click)="pick($event, row.id)">{{ row.title ?? row.id }}</a>
+              <th scope="row"><a class="task-title" [href]="taskHref(row.id)" [title]="row.title ?? row.id" (click)="pick($event, row.id)">{{ row.title && row.title !== row.id ? row.title : short(row.id) }}</a>
                 @if (row.title && row.title !== row.id) { <span class="data" [title]="row.id">{{ short(row.id) }}</span> }</th>
               <td>@if (row.boardRef !== row.id) { <span class="data" [title]="row.boardRef ?? ''">{{ row.boardRef ?? 'unknown' }}</span> }</td>
               <td>@if (row.holder; as holder) {
