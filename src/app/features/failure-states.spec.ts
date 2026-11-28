@@ -4,7 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { reduceEvent } from '../core/projections/reducer';
 import { emptyProjection } from '../core/projections/state';
 import { selectViews } from '../shared/ui/view-selectors';
-import { Communications } from './communications/communications';
+import { Events } from './events/events';
 import { ReplayControls } from './replay/replay-controls';
 import { ReplaySource } from './replay/replay-source';
 import { parseScenario } from './replay/scenario';
@@ -60,14 +60,13 @@ describe('failure and approval presentation', () => {
     const views = selectViews(emptyProjection());
     const machines = fleet(views);
     const work = tasks(views);
-    const feed = TestBed.createComponent(Communications);
-    feed.componentRef.setInput('machines', views.machines);
-    feed.componentRef.setInput('events', views.communications);
+    const feed = TestBed.createComponent(Events);
+    feed.componentRef.setInput('events', []);
     feed.detectChanges();
     expect(machines.nativeElement.textContent).toContain('No machines have registered yet');
     expect(work.nativeElement.textContent).toContain('No tasks replayed');
     expect(work.nativeElement.textContent).toContain('No pending approvals');
-    expect(feed.nativeElement.textContent).toContain('No communications match');
+    expect(feed.nativeElement.textContent).toContain('No events replayed yet');
     machines.destroy(); work.destroy(); feed.destroy();
   });
 

@@ -1,7 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { DeckState } from './app.state';
-import { Communications } from './features/communications/communications';
+import { InboxPage } from './features/inbox/inbox';
+import { EventsPage } from './features/events/events';
 import { Overview } from './features/overview/overview';
 import { Tasks } from './features/tasks/tasks';
 import { FleetPage } from './features/fleet/fleet';
@@ -18,10 +19,6 @@ class OverviewPage { protected readonly deck = inject(DeckState); }
   template: `<app-tasks [tasks]="deck.views().tasks" />` })
 class TasksPage { protected readonly deck = inject(DeckState); }
 
-@Component({ selector: 'app-communications-page', imports: [Communications], styles: page,
-  template: `<app-communications [events]="deck.views().communications" [machines]="deck.views().machines" />` })
-class CommunicationsPage { protected readonly deck = inject(DeckState); }
-
 @Component({ selector: 'app-usage-page', imports: [EmptyState], styles: page + ' h2 { margin: 0; font-size: var(--text-md); }',
   template: `<h2>Usage</h2>
     <app-empty-state message="Usage history is not built yet. Each controller's current usage window, source and freshness are on Fleet."
@@ -37,8 +34,8 @@ export const routes: Routes = [
   { path: 'overview', component: OverviewPage, title: title('Overview') },
   { path: 'fleet', component: FleetPage, title: title('Fleet') },
   { path: 'tasks', component: TasksPage, title: title('Tasks') },
-  { path: 'inbox', component: CommunicationsPage, title: title('Inbox') },
+  { path: 'inbox', component: InboxPage, title: title('Inbox') },
   { path: 'usage', component: UsagePage, title: title('Usage') },
-  { path: 'events', component: CommunicationsPage, title: title('Events') },
+  { path: 'events', component: EventsPage, title: title('Events') },
   { path: '**', redirectTo: 'overview' },
 ];
