@@ -4,10 +4,11 @@ import { RelayEvent } from '../../core/events/event';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { replayOffset } from '../../shared/ui/format';
 import { Icon } from '../../shared/ui/icon';
+import { ReplayAddress } from '../../shared/ui/replay-address';
 import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, eventSeverity, eventWindow, filterEvents, isTelemetry, payloadFields } from './events-selectors';
 
 @Component({
-  selector: 'app-events', imports: [EmptyState, Icon], styleUrl: './events.css',
+  selector: 'app-events', imports: [EmptyState, Icon, ReplayAddress], styleUrl: './events.css',
   template: `
     <h2>Events</h2>
     <button class="button filters-toggle" aria-controls="event-filters" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">Filters{{ active().length ? ' (' + active().length + ' active)' : '' }}</button>
@@ -42,7 +43,7 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
         <thead><tr><th scope="col">Sequence</th><th scope="col">Replay time</th><th scope="col">Type</th><th scope="col">Machine</th><th scope="col">Controller</th><th scope="col">Task</th><th scope="col">Summary</th></tr></thead>
         <tbody>@for (event of window().rows; track event.eventId) {
           <tr [attr.data-sequence]="event.sequence" [attr.data-severity]="severity(event.eventType)" [attr.aria-current]="event.sequence === cursor() ? 'step' : null" (click)="expandRow($event, event.eventId)">
-            <td class="data seq"><button class="button button-quiet" (click)="replayed.emit(event.sequence)" [attr.aria-label]="'Replay to event ' + event.sequence">#{{ event.sequence }}</button></td>
+            <td class="data seq"><app-replay-address [sequence]="event.sequence" (replay)="replayed.emit($event)" /></td>
             <td class="data when"><time [title]="event.timestamp">{{ offset(event.timestamp, origin()) }}</time></td>
             <td class="kind"><button class="button button-quiet disclosure" [attr.aria-label]="'Payload for event ' + event.sequence" [attr.aria-expanded]="expanded() === event.eventId" (click)="expand(event.eventId)"><app-icon name="chevron" /></button>{{ words[event.eventType] }}
               @if (severity(event.eventType) !== 'Routine') { <span class="severity">{{ severity(event.eventType) }}</span> }</td>

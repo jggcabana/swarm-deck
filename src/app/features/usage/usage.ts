@@ -37,7 +37,7 @@ import { pointLabel, selectUsage, seriesSummary, UsagePoint, usageNumber, usageP
                 <rect [attr.x]="onset.x - 3" y="21" width="6" height="6"><title>{{ onset.label }} · #{{ onset.sequence }} · {{ offset(onset.timestamp, origin()) }}</title></rect></g>
             }
             @for (point of controller.geometry.points; track point.sequence; let index = $index) {
-              <g role="button" [id]="pointId(key, index)" [attr.aria-label]="'Replay to ' + label(point, origin())"
+              <g role="button" [id]="pointId(key, index)" [attr.aria-label]="'Replay to event ' + point.sequence + ': ' + label(point, origin())"
                 (mouseenter)="note.set(label(point, origin()))" (click)="pick(key, index, point.sequence)">
                 <title>{{ label(point, origin()) }}</title>
                 @if (point.y !== null) { <circle class="target" [attr.cx]="point.x" [attr.cy]="point.y" r="12" /><circle class="point" [attr.cx]="point.x" [attr.cy]="point.y" r="3" /> }
