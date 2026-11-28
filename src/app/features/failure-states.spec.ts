@@ -64,8 +64,8 @@ describe('failure and approval presentation', () => {
     feed.componentRef.setInput('events', []);
     feed.detectChanges();
     expect(machines.nativeElement.textContent).toContain('No machines have registered yet');
-    expect(work.nativeElement.textContent).toContain('No tasks replayed');
-    expect(work.nativeElement.textContent).toContain('No pending approvals');
+    expect(work.nativeElement.textContent).toContain('No tasks yet. Tasks appear as the board publishes them.');
+    expect(work.nativeElement.querySelector('app-inspector')).toBeNull();
     expect(feed.nativeElement.textContent).toContain('No events replayed yet');
     machines.destroy(); work.destroy(); feed.destroy();
   });
@@ -84,11 +84,15 @@ describe('failure and approval presentation', () => {
   it('shows expired and replacement ownership in tasks and in the ordered timeline', () => {
     const { views } = atEvent(e => e.eventType === 'TaskStarted' && e.attemptId === 'delivery-2');
     const fixture = tasks(views);
-    const rows = [...(fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr')].filter(r => r.textContent?.includes('delivery-'));
-    expect(rows[0].textContent).toContain('relay-vm / deliver');
-    expect(rows[0].textContent).toContain('expired / historical');
-    expect(rows[1].textContent).toContain('desktop / rescue');
-    expect(rows[1].textContent).toContain('running / current');
+    fixture.componentRef.setInput('task', 'delivery'); fixture.detectChanges();
+    const old = fixture.nativeElement.querySelector('[data-attempt=delivery-1]');
+    const current = fixture.nativeElement.querySelector('[data-attempt=delivery-2]');
+    expect(old.textContent).toContain('relay-vm / deliver');
+    expect(old.textContent).toContain('historical');
+    expect(old.querySelector('app-status-label').textContent).toContain('Expired');
+    expect(current.textContent).toContain('desktop / rescue');
+    expect(current.textContent).toContain('current');
+    expect(current.querySelector('app-status-label').textContent).toContain('Running');
     expect(views.communications.filter(e => ['TaskLeaseExpired', 'TaskRequeued', 'TaskAssigned'].includes(e.type))
       .filter(e => e.summary.startsWith('delivery /')).map(e => e.sequence)).toEqual([45, 61, 62, 63]);
     fixture.destroy();
@@ -110,12 +114,14 @@ describe('failure and approval presentation', () => {
   it('lists approval reason and impact until a labeled simulated resolution is replayed', () => {
     const { source, views } = atEvent(e => e.eventType === 'ApprovalRequested');
     const fixture = tasks(views);
+    fixture.componentRef.setInput('task', 'review'); fixture.detectChanges();
     const text = () => fixture.nativeElement.textContent as string;
     expect(text()).toContain('Approve additive synthetic contract field');
     expect(text()).toContain('Simulation only');
     expect(text()).toContain('Simulated approval');
     expect(text()).toContain('No external action');
-    expect(fixture.nativeElement.querySelector('button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('app-inspector').textContent).toContain('Read-only: Relay has no approval endpoint');
+    expect([...fixture.nativeElement.querySelectorAll('app-inspector button')].some((b: Element) => /^(Approve|Reject)$/.test(b.textContent!.trim()))).toBe(false);
     advanceTo(source, e => e.eventType === 'ApprovalResolved');
     fixture.componentRef.setInput('tasks', selectViews(source.projection()).tasks);
     fixture.detectChanges();

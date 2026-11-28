@@ -13,9 +13,10 @@ export function selectAttempts(task: TaskView) {
   const attempts = [...task.attempts].sort((a, b) => (a.events[0]?.sequence ?? 0) - (b.events[0]?.sequence ?? 0));
   return attempts.map((attempt, index) => {
     const terminal = attempt.events.find(e => ['TaskCompleted', 'TaskFailed', 'TaskLeaseExpired'].includes(e.eventType));
-    const retiredAt = terminal?.sequence ?? attempts[index + 1]?.events[0]?.sequence ?? Infinity;
+    const retiredAt = Math.min(terminal?.sequence ?? Infinity, attempts[index + 1]?.events[0]?.sequence ?? Infinity);
     return { ...attempt, events: attempt.events.map(event => ({ event,
-      late: event.eventType === 'ResultRejected' || event.sequence > retiredAt,
+      late: event.eventType === 'ResultRejected' || event.sequence > retiredAt ||
+        !!attempt.finishedAt && compareUtcTimestamps(event.timestamp, attempt.finishedAt) > 0,
       verification: event.eventType === 'TaskCompleted' ? event.payload.verification : [],
     })) };
   });

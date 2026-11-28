@@ -156,12 +156,13 @@ describe('SwarmDeck shell', () => {
     expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0 / 5 agents busy / online');
     await go('/fleet');
     expect(q('main').textContent).toContain('Offline');
-    await go('/tasks');
-    const rows = [...q('main').querySelectorAll('tbody tr')];
-    expect(rows.find(row => row.textContent?.includes('delivery-2'))?.textContent).toContain('current');
-    expect(rows.find(row => row.textContent?.includes('delivery-1'))?.textContent).toContain('historical');
+    await go('/tasks?task=delivery');
+    expect(q('[data-attempt=delivery-2]').getAttribute('data-current')).toBe('true');
+    expect(q('[data-attempt=delivery-2]').textContent).toContain('current');
+    expect(q('[data-attempt=delivery-1]').getAttribute('data-current')).toBe('false');
+    expect(q('[data-attempt=delivery-1]').textContent).toContain('historical');
     source.reset(); await fixture.whenStable();
-    expect(q('main').textContent).toContain('No tasks replayed');
+    expect(q('main').textContent).toContain('No tasks yet. Tasks appear as the board publishes them.');
     fixture.destroy();
     expect(source.connection()).toBe('closed');
   });
