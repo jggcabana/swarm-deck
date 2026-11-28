@@ -1,8 +1,8 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: DCK-017 part C (README screenshots, sol-b), then the owner's end-of-run test pass
-branch: main (DCK-011 to DCK-018 merged locally at 98648c5; nothing pushed until the owner's end-of-run test pass)
-state: operator UX redesign built (all six views, design-pass fixes, DESIGN.md, Pantry story in all three scenarios); tests, Impeccable gates and browser checks pending the owner's test pass
+assignment: none (operator UX redesign shipped)
+branch: main (pushed at b198b2d; hosted CI, gitleaks and commit-identity green)
+state: operator UX redesign shipped. Six views on the transit design, DESIGN.md, the Pantry story in all three scenarios and README screenshots. 413/413 specs, build, smoke, mirror and detector all pass.
 
 ## Done this assignment
 
@@ -11,8 +11,8 @@ state: operator UX redesign built (all six views, design-pass fixes, DESIGN.md, 
 ## Next (in order)
 
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
-2. Owner end-of-run pass: run the test suite (npm test -- --watch=false), smoke and the Impeccable gates. Specs written by the sol lanes have never been run. Then push main. (Done instead of the REL-022 re-import: DCK-018 imported the REL-023 Pantry recordings.)
-3. SwarmRelay: merge feat/rel-023-story-names once the owner decides what to do with the uncommitted demo/recordings files in the Relay main checkout. The deck already imports from that branch at 130ce7b (fleet) and ad00f18 (recovery).
+2. Follow-ups (P3): the Impeccable critique and audit gates were never re-run on the finished deck (the last critique was 29/40 on the shell only, before the design pass); machine bullets use the last word's initial (den-tower shows T); the detector advises a 2px radius in route-strip.ts that is outside DESIGN.md.
+3. Remove the merged worktrees under C:/src/.worktrees (deleting them is outside this repo's working tree, so it needs the owner's OK).
 4. Pages publication (parked; see below), then the roadmap's Sunday polish (READMEs, fresh-clone smoke).
 
 Open questions / decisions (recommended default in brackets)
@@ -20,6 +20,19 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28: The owner asked to test and fix.
+  - First run: deck 410/413 and Relay 403/405.
+  - Fixes:
+    - The orchestrator's own overview.spec merge resolution was broken (one regex collapsed three hunks); it was redone from a three-way merge-file.
+    - Stale synthetic names in two specs.
+    - Non-controller roles now read Worker, not bare Agent.
+    - A spec that mutated memoised data was made immutable.
+    - Relay's provenance scriptSha256 fields were corrected to the committed LF bytes. The REL-023 worktree held CRLF at record time; events and eventsSha256 were unchanged.
+    - A trailing blank line in a fixture.
+  - The sol workers hit their Codex usage limit (reset 23:05), so the orchestrator finished their half-done fixes.
+  - Final: deck 413/413 and Relay 405/405 plus 4/4; deck smoke, mirror and detector pass (advisories only). Both repos pushed; hosted CI green.
+  - Reversible.
 
 - 2026-11-28: Lanes merged with no test runs, by owner instruction:
   - DCK-012 (Overview), DCK-013 (Fleet), DCK-014 (Tasks), DCK-015 (Inbox and Events), DCK-016 (Usage).
