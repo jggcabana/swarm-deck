@@ -36,7 +36,7 @@ function candidates(state: ProjectionState, clock: ReplayClock): Omit<Attention,
   for (const m of state.machines.values()) if (machineStatus(m, clock) === 'offline')
     add('offline', `machine:${m.id}`, `Machine ${m.name ?? m.id} is offline.`, entityRoute('fleet', 'node', m.id));
   for (const a of state.agents.values()) {
-    const key = agentKey(a.machineId, a.id), subject = `${a.role === 'controller' ? 'Controller' : 'Agent'} ${a.id}`;
+    const key = agentKey(a.machineId, a.id), subject = `${a.role === 'controller' ? 'Controller' : 'Worker'} ${a.id}`;
     const status = effectiveStatus(agentStatus(state, a, clock), a.workerState).state;
     const route = entityRoute('fleet', 'node', `${a.machineId}/${a.id}`);
     if (status === 'exhausted') add('exhausted', key, `${subject} is exhausted.`, route);
