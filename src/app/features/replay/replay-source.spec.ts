@@ -602,7 +602,7 @@ describe('replay bar and route strip', () => {
     // Two of the group's three incidents are passed: it is partly passed, and says so.
     expect(stops.map(s => s.dataset['passed'])).toEqual(['some', 'none']);
     expect(stops[0].getAttribute('aria-label')).toBe('3 incidents (Warning), events 64 to 68, 2 of 3 passed');
-    expect(caption()).toBe('Last stop #66 · Warning · Task pan-102 lease expired · +00:00.0 ago');
+    expect(caption()).toBe('Last stop #66 · Warning · Task pan-102 lease expired · 00:00.0 ago');
     stops[1].dispatchEvent(new FocusEvent('focus')); fixture.detectChanges();
     expect(caption()).toBe('#115 · Error · Controller den-controller exhausted');
     expect(q('[data-caption]').dataset['tone']).toBe('error');
@@ -613,7 +613,7 @@ describe('replay bar and route strip', () => {
     expect(caption()).toBe('Next stop #115 · Error · Controller den-controller exhausted');
     click('[data-stop="115"]');
     expect([source.cursor(), stops.map(s => s.dataset['passed'])]).toEqual([115, ['all', 'all']]);
-    expect(caption()).toMatch(/^Last stop #115 · Error · Controller den-controller exhausted · \+00:00\.0 ago$/);
+    expect(caption()).toMatch(/^Last stop #115 · Error · Controller den-controller exhausted · 00:00\.0 ago$/);
     // The cursor is placed by left (nothing translates a full-width box past the line), and the stops paint after it.
     expect(parseFloat(q('.cursor').style.left)).toBeCloseTo(115 / 146 * 100, 3);
     expect(all('[style*=translate]')).toEqual([]);

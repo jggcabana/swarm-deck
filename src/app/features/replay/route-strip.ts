@@ -99,7 +99,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
     .run { block-size: 4px; margin-block-start: -2px; background: var(--ink); transform-origin: left center;
       transition: transform var(--duration-fast) var(--ease-out); }
     /* Placed by left, not by translating a full-width box, so nothing in the strip reaches past the line. */
-    .cursor { position: absolute; inset-block: 2px; inline-size: 4px; margin-inline-start: -2px; border-radius: 2px;
+    .cursor { position: absolute; inset-block: 2px; inline-size: 4px; margin-inline-start: -2px; border-radius: var(--radius-round);
       background: var(--ink); transition: left var(--duration-fast) var(--ease-out); }
     /* The stops layer passes pointers through to the slider; every control inside it, the lists included, takes them back. */
     .stops { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
@@ -133,7 +133,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
     .caption { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; min-block-size: 1.5rem; grid-area: caption; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
     .caption-detail { position: fixed; inset: var(--masthead, 9.5rem) var(--space-4) auto; margin: 0; padding: var(--space-3); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-overlay); }
     .caption svg { margin-inline-end: var(--space-2); color: var(--tone); }
-    @media (max-width: 767.98px) { .route { flex: 1 0 100%; order: 2; } .caption { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } }
+    @media (max-width: 767.98px) { .route { flex: 1 0 100%; order: 2; } .caption { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-xs); min-block-size: 1.5rem; } }
   `,
 })
 export class RouteStrip {
@@ -175,14 +175,20 @@ export class RouteStrip {
     const last = this.incidents().filter(i => i.sequence <= cursor).at(-1);
     const next = this.incidents().find(i => i.sequence > cursor);
     if (last && (!next || cursor - last.sequence <= next.sequence - cursor)) {
-      const ago = replayOffset(this.source().projection().asOf, last.timestamp);
+      // A duration, so no leading sign: "00:12.3 ago", never "+00:12.3 ago".
+      const ago = replayOffset(this.source().projection().asOf, last.timestamp).replace(/^[+-]/, '');
       return { text: `Last stop #${last.sequence} · ${say(last)} · ${ago} ago`, tone: last.tone };
     }
     return next ? { text: `Next stop #${next.sequence} · ${say(next)}`, tone: next.tone } : { text: 'No incidents in this run' };
   });
 
+  /** The latest drag position waiting for the next animation frame; one seek per frame at most. */
+  private pending: { track: HTMLElement; x: number } | null = null;
+  private frame: number | null = null;
+
   constructor() {
     const destroy = inject(DestroyRef);
+    destroy.onDestroy(() => { if (this.frame !== null) cancelAnimationFrame(this.frame); });
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(([entry]) => this.width.set(Math.round(entry.contentRect.width)));
@@ -202,19 +208,30 @@ export class RouteStrip {
   protected press(event: PointerEvent): void {
     if (event.button !== 0) return;
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    this.point(event);
+    this.pending = null;
+    this.point(event.currentTarget as HTMLElement, event.clientX);
   }
+  /** Pointer moves can outrun the display; only the last position in each frame seeks. */
   protected drag(event: PointerEvent): void {
-    if (event.buttons === 1 && (event.currentTarget as HTMLElement).hasPointerCapture?.(event.pointerId)) this.point(event);
+    const track = event.currentTarget as HTMLElement;
+    if (event.buttons !== 1 || !track.hasPointerCapture?.(event.pointerId)) return;
+    this.pending = { track, x: event.clientX };
+    if (typeof requestAnimationFrame === 'undefined') { this.flush(); return; }
+    this.frame ??= requestAnimationFrame(() => { this.frame = null; this.flush(); });
+  }
+  private flush(): void {
+    const pending = this.pending;
+    this.pending = null;
+    if (pending) this.point(pending.track, pending.x);
   }
   protected go(incident: Incident, event?: Event): void {
     (event?.target as HTMLElement | undefined)?.closest<HTMLElement>('[popover]')?.hidePopover?.();
     this.move(incident.sequence);
     this.jumped.emit(incident);
   }
-  private point(event: PointerEvent): void {
-    const box = (event.currentTarget as HTMLElement).getBoundingClientRect();
-    if (box.width > 0) this.move(Math.round(Math.min(1, Math.max(0, (event.clientX - box.left) / box.width)) * this.source().total));
+  private point(track: HTMLElement, x: number): void {
+    const box = track.getBoundingClientRect();
+    if (box.width > 0) this.move(Math.round(Math.min(1, Math.max(0, (x - box.left) / box.width)) * this.source().total));
   }
   private move(cursor: number): void {
     if (!this.closed() && cursor !== this.source().cursor()) this.source().seek(cursor);

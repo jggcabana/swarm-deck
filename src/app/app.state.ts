@@ -4,7 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { messageReceipts } from './core/projections/selectors';
 import { emptyProjection } from './core/projections/state';
-import { SCENARIOS, selectScenario } from './core/transports/scenarios';
+import { scenarioParam, SCENARIOS, selectScenario } from './core/transports/scenarios';
 import { Incident, selectIncidents } from './features/replay/incidents';
 import { ReplaySource } from './features/replay/replay-source';
 import { loadScenario } from './features/replay/scenario';
@@ -29,7 +29,8 @@ export function parseAt(value: string | null, total: number): number | null {
 @Injectable()
 export class DeckState {
   readonly scenarios = SCENARIOS;
-  readonly scenario = selectScenario(inject(PlatformLocation).search);
+  private readonly platform = inject(PlatformLocation);
+  readonly scenario = selectScenario(this.platform.search, this.platform.hash);
   readonly source = signal<ReplaySource | null>(null);
   readonly incidents = signal<readonly Incident[]>([]);
   readonly error = signal(false);
@@ -55,6 +56,7 @@ export class DeckState {
   constructor() {
     const destroy = inject(DestroyRef);
     destroy.onDestroy(() => this.source()?.close());
+    this.keepScenario();
     void loadScenario(this.scenario.url).then(scenario => {
       if (destroy.destroyed) return;
       const source = new ReplaySource(scenario);
@@ -67,17 +69,31 @@ export class DeckState {
       const at = this.at();
       if (this.source()) untracked(() => this.writeAt(at));
     });
-    let trigger = 'imperative';
+    let trigger = 'imperative', restored = false;
     this.router.events.pipe(takeUntilDestroyed(destroy)).subscribe(event => {
-      if (event instanceof NavigationStart) trigger = event.navigationTrigger ?? 'imperative';
+      if (event instanceof NavigationStart) { trigger = event.navigationTrigger ?? 'imperative'; restored = !!event.restoredState; }
       const source = this.source();
       if (!(event instanceof NavigationEnd) || !source) return;
       const wanted = parseAt(this.router.parseUrl(this.location.path()).queryParamMap.get('at'), source.total);
-      // An in-app link that names a position moves the replay. Back, Forward and hash edits never rewind it
-      // silently: the URL is rewritten to the position the deck shows.
-      if (trigger === 'imperative' && wanted !== null && wanted !== source.cursor()) source.seek(wanted);
+      // An in-app link or a URL typed into the open tab (a new history entry, so no restored router state) moves the
+      // replay. Back and Forward restore an older entry and never rewind it silently: the URL is rewritten instead.
+      const named = trigger === 'imperative' || !restored;
+      if (named && wanted !== null && wanted !== source.cursor()) source.seek(wanted);
       else this.writeAt(this.at());
     });
+  }
+
+  /** A scenario named only in the hash query moves to the search, where every URL the deck writes keeps it. */
+  private keepScenario(): void {
+    const { search, hash, pathname } = this.platform;
+    const id = scenarioParam(search, hash);
+    if (id === null || new URLSearchParams(search).has('scenario')) return;
+    const tree = this.router.parseUrl(this.location.path());
+    const { scenario: _scenario, ...rest } = tree.queryParams;
+    tree.queryParams = rest;
+    const params = new URLSearchParams(search);
+    params.set('scenario', id);
+    this.platform.replaceState(this.platform.getState(), '', `${pathname}?${params}#${this.router.serializeUrl(tree)}`);
   }
 
   private writeAt(at: number | null): void {

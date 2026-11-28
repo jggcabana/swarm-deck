@@ -1,5 +1,5 @@
 import { Location, PlatformLocation } from '@angular/common';
-import { afterNextRender, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, DestroyRef, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DeckState, scenarioHref } from './app.state';
@@ -9,7 +9,7 @@ import { Glossary } from './shared/ui/glossary';
 
 type Count = 'fleet' | 'tasks' | 'inbox';
 /** An alert count asks for the operator and hides at zero; an inventory count is plain context. */
-interface RailItem { path: string; label: string; count?: Count; unit?: string; alert?: boolean }
+interface RailItem { path: string; label: string; count?: Count; unit?: readonly [one: string, many: string]; alert?: boolean }
 
 @Component({
   selector: 'app-root',
@@ -25,9 +25,9 @@ export class App {
   readonly choice = signal(this.deck.scenario.id);
   readonly rail: readonly RailItem[] = [
     { path: '/overview', label: 'Overview' },
-    { path: '/fleet', label: 'Fleet', count: 'fleet', unit: 'machines' },
-    { path: '/tasks', label: 'Tasks', count: 'tasks', unit: 'need attention', alert: true },
-    { path: '/inbox', label: 'Inbox', count: 'inbox', unit: 'unacknowledged', alert: true },
+    { path: '/fleet', label: 'Fleet', count: 'fleet', unit: ['machine', 'machines'] },
+    { path: '/tasks', label: 'Tasks', count: 'tasks', unit: ['needs attention', 'need attention'], alert: true },
+    { path: '/inbox', label: 'Inbox', count: 'inbox', unit: ['unacknowledged', 'unacknowledged'], alert: true },
     { path: '/usage', label: 'Usage' },
     { path: '/events', label: 'Events' },
   ];
@@ -65,18 +65,20 @@ export class App {
       }
       path = next;
     });
-    // The sticky masthead's height places the rail and keeps a focused or scrolled-to view clear of it.
-    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    // The sticky masthead's height places the rail and, as the root's scroll padding, keeps focused and
+    // scrolled-to controls clear of it. It is written on the document root, which is the scrolling element.
+    const root = inject(DOCUMENT).documentElement;
     const destroy = inject(DestroyRef);
     afterNextRender(() => {
       if (typeof ResizeObserver === 'undefined') return;
       const observer = new ResizeObserver(() =>
-        host.style.setProperty('--masthead', `${this.masthead().nativeElement.offsetHeight}px`));
+        root.style.setProperty('--masthead', `${this.masthead().nativeElement.offsetHeight}px`));
       observer.observe(this.masthead().nativeElement);
-      destroy.onDestroy(() => observer.disconnect());
+      destroy.onDestroy(() => { observer.disconnect(); root.style.removeProperty('--masthead'); });
     });
   }
 
+  unit(item: RailItem, n: number): string { return item.unit ? item.unit[n === 1 ? 0 : 1] : ''; }
   count(item: RailItem): number | null {
     const value = item.count ? this.deck.counts()[item.count] : null;
     return value === null || (item.alert && value === 0) ? null : value;

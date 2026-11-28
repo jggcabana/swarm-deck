@@ -9,7 +9,7 @@ describe('MachineBullet', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.getAttribute('role')).toBe('img');
     expect(host.getAttribute('aria-label')).toBe('shelf-mini');
-    expect(host.textContent?.trim()).toBe('M');
+    expect(host.textContent?.trim()).toBe('S');
     fixture.componentRef.setInput('code', 'R2');
     fixture.componentRef.setInput('name', null);
     fixture.detectChanges();
@@ -17,10 +17,13 @@ describe('MachineBullet', () => {
     expect(host.textContent?.trim()).toBe('R2');
   });
 
-  it('derives a short line code from the name', () => {
-    expect(bulletCode('attic-laptop')).toBe('L');
-    expect(bulletCode('relay-vm')).toBe('V');
+  it('derives a short line code from the first letter of the name, keeping a trailing number', () => {
+    // The shipped machines read D, S, A and C, with no collisions.
+    expect(['den-tower', 'shelf-mini', 'attic-laptop', 'commander'].map(bulletCode)).toEqual(['D', 'S', 'A', 'C']);
+    expect(bulletCode('relay-vm')).toBe('R');
     expect(bulletCode('machine_103')).toBe('03');
+    expect(bulletCode('attic-worker-1')).toBe('1');
     expect(bulletCode(undefined)).toBe('');
+    expect(bulletCode('  ')).toBe('');
   });
 });

@@ -26,6 +26,10 @@ describe('recorded Relay runs', () => {
     expect(selectScenario('?scenario=recovery').id).toBe('recovery');
     expect(selectScenario('?scenario=synthetic').url).toBe('demo/scenario.json');
     expect(selectScenario('?scenario=nope').id).toBe('fleet');
+    // The hash query is read too; the search wins when both name one.
+    expect(selectScenario('', '#/overview?scenario=recovery&at=50').id).toBe('recovery');
+    expect(selectScenario('?scenario=synthetic', '#/overview?scenario=recovery').id).toBe('synthetic');
+    expect(selectScenario('', '#/overview').id).toBe('fleet');
     expect(SCENARIOS.map(s => s.id)).toEqual(['fleet', 'recovery', 'synthetic']);
   });
 

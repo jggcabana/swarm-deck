@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
-import { Location, LocationStrategy } from '@angular/common';
-import { MOCK_PLATFORM_LOCATION_CONFIG } from '@angular/common/testing';
+import { Location, LocationStrategy, PlatformLocation } from '@angular/common';
+import { MOCK_PLATFORM_LOCATION_CONFIG, MockPlatformLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { App } from './app';
@@ -121,6 +121,31 @@ describe('SwarmDeck shell', () => {
     expect([location.path(), source.cursor(), source.playback()]).toEqual(['/tasks?at=30', 30, 'paused']);
   });
 
+  it('accepts ?scenario= inside the hash query and keeps it in every URL the deck writes', async () => {
+    file = 'recovery.json';
+    const { deck, q, location } = await shell('/overview?scenario=recovery&at=50');
+    expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/recovery.json');
+    expect(deck.scenario.id).toBe('recovery');
+    expect(deck.source()!.cursor()).toBe(50);
+    // Moved to the search, where in-app navigation cannot drop it.
+    expect(TestBed.inject(PlatformLocation).search).toBe('?scenario=recovery');
+    expect(location.path()).toBe('/overview?at=50');
+    expect(q('[data-route=fleet]').getAttribute('href')).toBe('/?scenario=recovery#/fleet?at=50');
+  });
+
+  it('seeks when ?at= is typed into the hash of an open tab, while Back still never rewinds', async () => {
+    const { fixture, deck, location } = await shell('/overview');
+    const source = deck.source()!;
+    source.seek(10);
+    await fixture.whenStable();
+    expect(location.path()).toBe('/overview?at=10');
+    // A typed hash is a new history entry with no router state, followed by popstate.
+    const platform = TestBed.inject(PlatformLocation) as MockPlatformLocation;
+    platform.pushState(null, '', '/#/fleet?at=30');
+    platform.historyGo(0);
+    await vi.waitFor(() => expect([location.path(), source.cursor(), source.playback()]).toEqual(['/fleet?at=30', 30, 'paused']));
+  });
+
   it('ignores an out-of-range ?at= and removes it from the URL', async () => {
     const { deck, location } = await shell('/fleet?at=999');
     expect(deck.source()!.cursor()).toBe(0);
@@ -180,6 +205,10 @@ describe('SwarmDeck shell', () => {
     deck.source()!.seek(146);
     await fixture.whenStable();
     expect(q('[data-route=tasks]').textContent).toBe('Tasks, 3 need attention');
+    const tasks = fixture.componentInstance.rail.find(item => item.path === '/tasks')!;
+    const fleet = fixture.componentInstance.rail.find(item => item.path === '/fleet')!;
+    expect([fixture.componentInstance.unit(tasks, 1), fixture.componentInstance.unit(fleet, 1), fixture.componentInstance.unit(fleet, 2)])
+      .toEqual(['needs attention', 'machine', 'machines']);
     expect(q('.menu').textContent!.replace(/\s+/g, ' ').trim()).toBe('Menu, current view Inbox, needs attention');
   });
 
@@ -210,6 +239,8 @@ describe('SwarmDeck shell', () => {
   it('puts the skip link first, keeps one sticky masthead, scrolls a new view to the top and collapses the rail into a menu', async () => {
     const { fixture, element, q, act, location, deck } = await shell('/overview');
     expect(getComputedStyle(q('.masthead')).position).toBe('sticky');
+    // The root scrolls, so its scroll padding (from the measured masthead) keeps focused controls in view.
+    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/html \{[^}]*scroll-padding-block-start: var\(--masthead\)/);
     expect([...q('.masthead').children].map(c => c.matches('header.band, nav#rail, app-replay-controls')))
       .toEqual([true, true, true]);
     expect(element.firstElementChild?.matches('a.skip[href="#main"]')).toBe(true);

@@ -47,7 +47,7 @@ function storedSingleKeys(): boolean {
         <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Previous or next incident</dd>
       </dl>
       <label class="switch"><input #single type="checkbox" role="switch" data-single-keys [checked]="singleKeys()"
-        (change)="setSingleKeys(single.checked)" /> Single-key shortcuts</label>
+        (change)="setSingleKeys(single.checked)" /><span>Single-key shortcuts</span></label>
       <p>The switch covers Space, [ and ]; the arrow keys always work. On the route strip, the arrows, Page Up, Page Down,
         Home and End move the position. Shortcuts are off while you type in a field.</p>
     </div>
@@ -74,7 +74,8 @@ function storedSingleKeys(): boolean {
     .speed { gap: 0; }
     .speed button { min-block-size: 2rem; min-inline-size: 2rem; padding: 0 var(--space-2); border: 1px solid var(--edge);
       background: var(--panel); color: var(--ink); font: inherit; font-weight: var(--weight-semibold); cursor: pointer;
-      transition: background-color var(--duration-fast) var(--ease-out); }
+      transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out),
+        border-color var(--duration-fast) var(--ease-out); }
     .speed button + button { margin-inline-start: -1px; }
     .speed button:first-child { border-start-start-radius: var(--radius-control); border-end-start-radius: var(--radius-control); }
     .speed button:last-child { border-start-end-radius: var(--radius-control); border-end-end-radius: var(--radius-control); }
@@ -91,12 +92,16 @@ function storedSingleKeys(): boolean {
     kbd { padding: 0 var(--space-1); border: 1px solid var(--edge); border-radius: var(--radius-control); font: inherit;
       font-size: var(--text-sm); font-weight: var(--weight-semibold); white-space: nowrap; }
     .popover p { margin: var(--space-3) 0 0; color: var(--ink-2); font-size: var(--text-sm); }
-    .switch { display: flex; align-items: center; gap: var(--space-2); margin-block-start: var(--space-3); font-weight: var(--weight-semibold); }
-    .switch input { inline-size: 1rem; block-size: 1rem; margin: 0; }
+    /* The whole label is the target: at least 24 px tall, with a 24 px box. */
+    .switch { display: flex; align-items: center; gap: var(--space-2); min-block-size: 2rem; margin-block-start: var(--space-3);
+      font-weight: var(--weight-semibold); cursor: pointer; }
+    .switch input { flex: none; inline-size: 1.5rem; block-size: 1.5rem; margin: 0; cursor: pointer; }
     .alert { grid-column: 1 / -1; margin: 0; color: var(--state-error); font-weight: var(--weight-semibold); }
-    /* Narrow transport keeps time and speed together; position and Keys share the next row. */
+    /* Narrow transport is one row: buttons, position, time, speed and Keys; the strip and a one-line caption follow. */
     @media (max-width: 767.98px) {
-      :host { grid-template-columns: auto 1fr auto; grid-template-areas: "transport time speed" "position position keys" "strip strip strip" "caption caption caption"; gap: var(--space-1) var(--space-2); padding-inline: var(--space-3); }
+      :host { grid-template-columns: auto auto 1fr auto auto; grid-template-areas: "transport position time speed keys" "strip strip strip strip strip" "caption caption caption caption caption";
+        gap: 0 var(--space-2); padding: var(--space-1) var(--space-3); }
+      .num { font-size: var(--text-sm); }
       .transport { gap: 0; } .transport .button { min-inline-size: 1.75rem; }
       .speed button { min-inline-size: 1.5rem; padding-inline: var(--space-1); }
       app-replay-time { justify-self: center; font-size: var(--text-xs); }

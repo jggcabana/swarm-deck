@@ -7,8 +7,14 @@ export const SCENARIOS: readonly ScenarioEntry[] = [
   { id: 'synthetic', name: 'Synthetic Pantry story', url: 'demo/scenario.json' },
 ];
 
+/** `?scenario=` from the search, else from the hash query (`#/overview?scenario=recovery&at=50`). */
+export function scenarioParam(search: string, hash = ''): string | null {
+  const query = hash.includes('?') ? hash.slice(hash.indexOf('?')) : '';
+  return new URLSearchParams(search).get('scenario') ?? new URLSearchParams(query).get('scenario');
+}
+
 /** Picks the `?scenario=` entry; unknown or missing ids fall back to the default. */
-export function selectScenario(search: string): ScenarioEntry {
-  const id = new URLSearchParams(search).get('scenario');
+export function selectScenario(search: string, hash = ''): ScenarioEntry {
+  const id = scenarioParam(search, hash);
   return SCENARIOS.find(entry => entry.id === id) ?? SCENARIOS[0];
 }

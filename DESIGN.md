@@ -88,7 +88,7 @@ The fleet is a transit system: controllers are lines, held leases are stops, and
 
 The palette is cool neutral paper and ink, with five state colours and a dark token remap. Frontmatter lists the exact implemented light and dark values.
 
-Ink is the primary interaction colour: selected navigation and current attempt headings reverse ink and panel. Ground, panel, hairline and control edge separate content without decorative accents. Green means in service/completed; blue means running; amber means warning; red means stopped/error; grey means unknown. A worker/usage disagreement is amber even when the worker's status is red. Focus and selection use ink, and the black band retains its own light text in both themes.
+Ink is the primary interaction colour: selected navigation and current attempt headings reverse ink and panel, with colour and background changing together. Ground, panel, hairline and control edge separate content without decorative accents. Green means in service/completed; blue means running; amber means warning; red means stopped/error; grey means unknown. A worker/usage disagreement is amber even when the worker's status is red. Focus and selection use ink, and the black band retains its own light text in both themes.
 
 ## Typography
 
@@ -96,9 +96,9 @@ The system sans stack supplies headings, prose, labels and controls. The seven f
 
 ## Layout
 
-The shell uses a persistent black band, replay transport, left navigation rail and padded work column. Overview puts attention before Line status in a two-to-one grid that stacks below 1100px. Fleet uses repeatable controller furniture. Tasks groups one row per task with a side inspector, while Inbox has compact three-line message rows and a populated detail pane. Usage uses auto-fitting small multiples.
+The shell uses a persistent black band, replay transport, left navigation rail and padded work column. Overview puts attention before Line status in a two-to-one grid that stacks below 1100px. Line status draws every controller and worker (never a sub-agent) and its running count is taken from the same lines. Fleet uses repeatable controller furniture. Tasks groups one row per task with a side inspector, while Inbox has compact three-line message rows and a populated detail pane. Usage uses auto-fitting small multiples.
 
-Below 768px navigation is a menu, replay time and speed share the transport row, and the incident caption becomes a single-line tappable disclosure. Events becomes stacked rows and its filters become a counted disclosure. Dense event rows target the row token height; long summaries truncate until expanded. Task and Fleet inspectors become fixed sheets at their component breakpoints. Spacing follows the extracted four-pixel rhythm.
+Below 768px navigation is a menu, the transport buttons, position, time, speed and Keys share one row, and the incident caption becomes a single-line tappable disclosure. Events and Tasks become stacked rows and the Events filters become a counted disclosure. The root's scroll padding follows the measured masthead, so focused controls never sit under it. Dense event rows target the row token height; long summaries truncate until expanded. Task and Fleet inspectors become fixed modal sheets at their component breakpoints. Spacing follows the extracted four-pixel rhythm.
 
 ## Elevation & Depth
 
@@ -116,7 +116,7 @@ Panels, bands and tables are square. Controls have the control radius; machine b
 A shared word, tone and SVG mark. Missing or unrecognised states read Unknown. Worker state can override idle/busy through effectiveStatus; a usage disagreement remains a separate warning.
 
 ### Machine bullet
-An ink disc with a derived initial or trailing digits and the full machine name as its accessible name. A matching name and ID is printed once.
+An ink disc with the first letter of the machine name, or the digits of a trailing numeric segment, and the full machine name as its accessible name. The shipped machines read D, S, A and C. A matching name and ID is printed once.
 
 ### Slot strip
 Held stops are filled and free stops hollow on a two-pixel route rule. Targets match replay stops, with a one-rem core. The running held/capacity figure remains visible; unknown capacity never invents free cells. Filled stops link to tasks.
@@ -128,10 +128,10 @@ A thin track with an eighty-percent tick, numeric accessible range and a transfo
 The replay is a keyboard slider beside focusable incident stops. Nearby incidents cluster into a labelled list; ahead, passed and partly passed use hollow, filled and double-ring states. The current/next caption keeps its full accessible name and opens as a popover. Attempt history reuses the vertical stop grammar: current is reversed, expired/superseded headings struck through, and late telemetry says no authority.
 
 ### Inspector
-A labelled side panel with heading focus, Close and Escape restoring its opener. Fleet and Tasks own their sheet breakpoints. Fields use the same data/unknown vocabulary; approvals remain read-only.
+A labelled side panel with heading focus, Close and Escape restoring its opener. Fleet and Tasks own their sheet breakpoints; below one the sheet is modal and the page behind it is inert. Fields are an explicit, ordered list with sentence-case labels, replay-relative times and opaque IDs shortened to eight characters with the full ID in the title. Event types read through the one shared humaniser. Approvals remain read-only.
 
 ### Attention item
-A severity mark and word lead a sentence whose entity name is the link. The onset is a single adjacent replay control, since #sequence plus relative time, with the accessible name Replay to event N. No separate Show action remains.
+A severity mark and word lead a sentence whose entity name is the link. Causes (exhausted or offline controllers and machines) rank above the task failures they explain, and failed tasks that share a reason are one item that links each task. The onset is the shared replay address, since #sequence plus relative time, with the accessible name Replay to event N. A #N that navigates to Events instead reads Show event N in Events. No separate Show action remains.
 
 ### Data table
 Text columns and group headers align left; numeric columns align right. Headers sort Tasks. Task rows open their inspector while the title remains a keyboard link; nested entity links retain their destination. Filters show All and nonempty service-status groups. Unstarted work says Not started/No lease rather than unknown. Events uses its sequence as the replay action and its chevron or row to disclose payload; routine tiers have no repeated label, and commander is plain text.

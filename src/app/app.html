@@ -25,7 +25,7 @@
           ariaCurrentWhenActive="page" [attr.data-route]="item.path.slice(1)">
           <span>{{ item.label }}</span>
           @if (n !== null) {
-            <span class="count num" [attr.data-count]="item.count" [attr.data-alert]="item.alert || null"><span class="visually-hidden">, </span>{{ n }} {{ item.unit }}</span>
+            <span class="count num" [attr.data-count]="item.count" [attr.data-alert]="item.alert || null"><span class="visually-hidden">, </span>{{ n }} {{ unit(item, n) }}</span>
           }
         </a></li>
       }

@@ -1,10 +1,11 @@
 import { Component, computed, input } from '@angular/core';
 import { orUnknown } from './format';
 
-/** The line code inside a bullet: trailing digits, else the initial of the last name segment. */
+/** The line code inside a bullet: a trailing numeric segment keeps its digits, else the machine name's first letter. */
 export function bulletCode(name: string | null | undefined): string {
-  const last = (name ?? '').split(/[\s_.-]+/).filter(Boolean).at(-1) ?? '';
-  return /^\d+$/.test(last) ? last.slice(-2) : last.slice(0, 1).toUpperCase();
+  const segments = (name ?? '').split(/[\s_.-]+/).filter(Boolean);
+  const last = segments.at(-1) ?? '';
+  return /^\d+$/.test(last) ? last.slice(-2) : (segments[0] ?? '').slice(0, 1).toUpperCase();
 }
 
 @Component({
