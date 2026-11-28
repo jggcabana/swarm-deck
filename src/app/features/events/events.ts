@@ -113,5 +113,5 @@ export class Events {
 
 @Component({ selector: 'app-events-page', imports: [Events],
   template: `<app-events [events]="deck.source()?.projection()?.timeline ?? []" [cursor]="deck.views().controller.sequence"
-    [origin]="deck.source()?.origin ?? null" (replayed)="deck.source()?.seek($event)" />` })
+    [origin]="deck.source()?.origin ?? null" (replayed)="deck.source()?.seekToSequence($event)" />` })
 export class EventsPage { protected readonly deck = inject(DeckState); }

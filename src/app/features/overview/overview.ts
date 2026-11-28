@@ -1,23 +1,22 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { DeckState } from '../../app.state';
-import { agentFleet } from '../../core/projections/selectors';
 import { emptyProjection } from '../../core/projections/state';
-import { effectiveStatus } from '../../shared/ui/effective-status';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { replayOffset } from '../../shared/ui/format';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { Meter } from '../../shared/ui/meter';
+import { ReplayAddress } from '../../shared/ui/replay-address';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
 import { SlotStrip } from '../../shared/ui/slot-strip';
 import { STATUS_MARKS, StatusLabel } from '../../shared/ui/status-label';
 import { DECK_FRESHNESS } from '../../shared/ui/view-config';
 import { DeckViews } from '../../shared/ui/view-selectors';
-import { Attention, entityRoute, selectAttention, selectRunSummary } from './overview-selectors';
+import { Attention, selectAttention, selectLines, selectRecent, selectRunSummary, summarizeLines } from './overview-selectors';
 
 @Component({
   selector: 'app-overview',
-  imports: [RouterLink, EmptyState, MachineBullet, Meter, SlotStrip, StatusLabel],
+  imports: [RouterLink, EmptyState, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
   templateUrl: './overview.html',
   styleUrl: './overview.css',
 })
@@ -33,22 +32,11 @@ export class Overview {
   }));
   protected readonly marks = STATUS_MARKS;
   protected readonly summary = computed(() => selectRunSummary(this.state()));
-  protected readonly recent = computed(() => this.deck.views().communications.slice(-5).reverse());
-  protected readonly lines = computed(() => this.deck.views().machines.flatMap(machine =>
-    machine.agents.filter(agent => agent.role === 'controller').map(agent => {
-      const fleet = agentFleet(this.state(), machine.id, agent.id);
-      return { ...agent, machine: machine.name ?? machine.id,
-        effective: effectiveStatus(agent.status, agent.workerState, agent.usage),
-        route: entityRoute('fleet', 'node', `${machine.id}/${agent.id}`), capacity: fleet.leaseCapacity,
-        slots: fleet.activeLeases.map(lease => ({ label: `Task ${lease.taskId}`, href: `#${entityRoute('tasks', 'task', lease.taskId)}` })),
-      };
-    })));
+  protected readonly recent = computed(() => selectRecent(this.deck.views().communications));
+  /** Every registered agent that is not a sub-agent draws a line; the running summary counts the same list. */
+  protected readonly lines = computed(() => selectLines(this.state(), this.deck.views().machines));
   protected readonly totalMachines = computed(() => this.deck.views().machines.length);
-  protected readonly controllerSummary = computed(() => {
-    const workers = this.deck.views().machines.filter(m => m.status === 'online').flatMap(m => m.agents)
-      .map(a => effectiveStatus(a.status, a.workerState, a.usage).state).filter(status => status !== 'offline');
-    return { running: workers.filter(status => status === 'busy').length, online: workers.length };
-  });
+  protected readonly lineSummary = computed(() => summarizeLines(this.lines()));
   protected entity(item: Attention): string {
     const params = new URLSearchParams(item.route.split('?')[1]);
     if (params.has('task')) return `Task ${params.get('task')}`;
@@ -69,9 +57,5 @@ export class Overview {
     if (this.deck.at() !== null) tree.queryParams['at'] = this.deck.at();
     return tree;
   }
-  protected show(sequence: number): void {
-    const source = this.deck.source();
-    const index = this.state().timeline?.findIndex(e => e.sequence === sequence) ?? -1;
-    if (source && index >= 0) source.seek(index + 1);
-  }
+  protected show(sequence: number): void { this.deck.source()?.seekToSequence(sequence); }
 }

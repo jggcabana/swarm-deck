@@ -1,16 +1,10 @@
 import { EventType, RelayEvent } from '../../core/events/event';
+import { EVENT_WORDS } from '../../shared/ui/event-words';
 import { identity } from '../../shared/ui/format';
 
+export { EVENT_WORDS };
+
 export const EVENT_GROUPS = ['Fleet', 'Tasks and leases', 'Messages', 'Usage', 'Policy'] as const;
-export const EVENT_WORDS: Record<EventType, string> = {
-  MachineRegistered: 'Machine registered', AgentRegistered: 'Controller registered', HeartbeatReceived: 'Heartbeat received',
-  MachineDisconnected: 'Machine disconnected', AgentStatusChanged: 'Controller changed state', WorkerStateChanged: 'Worker changed state',
-  ControlIssued: 'Control issued', TaskCreated: 'Task created', TaskAssigned: 'Lease assigned', TaskStarted: 'Task started',
-  TaskProgressReported: 'Progress reported', TaskCompleted: 'Task completed', TaskFailed: 'Task failed', TaskPoisoned: 'Task stopped after repeated failures',
-  TaskExpired: 'Task expired', ResultRejected: 'Result rejected', TaskLeaseExpired: 'Lease expired', TaskRequeued: 'Task requeued',
-  TaskCancelled: 'Task cancelled', AgentMessageSent: 'Message sent', MessageAcknowledged: 'Message acknowledged',
-  ApprovalRequested: 'Approval requested', ApprovalResolved: 'Approval resolved', PolicyViolationDetected: 'Policy violated', UsageReported: 'Usage reported',
-};
 export function eventGroup(type: EventType): string {
   return type === 'UsageReported' ? 'Usage' : type.includes('Message') ? 'Messages' :
     type.startsWith('Policy') || type.startsWith('Approval') ? 'Policy' :

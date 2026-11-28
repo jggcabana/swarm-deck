@@ -312,6 +312,32 @@ describe('replay seek', () => {
     source.close();
   });
 
+  it('maps an event sequence to its cursor in one place and ignores sequences the run does not have', () => {
+    const source = new ReplaySource(recorded('fleet.json'));
+    source.seekToSequence(115);
+    expect([source.cursor(), source.projection().lastSequence, source.playback()]).toEqual([115, 115, 'paused']);
+    source.seekToSequence(146);
+    expect([source.cursor(), source.playback()]).toEqual([146, 'ended']);
+    for (const missing of [0, -1, 147, 2.5]) { source.seekToSequence(missing); expect(source.cursor()).toBe(146); }
+    source.close();
+  });
+
+  it('shares one append-only timeline: checkpoints hold no events and every projection sees exactly its prefix', () => {
+    const source = new ReplaySource(recorded('fleet.json'));
+    source.seek(100);
+    const checkpoints = (source as unknown as { checkpoints: Map<number, { length: number; state: object }> }).checkpoints;
+    expect([...checkpoints.values()].every(c => !('timeline' in c.state))).toBe(true);
+    expect(checkpoints.get(75)?.length).toBe(75);
+    const at100 = source.projection().timeline!;
+    source.seek(40);
+    expect(source.projection().timeline!.map(e => e.sequence)).toEqual(Array.from({ length: 40 }, (_, i) => i + 1));
+    // A later move never changes a projection already handed out.
+    source.seek(120);
+    expect(at100).toHaveLength(100);
+    expect(source.projection().timeline).toHaveLength(120);
+    source.close();
+  });
+
   it.each(['seek', 'pause', 'reset'] as const)('rejects a stale scheduled tick after %s even when cancel does nothing', action => {
     const clock = new FakeClock(); clock.cancel = () => undefined;
     const source = new ReplaySource(timingScenario(), clock); source.play(); clock.advance(0);

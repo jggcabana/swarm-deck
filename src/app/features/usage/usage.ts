@@ -78,5 +78,5 @@ export class Usage {
 }
 
 @Component({ selector: 'app-usage-page', imports: [Usage],
-  template: `<app-usage [projection]="deck.source()?.projection() ?? empty" [origin]="deck.source()?.origin ?? null" (replayed)="deck.source()?.seek($event)" />` })
+  template: `<app-usage [projection]="deck.source()?.projection() ?? empty" [origin]="deck.source()?.origin ?? null" (replayed)="deck.source()?.seekToSequence($event)" />` })
 export class UsagePage { protected readonly deck = inject(DeckState); protected readonly empty = emptyProjection(); }

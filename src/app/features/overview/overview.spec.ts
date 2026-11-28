@@ -79,6 +79,15 @@ describe('Overview operator board', () => {
     expect(line.querySelector('[role=meter]')?.getAttribute('aria-valuenow')).toBe('0.055');
     expect(line.textContent).toContain('Worker reports exhausted; last usage report 0.06 % (simulated)');
     expect(q('[data-kpi=machines]').textContent).toBe('2 of 2 machines online');
+    expect(q('[data-kpi=busy]').textContent).toBe('0 of 2 agents running');
+  });
+
+  it('draws worker lines too and counts the summary over the lines it draws, never beside an empty panel', () => {
+    const { host, q } = render(50, 'recovery');
+    expect([...host.querySelectorAll('[data-line]')].map(l => l.getAttribute('data-kind'))).toEqual(['Worker', 'Worker']);
+    expect(q('[data-line=attic-worker-1] a').textContent).toBe('Worker attic-worker-1');
+    expect(q('[data-kpi=busy]').textContent).toBe('0 of 2 agents running');
+    expect(q('[aria-labelledby=lines-heading] app-empty-state')).toBeNull();
   });
 
   it('shows unknown usage before any report without inventing a zero-valued meter', () => {
@@ -92,8 +101,13 @@ describe('Overview operator board', () => {
     expect(host.querySelectorAll('.flow')).toHaveLength(1);
     expect(q('[data-flow=completed]').textContent).toContain('6 of 12');
     expect(q('[data-flow=failed]').textContent).toContain('3 of 12');
-    expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#146', '#145', '#144', '#143', '#142']);
+    // Consecutive events of one type collapse into one counted row; each row links its newest event.
+    expect([...host.querySelectorAll('.recent li a')].map(a => a.textContent)).toEqual(['#146', '#145', '#144', '#141', '#138']);
     expect(q('.recent a').getAttribute('href')).toContain('at=146');
+    expect(q('.recent a').getAttribute('aria-label')).toBe('Show event 146 in Events');
+    expect(host.querySelectorAll('.recent li')[2].textContent!.replace(/\s+/g, ' ').trim()).toBe('#144 Message acknowledged · 3 events from #142');
+    expect(host.querySelectorAll('.recent li')[1].textContent).toContain('Message sent · To commander: Relay restart check');
+    expect(q('.recent').textContent).not.toContain('commander commander');
     const summary = q('[data-run-summary]');
     expect(summary.textContent!.replace(/\s+/g, ' ')).toContain('6 completed · 3 failed · 3 leases expired and re-issued · 1 controller exhausted');
     expect(summary.querySelectorAll('a')).toHaveLength(4);

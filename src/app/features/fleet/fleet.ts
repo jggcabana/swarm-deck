@@ -147,7 +147,7 @@ export class Fleet {
   imports: [Fleet],
   template: `<app-fleet [machines]="deck.views().machines" [controller]="deck.views().controller"
     [projection]="deck.source()?.projection() ?? empty" [events]="deck.views().communications"
-    [node]="params()?.get('node') ?? null" (picked)="select($event)" (replayed)="deck.source()?.seek($event)" />`,
+    [node]="params()?.get('node') ?? null" (picked)="select($event)" (replayed)="deck.source()?.seekToSequence($event)" />`,
 })
 export class FleetPage {
   protected readonly deck = inject(DeckState);

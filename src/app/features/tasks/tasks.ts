@@ -72,7 +72,7 @@ export class Tasks {
     [origin]="deck.source()?.origin ?? null" [task]="params()?.get('task') ?? null" [filter]="params()?.get('status') ?? 'all'"
     [rejections]="deck.source()?.projection()?.rejectedResults ?? []"
     [history]="deck.source()?.projection()?.timeline ?? []"
-    [closed]="deck.source()?.connection() === 'closed'" (picked)="select($event)" (replayed)="deck.source()?.seek($event)" />` })
+    [closed]="deck.source()?.connection() === 'closed'" (picked)="select($event)" (replayed)="deck.source()?.seekToSequence($event)" />` })
 export class TaskBoardPage {
   protected readonly deck = inject(DeckState);
   private readonly router = inject(Router);

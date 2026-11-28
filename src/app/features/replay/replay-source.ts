@@ -1,27 +1,24 @@
 import { computed, signal } from '@angular/core';
 import { reduceEvent } from '../../core/projections/reducer';
-import { emptyProjection } from '../../core/projections/state';
+import { RelayEvent } from '../../core/events/event';
+import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { browserClock, EventTransport, ReplayClock, TransportObserver, TransportSnapshot } from '../../core/transports/event-transport';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
 import { parseScenario, Scenario } from './scenario';
 
-export interface ReplayPosition { cursor: number; state: ReplayViewState }
-/** The same pure step powers both manual and timed playback. */
-export function stepReplay(position: ReplayPosition, scenario: Scenario): ReplayPosition {
-  const event = scenario.events[position.cursor];
-  if (!event) return position;
-  const { timeline: previousTimeline = [], ...projection } = position.state;
-  const state = reduceEvent(projection, event);
-  // Only accepted events enter the feed, under the same ordered watermark as the reducer.
-  const timeline = state.lastSequence === event.sequence && state.seenIds.get(event.eventId) === event.sequence
-    ? [...previousTimeline, structuredClone(event)] : previousTimeline;
-  return { cursor: position.cursor + 1, state: { ...state, timeline } };
-}
+/**
+ * A replay position: the reducer state after `cursor` events, and how many of them were accepted. `length` is a prefix
+ * of the source's shared, append-only timeline, so positions and checkpoints never copy the event history.
+ */
+export interface ReplayPosition { cursor: number; state: ProjectionState; length: number }
+const START = (): ReplayPosition => ({ cursor: 0, state: emptyProjection(), length: 0 });
 
 export class ReplaySource implements EventTransport {
-  private readonly checkpoints = new Map<number, ReplayPosition>([[0, { cursor: 0, state: emptyProjection() }]]);
+  private readonly checkpoints = new Map<number, ReplayPosition>([[0, START()]]);
   private readonly scenario: Scenario;
-  private readonly position = signal<ReplayPosition>({ cursor: 0, state: emptyProjection() });
+  /** Accepted events in order. The scenario is fixed, so entry i is the same whichever path reached it. */
+  private readonly timeline: RelayEvent[] = [];
+  private readonly position = signal<ReplayPosition>(START());
   private readonly mode = signal<'paused' | 'playing' | 'ended'>('paused');
   private readonly rate = signal<1 | 2 | 5>(1);
   private readonly link = signal<'connected' | 'closed'>('connected');
@@ -34,7 +31,10 @@ export class ReplaySource implements EventTransport {
   readonly playback = this.mode.asReadonly();
   readonly speed = this.rate.asReadonly();
   /** Read-only by convention, like reducer selector inputs. Clone only at transport boundaries. */
-  readonly projection = computed(() => this.position().state);
+  readonly projection = computed<ReplayViewState>(() => {
+    const { state, length } = this.position();
+    return { ...state, timeline: this.timeline.slice(0, length) };
+  });
   readonly cursor = computed(() => this.position().cursor);
   readonly sourceLabel: string;
   readonly synthetic: boolean;
@@ -57,7 +57,7 @@ export class ReplaySource implements EventTransport {
 
   snapshot(): TransportSnapshot {
     return { streamId: this.scenario.events[0].streamId, watermark: this.position().state.lastSequence,
-      state: structuredClone(this.position().state) };
+      state: structuredClone(this.projection()) };
   }
 
   subscribe(afterSequence: number, observer: TransportObserver): () => void {
@@ -90,13 +90,13 @@ export class ReplaySource implements EventTransport {
     if (this.connection() === 'closed') return;
     this.cancelTimer();
     this.checkpoints.clear();
-    this.checkpoints.set(0, { cursor: 0, state: emptyProjection() });
-    this.position.set({ cursor: 0, state: emptyProjection() });
+    this.checkpoints.set(0, START());
+    this.position.set(START());
     this.mode.set('paused');
     this.remaining = this.nextDelay();
     for (const observer of [...this.observers]) observer.reset(this.snapshot());
   }
-  /** Pauses and folds stepReplay() from the nearest cached position, isolated from public projections. */
+  /** Pauses and folds from the nearest cached position, isolated from public projections. */
   seek(cursor: number): void {
     if (!Number.isSafeInteger(cursor) || cursor < 0 || cursor > this.total) throw new RangeError('Invalid replay cursor');
     if (this.connection() === 'closed') return;
@@ -109,6 +109,11 @@ export class ReplaySource implements EventTransport {
     this.mode.set(cursor === this.total ? 'ended' : 'paused');
     this.remaining = this.nextDelay();
     for (const observer of [...this.observers]) observer.reset(this.snapshot());
+  }
+  /** Moves to the moment event `sequence` was applied: the one sequence-to-cursor mapping. Unknown sequences are ignored. */
+  seekToSequence(sequence: number): void {
+    const index = this.scenario.events.findIndex(event => event.sequence === sequence);
+    if (index >= 0) this.seek(index + 1);
   }
   setSpeed(speed: 1 | 2 | 5): void {
     if (![1, 2, 5].includes(speed)) throw new Error('Unsupported replay speed');
@@ -137,8 +142,18 @@ export class ReplaySource implements EventTransport {
     if (this.cursor() === this.total) this.mode.set('ended');
     for (const observer of [...this.observers]) observer.next(structuredClone(event));
   }
+  /** The one pure step behind manual, timed and seek playback. Checkpoints clone the state only, never the timeline. */
   private fold(position: ReplayPosition): ReplayPosition {
-    const next = stepReplay(position, this.scenario);
+    const event = this.scenario.events[position.cursor];
+    if (!event) return position;
+    const state = reduceEvent(position.state, event);
+    let length = position.length;
+    // Only accepted events enter the feed, under the same ordered watermark as the reducer.
+    if (state.lastSequence === event.sequence && state.seenIds.get(event.eventId) === event.sequence) {
+      if (this.timeline.length === length) this.timeline.push(structuredClone(event));
+      length++;
+    }
+    const next = { cursor: position.cursor + 1, state, length };
     if (next.cursor % 25 === 0) this.checkpoints.set(next.cursor, structuredClone(next));
     return next;
   }

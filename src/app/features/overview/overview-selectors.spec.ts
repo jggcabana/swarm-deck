@@ -5,7 +5,8 @@ import { DEFAULT_FRESHNESS } from '../../shared/ui/view-config';
 import { selectIncidents } from '../replay/incidents';
 import { ReplaySource } from '../replay/replay-source';
 import { parseScenario } from '../replay/scenario';
-import { AttentionState, entityRoute, selectAttention, selectRunSummary } from './overview-selectors';
+import { selectViews } from '../../shared/ui/view-selectors';
+import { AttentionState, entityRoute, selectAttention, selectLines, selectRecent, selectRunSummary, summarizeLines } from './overview-selectors';
 
 const load = (file: string) => parseScenario(JSON.parse(readFileSync(`public/demo/${file}.json`, 'utf8')));
 function at(file: string, cursor: number): AttentionState {
@@ -25,7 +26,45 @@ describe('Overview attention selector', () => {
       route: '/fleet?node=den-tower%2Fden-controller',
     });
     expect(queue(at('fleet', 146)).find(i => i.kind === 'exhausted')?.sequence).toBe(115);
-    expect(queue(at('fleet', 146)).filter(i => i.kind === 'failed')).toHaveLength(3);
+    // Three tasks failed for one reason: one item that names and links each task, ranked below the exhaustion that caused it.
+    const failed = queue(at('fleet', 146)).filter(i => i.kind === 'failed');
+    expect(failed).toHaveLength(1);
+    expect(failed[0]).toMatchObject({ sentence: '3 tasks failed: usage window exhausted (pan-107, pan-108, pan-109).', tone: 'error' });
+    expect(failed[0].tasks?.map(t => t.route)).toEqual(['/tasks?task=pan-107', '/tasks?task=pan-108', '/tasks?task=pan-109']);
+    expect(queue(at('fleet', 146)).map(i => i.kind).indexOf('exhausted')).toBeLessThan(queue(at('fleet', 146)).map(i => i.kind).indexOf('failed'));
+  });
+
+  it('raises a warning while a lease-holding controller has only stalled sub-agents, from the settled onset until its leases expire', () => {
+    expect(queue(at('fleet', 13)).some(i => i.kind === 'leaseStall')).toBe(false);
+    for (const cursor of [15, 30, 60, 63]) {
+      expect(queue(at('fleet', cursor)).find(i => i.kind === 'leaseStall')).toMatchObject({
+        sequence: 15, tone: 'warning', route: '/fleet?node=den-tower%2Fden-controller',
+        sentence: 'Controller den-controller holds 3 leases and every sub-agent has stalled.',
+      });
+    }
+    // The leases expire at #64, so the cause of the warning is gone.
+    expect(queue(at('fleet', 64)).some(i => i.kind === 'leaseStall')).toBe(false);
+  });
+
+  it('raises a lease-holder warning for a late heartbeat, and groups failures only when the reason matches', () => {
+    const state: AttentionState = { ...emptyProjection(), lastSequence: 5, asOf: '2026-01-01T00:00:20Z' };
+    state.machines.set('m', { id: 'm', status: 'online', lastHeartbeat: state.asOf!, capabilities: [] });
+    state.agents.set(agentKey('m', 'c'), { id: 'c', machineId: 'm', role: 'controller', capabilities: [], status: 'idle',
+      lastHeartbeat: '2026-01-01T00:00:04Z', load: { activeSubagents: 1, assignedTasks: 1, subagents: [
+        { subagentId: 's', runtime: 'mock', taskId: 'work', state: 'running' }] } });
+    const attempt = attemptKey('work', 'one');
+    state.tasks.set('work', { id: 'work', status: 'leased', currentAttempt: attempt, dependsOn: [], requiredCapabilities: [] });
+    state.attempts.set(attempt, { id: 'one', taskId: 'work', agentId: 'c', machineId: 'm', status: 'leased',
+      leaseId: 'lease', expiresAt: '2026-01-01T00:02:00Z', acquiredAt: state.asOf!, events: [] });
+    for (const [id, reason] of [['a', 'disk full'], ['b', 'disk full'], ['c', 'timeout']]) {
+      state.tasks.set(id, { id, status: 'failed', reason, dependsOn: [], requiredCapabilities: [] });
+    }
+    const items = queue(state);
+    // 16 s since the heartbeat passes the 15 s stall threshold; the 30 s offline threshold is not reached.
+    expect(items.find(i => i.kind === 'leaseStall')?.sentence).toBe('Controller c holds 1 lease and its heartbeat is late.');
+    expect(items.filter(i => i.kind === 'failed').map(i => i.sentence)).toEqual(['2 tasks failed: disk full (a, b).', 'Task c failed: timeout.']);
+    state.agents.get(agentKey('m', 'c'))!.lastHeartbeat = '2026-01-01T00:00:10Z';
+    expect(queue(state).some(i => i.kind === 'leaseStall')).toBe(false);
   });
 
   it('adds an approval at request and removes it on resolution', () => {
@@ -86,7 +125,8 @@ describe('Overview attention selector', () => {
       recipientId: 'commander', summary: 'Which path?' }) as typeof state.messages[number]];
     state.rejectedResults = [event('ResultRejected', { code: 'stale-attempt', summary: 'Old result' }) as typeof state.rejectedResults[number]];
     const items = queue(state);
-    expect(items.map(i => i.kind)).toEqual(['gap', 'violation', 'failed', 'exhausted', 'offline', 'stall', 'idleWithWork', 'approval', 'question', 'rejected']);
+    // Causes (exhausted, offline) rank above the task failures they explain.
+    expect(items.map(i => i.kind)).toEqual(['gap', 'violation', 'exhausted', 'offline', 'failed', 'stall', 'idleWithWork', 'approval', 'question', 'rejected']);
     expect(items.every(i => i.sequence > 0 && /[.!?]$/.test(i.sentence) && i.route.startsWith('/'))).toBe(true);
     expect(items.some(i => i.sentence.includes('..'))).toBe(false);
     state.attempts.get(attempt)!.status = 'expired';
@@ -104,5 +144,37 @@ describe('Overview attention selector', () => {
     expect(queue(emptyProjection())).toEqual([]);
     expect(entityRoute('tasks', 'task', 'work / ?#')).toBe('/tasks?task=work%20%2F%20%3F%23');
     expect(selectRunSummary(state)).toEqual({ completed: 6, failed: 3, expired: 3, exhausted: 1 });
+  });
+});
+
+describe('Overview line and recent-event selectors', () => {
+  const lines = (file: string, cursor: number) => {
+    const state = at(file, cursor);
+    return selectLines(state, selectViews(state).machines);
+  };
+
+  it('draws a line for every agent that is not a sub-agent and counts the summary from the same lines', () => {
+    // Recovery registers its agents with a non-controller role: they are lines, labelled Worker.
+    const recovery = lines('recovery', 50);
+    expect(recovery.map(l => [l.kind, l.id])).toEqual([['Worker', 'attic-worker-1'], ['Worker', 'attic-worker-2']]);
+    expect(summarizeLines(recovery)).toEqual({ running: 0, online: 2, total: 2 });
+    const synthetic = lines('scenario', 80);
+    expect(synthetic.map(l => l.kind)).toEqual(['Controller', 'Worker', 'Worker', 'Worker', 'Worker', 'Worker', 'Worker']);
+    // Offline lines (shelf-mini is down) are drawn but not counted as in service.
+    expect(summarizeLines(synthetic)).toEqual({ running: 1, online: 5, total: 7 });
+    expect(lines('fleet', 146).map(l => [l.kind, l.id, l.effective.state])).toEqual([
+      ['Controller', 'den-controller', 'exhausted'], ['Controller', 'shelf-controller', 'busy']]);
+  });
+
+  it('humanises recent events and collapses consecutive events of one type into one counted row', () => {
+    const state = at('fleet', 146);
+    const recent = selectRecent(selectViews(state).communications);
+    expect(recent.map(r => [r.sequence, r.first, r.count, r.word])).toEqual([
+      [146, 146, 1, 'Message acknowledged'], [145, 145, 1, 'Message sent'], [144, 142, 3, 'Message acknowledged'],
+      [141, 139, 3, 'Message sent'], [138, 138, 1, 'Usage reported']]);
+    // A commander recipient is named once, and no summary falls back to a wire type name.
+    expect(recent[1].summary).toMatch(/^To commander: /);
+    expect(recent.every(r => !/[a-z][A-Z]/.test(r.summary))).toBe(true);
+    expect(selectRecent([])).toEqual([]);
   });
 });

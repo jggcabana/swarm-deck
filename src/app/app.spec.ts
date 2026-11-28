@@ -153,7 +153,7 @@ describe('SwarmDeck shell', () => {
     expect(q('[data-ended]').textContent).toBe('Ended');
     await go('/overview');
     expect(q('[data-kpi=machines]').textContent!.trim()).toBe('2 of 3 machines online');
-    expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0 of 5 controllers running');
+    expect(q('[data-kpi=busy]').textContent!.trim()).toBe('0 of 5 agents running');
     await go('/fleet');
     expect(q('main').textContent).toContain('Offline');
     await go('/tasks?task=pan-303');
@@ -202,7 +202,7 @@ describe('SwarmDeck shell', () => {
     expect(laptop.agents.find(a => a.id === 'recipe-tester')?.status).toBe('busy');
     // Reviewer usage interval ended at 31s: now 20s old, stale with injected 1s limit.
     expect(laptop.agents.find(a => a.id === 'import-reviewer')?.usage.freshness).toBe('stale');
-    expect(q('[data-kpi=busy]').textContent?.trim()).toBe('1 of 5 controllers running');
+    expect(q('[data-kpi=busy]').textContent?.trim()).toBe('1 of 5 agents running');
     // Incidents use the same thresholds: no stall is visible under the 25 s limit.
     expect(deck.incidents().filter(i => i.kind === 'stall')).toEqual([]);
   });

@@ -3,7 +3,8 @@ import { RelayEvent } from '../../core/events/event';
 import { ReplayViewState } from './replay-view-state';
 import { DEFAULT_FRESHNESS, FreshnessConfig } from './view-config';
 import { attemptKey } from '../../core/projections/state';
-import { usagePercent } from './format';
+import { eventWord } from './event-words';
+import { shortId, usagePercent } from './format';
 
 /** Freshness advances with the ordered replay, never the browser wall clock. */
 export function selectViews(state: ReplayViewState, freshness: FreshnessConfig = DEFAULT_FRESHNESS) {
@@ -37,11 +38,14 @@ export function selectViews(state: ReplayViewState, freshness: FreshnessConfig =
   };
 }
 function describeEvent(event: RelayEvent): string {
-  const context = [event.taskId, event.attemptId].filter(Boolean);
+  // Opaque attempt IDs are shortened; inspectors keep the full ID in a title.
+  const context = [event.taskId, event.attemptId && shortId(event.attemptId)].filter(Boolean);
   let detail: string;
   switch (event.eventType) {
     case 'AgentMessageSent':
-      detail = `To ${event.payload.recipientType} ${event.payload.recipientId}: ${event.payload.summary}`; break;
+      // A recipient named after its type (the commander) is said once.
+      detail = `To ${event.payload.recipientId === event.payload.recipientType ? event.payload.recipientType
+        : `${event.payload.recipientType} ${event.payload.recipientId}`}: ${event.payload.summary}`; break;
     case 'ApprovalRequested':
       detail = `${event.payload.simulated ? 'Simulated approval' : 'Recorded approval'} requested: ${event.payload.summary} / ${event.payload.impact}`; break;
     case 'ApprovalResolved':
@@ -54,7 +58,7 @@ function describeEvent(event: RelayEvent): string {
       const p = event.payload;
       detail = 'summary' in p ? p.summary : 'reason' in p && p.reason ? p.reason : 'action' in p ? p.action :
         'leaseId' in p ? `Lease ${p.leaseId}${'expiresAt' in p ? ` expires ${p.expiresAt}` : ''}` :
-        'state' in p ? p.state : 'status' in p ? p.status : 'name' in p ? p.name : 'role' in p ? p.role : event.eventType;
+        'state' in p ? p.state : 'status' in p ? p.status : 'name' in p ? p.name : 'role' in p ? p.role : eventWord(event.eventType);
     }
   }
   return [...context, detail].join(' / ');

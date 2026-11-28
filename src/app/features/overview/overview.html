@@ -11,9 +11,12 @@
         @for (item of attention(); track item.key) {
           <li [attr.data-attention]="item.kind" [attr.data-tone]="item.tone">
             <svg class="mark" viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[item.tone]" /></svg>
-            <div><span class="severity">{{ item.tone === 'error' ? 'Error' : 'Warning' }}: </span><a [routerLink]="link(item.route)">{{ entity(item) }}</a>{{ item.sentence.slice(entity(item).length) }}
-              <div class="address"><button class="button button-quiet data" type="button" [attr.aria-label]="'Replay to event ' + item.sequence"
-                [disabled]="deck.source()?.connection() === 'closed'" (click)="show(item.sequence)">since #{{ item.sequence }} {{ offset(item.sequence) }}</button></div>
+            <div><span class="severity">{{ item.tone === 'error' ? 'Error' : 'Warning' }}: </span>
+              @if (item.tasks; as tasks) {
+                {{ item.sentence.slice(0, item.sentence.indexOf(' (')) }} (@for (task of tasks; track task.id) {<a [routerLink]="link(task.route)">{{ task.id }}</a>@if (!$last) {, }}).
+              } @else { <a [routerLink]="link(item.route)">{{ entity(item) }}</a>{{ item.sentence.slice(entity(item).length) }} }
+              <div class="address">since <app-replay-address [sequence]="item.sequence" [disabled]="deck.source()?.connection() === 'closed'"
+                (replay)="show(item.sequence)" /> <span class="data">{{ offset(item.sequence) }}</span></div>
             </div>
           </li>
         }
@@ -28,11 +31,11 @@
   <section aria-labelledby="lines-heading">
     <h3 id="lines-heading">Line status</h3>
     <p data-kpi="machines">{{ kpis().machines.online }} of {{ totalMachines() }} machines online</p>
-    <p data-kpi="busy">{{ controllerSummary().running }} of {{ controllerSummary().online }} controllers running</p>
+    <p data-kpi="busy">{{ lineSummary().running }} of {{ lineSummary().online }} {{ lineSummary().online === 1 ? 'agent' : 'agents' }} running</p>
     @for (line of lines(); track line.machineId + '/' + line.id) {
-      <article class="line" [attr.data-line]="line.id" [attr.data-offline]="line.effective.state === 'offline'">
+      <article class="line" [attr.data-line]="line.id" [attr.data-kind]="line.kind" [attr.data-offline]="line.effective.state === 'offline'">
         <div class="line-heading"><app-machine-bullet [name]="line.machine" />
-          <a [routerLink]="link(line.route)">{{ line.id }}</a>
+          <a [routerLink]="link(line.route)">{{ line.kind }} {{ line.id }}</a>
           <app-status-label [state]="line.effective.state" /></div>
         <app-slot-strip [held]="line.slots" [capacity]="line.capacity" />
         <app-meter [value]="line.usage.windowPercent" [window]="true" [label]="line.id + ' usage window percent'" />
@@ -40,7 +43,7 @@
         @if (line.effective.conflict) { <p class="conflict">{{ line.effective.conflict }}</p> }
       </article>
     } @empty {
-      <app-empty-state message="Controller lines will show their state, lease slots and usage window when registered." />
+      <app-empty-state message="Controller and worker lines will show their state, lease slots and usage window when registered." />
     }
   </section>
 </div>
@@ -70,9 +73,10 @@
 <section aria-labelledby="recent-heading">
   <h3 id="recent-heading">Recent events</h3>
   <ol class="recent">
-    @for (event of recent(); track event.id) {
-      <li><a routerLink="/events" [queryParams]="{ at: event.sequence }" class="data">#{{ event.sequence }}</a>
-        <span>{{ event.summary }}</span></li>
+    @for (row of recent(); track row.id) {
+      <li [attr.data-type]="row.type"><a routerLink="/events" [queryParams]="{ at: row.sequence }" class="data"
+        [attr.aria-label]="'Show event ' + row.sequence + ' in Events'">#{{ row.sequence }}</a>
+        <span><strong>{{ row.word }}</strong>@if (row.count > 1) { · {{ row.count }} events from #{{ row.first }} } @else if (row.summary !== row.word) { · {{ row.summary }} }</span></li>
     } @empty { <app-empty-state message="The last five replayed events will appear here. Each sequence links to its moment in the replay." /> }
   </ol>
 </section>
