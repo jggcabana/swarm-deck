@@ -1,8 +1,8 @@
 # NOW
 updated: 2026-11-28   by: orchestrator
-assignment: DCK-011 (app shell, hash routing and route-strip replay bar)
-branch: feat/dck-011-shell
-state: Deck MVP reached; operator UX redesign with Impeccable in progress (DCK-009 and DCK-010 merged; building DCK-011)
+assignment: lanes sol-a DCK-012 then DCK-014 then DCK-016; sol-b DCK-013 then DCK-015 (worktrees under C:/src/.worktrees)
+branch: main (DCK-011 merged locally at 5039ec8; not pushed until the owner's end-of-run test pass)
+state: Deck MVP reached; operator UX redesign in progress (DCK-009 to DCK-011 merged; surfaces building in two sol lanes)
 
 ## Done this assignment
 
@@ -19,6 +19,20 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-28 (owner instruction): skip tests until the end. The owner runs the suite. Work is queued to the two live sol workers (sol-a and sol-b) instead of orchestrator subagents. As a result:
+  - DCK-011 is merged locally at 5039ec8 after rework round 2. The final deep re-review and critique verdict were cut off by the usage limit and are deferred to the end-of-run verification. Round 2 addressed every open finding (critique 29/40 before round 2; audit 16/20).
+  - Nothing is pushed until the owner's test pass.
+  - DCK-011 deviations accepted:
+    - The global Home shortcut was removed; Home works on the slider only (reviewer ruling R-a).
+    - Slider seeks are not announced twice in the live region (ruling 1).
+    - The cursor is placed with `left`, not transform, because the transform version overflowed the page.
+    - Single-key shortcuts have an on/off switch (WCAG 2.1.4).
+  - Queued: seek checkpoints, the generation-guard spec and slider chatter go to DCK-017. The same-timestamp stall onset rule goes to DCK-012.
+  - Relay question for the owner: should an approval wait pause the stall clock? Today the contract has no exemption.
+  - Lanes: sol-a builds DCK-012, then 014, then 016. sol-b builds DCK-013, then 015. Each brief has its own worktree and branch; the orchestrator merges and resolves conflicts. New selectors live in feature-local files. The shared `effectiveStatus` was added by the orchestrator in `shared/ui/effective-status.ts`.
+  - DESIGN.md moves from DCK-012 to DCK-017.
+  - Reversible.
 
 - 2026-11-28: DCK-010 merged at 65b60a0. The independent review accepted it with no P0 to P2 findings. Impeccable audit 17/20; the detector found nothing; 293 tests pass.
   - The diff was 969 lines against a budget of 600, which is 1.62x and over the 1.5x stop. The reviewer concurred that the overrun is justified (443 of the lines are specs), so this is not a self-approval.
