@@ -5,6 +5,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { DeckState, scenarioHref } from './app.state';
 import { ReplayControls } from './features/replay/replay-controls';
 import { Icon } from './shared/ui/icon';
+import { Glossary } from './shared/ui/glossary';
 
 type Count = 'fleet' | 'tasks' | 'inbox';
 /** An alert count asks for the operator and hides at zero; an inventory count is plain context. */
@@ -12,7 +13,7 @@ interface RailItem { path: string; label: string; count?: Count; unit?: string; 
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ReplayControls, Icon],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ReplayControls, Icon, Glossary],
   providers: [DeckState],
   styleUrls: ['./app.css', './app.band.css'],
   templateUrl: './app.html',
