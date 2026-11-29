@@ -4,6 +4,9 @@ import { PlatformLocation } from '@angular/common';
 import { MockPlatformLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { DeckState } from '../../app.state';
+import { RelayEvent } from '../../core/events/event';
+import { EventMotion } from '../../shared/ui/event-motion';
+import { LIVE_FRESHNESS, DEFAULT_FRESHNESS } from '../../shared/ui/view-config';
 import { Inspector } from '../../shared/ui/inspector';
 import { ReplaySource } from './replay-source';
 import { parseScenario } from './scenario';
@@ -23,12 +26,14 @@ function setup(live = false) {
   const connection = signal<'connecting' | 'connected' | 'lagging' | 'closed'>('connected');
   const error = signal<string | null>(null), now = signal(10000), lastSuccess = signal<number | null>(5000);
   const liveSource = { connection, error, now, lastSuccess, lastEvent: () => 5000, eventCount: () => 12, skippedEvents: () => 0 };
-  const deck = { replay: () => live ? null : source, live: () => live ? liveSource : null,
+  const motion = new EventMotion();
+  const deck = { motion, now, freshness: () => live ? LIVE_FRESHNESS : DEFAULT_FRESHNESS,
+    views: () => ({ machines: [{ id: 'm', status: 'online' }] }), replay: () => live ? null : source, live: () => live ? liveSource : null,
     incidents: () => selectIncidents(scenario.events), error: () => false, scenario: { name: 'Fleet' },
     connectionNotice: () => error() ? 'Relay not connected — showing the last state received 5s ago' : null };
   TestBed.configureTestingModule({ providers: [{ provide: DeckState, useValue: deck },
     { provide: PlatformLocation, useClass: MockPlatformLocation }] });
-  return { source, connection, error, now, lastSuccess };
+  return { source, connection, error, now, lastSuccess, motion };
 }
 async function render(live = false) {
   const state = setup(live);
@@ -114,6 +119,18 @@ describe('Service dock', () => {
     expect(q('[data-connection-alert]').textContent).toContain('showing the last state');
     await click('.expand'); expect(q('[data-connection-alert]').classList.contains('visually-hidden')).toBe(true);
   });
+  it('reports a new stream heartbeat once in the live pill and suppresses pulses on initial catch-up or clock ticks', async () => {
+    const { motion, now, fixture, q, host } = await render(true);
+    const heartbeat = (sequence: number): RelayEvent => ({ schemaVersion: 1, streamId: 'stream', eventId: String(sequence), sequence,
+      timestamp: new Date(sequence * 1000).toISOString(), eventType: 'HeartbeatReceived', machineId: 'm', payload: { simulated: false } });
+    motion.next(heartbeat(10), false); await fixture.whenStable();
+    expect(host.querySelector('.heartbeat-report')).toBeNull();
+    now.set(11000); motion.next(heartbeat(11)); await fixture.whenStable();
+    expect(q('.live-pill .heartbeat-report')).not.toBeNull();
+    q('.heartbeat-report').dispatchEvent(new Event('animationend')); await fixture.whenStable();
+    now.set(12000); await fixture.whenStable(); expect(host.querySelector('.heartbeat-report')).toBeNull();
+  });
+
   it('shows Not connected with a stopped mark when no poll ever succeeded, and Lagging only after a prior success', async () => {
     const { q, fixture, connection, lastSuccess } = await render(true);
     connection.set('lagging'); lastSuccess.set(null); await fixture.whenStable();

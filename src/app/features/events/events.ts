@@ -1,4 +1,6 @@
 import { afterEveryRender, Component, computed, ElementRef, inject, input, output, signal, viewChild } from '@angular/core';
+import { ArrivalFlash } from '../../shared/ui/arrival-flash';
+import { arrivalKeys, QUIET_FRAME } from '../../shared/ui/event-motion';
 import { DeckState } from '../../app.state';
 import { RelayEvent } from '../../core/events/event';
 import { EmptyState } from '../../shared/ui/empty-state';
@@ -8,7 +10,7 @@ import { ReplayAddress } from '../../shared/ui/replay-address';
 import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, eventSeverity, eventWindow, filterEvents, isTelemetry, payloadFields } from './events-selectors';
 
 @Component({
-  selector: 'app-events', imports: [EmptyState, Icon, ReplayAddress], styleUrl: './events.css',
+  selector: 'app-events', imports: [ArrivalFlash, EmptyState, Icon, ReplayAddress], styleUrl: './events.css',
   template: `
     <h2>Events</h2>
     <button class="button filters-toggle" aria-controls="event-filters" [attr.aria-expanded]="filtersOpen()" (click)="filtersOpen.set(!filtersOpen())">Filters{{ active().length ? ' (' + active().length + ' active)' : '' }}</button>
@@ -42,7 +44,7 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
       <table><caption class="visually-hidden">Events in sequence order</caption>
         <thead><tr><th scope="col">Sequence</th><th scope="col">{{ live() ? 'Elapsed time' : 'Replay time' }}</th><th scope="col">Type</th><th scope="col">Machine</th><th scope="col">Controller</th><th scope="col">Task</th><th scope="col">Summary</th></tr></thead>
         <tbody>@for (event of window().rows; track event.eventId) {
-          <tr [attr.data-sequence]="event.sequence" [attr.data-severity]="severity(event.eventType)" [attr.aria-current]="event.sequence === cursor() ? 'step' : null" (click)="expandRow($event, event.eventId)">
+          <tr [appArrival]="arrivals().get(event.eventId)" [attr.data-sequence]="event.sequence" [attr.data-severity]="severity(event.eventType)" [attr.aria-current]="event.sequence === cursor() ? 'step' : null" (click)="expandRow($event, event.eventId)">
             <td class="data seq"><app-replay-address [sequence]="event.sequence" (replay)="replayed.emit($event)" /></td>
             <td class="data when"><time [title]="event.timestamp">{{ offset(event.timestamp, origin()) }}</time></td>
             <td class="kind"><button class="button button-quiet disclosure" [attr.aria-label]="'Payload for event ' + event.sequence" [attr.aria-expanded]="expanded() === event.eventId" (click)="expand(event.eventId)"><app-icon name="chevron" /></button>{{ words[event.eventType] }}
@@ -67,6 +69,8 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
   `,
 })
 export class Events {
+  private readonly motionDeck = inject(DeckState, { optional: true });
+  protected readonly arrivals = arrivalKeys(() => this.events().map(event => event.eventId), () => this.motionDeck?.motion?.frame() ?? QUIET_FRAME);
   readonly events = input.required<readonly RelayEvent[]>();
   readonly cursor = input(0);
   readonly origin = input<string | null>(null);

@@ -5,6 +5,9 @@ import { emptyProjection } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { relativeTime, replayOffset } from '../../shared/ui/format';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
+import { ArrivalFlash } from '../../shared/ui/arrival-flash';
+import { arrivalKeys, QUIET_FRAME } from '../../shared/ui/event-motion';
+import { HeartbeatMark } from '../../shared/ui/heartbeat-mark';
 import { Meter } from '../../shared/ui/meter';
 import { ReplayAddress } from '../../shared/ui/replay-address';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
@@ -16,7 +19,7 @@ import { Attention, selectAttention, selectLines, selectRecent, selectRunSummary
 
 @Component({
   selector: 'app-overview',
-  imports: [RouterLink, EmptyState, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
+  imports: [ArrivalFlash, HeartbeatMark, RouterLink, EmptyState, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
   templateUrl: './overview.html',
   styleUrl: './overview.css',
 })
@@ -28,8 +31,10 @@ export class Overview {
   private readonly freshness = inject(DECK_FRESHNESS);
   protected readonly state = computed<ReplayViewState>(() => this.deck.source()?.projection() ?? emptyProjection());
   protected readonly attention = computed(() => selectAttention({ ...this.state(), incidentOnsets: this.deck.live() ? undefined : this.deck.incidents() }, {
-    ...this.freshness, now: this.deck.now(),
+    ...(this.deck.freshness?.() ?? this.freshness), now: this.deck.now(),
   }));
+  protected readonly attentionArrivals = arrivalKeys(() => this.attention().map(item => item.key), () => this.deck.motion?.frame() ?? QUIET_FRAME);
+  protected readonly recentArrivals = arrivalKeys(() => this.recent().map(item => item.id), () => this.deck.motion?.frame() ?? QUIET_FRAME);
   protected readonly marks = STATUS_MARKS;
   protected readonly summary = computed(() => selectRunSummary(this.state()));
   protected readonly recent = computed(() => selectRecent(this.deck.views().communications));

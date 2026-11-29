@@ -9,7 +9,7 @@
       <p data-health="attention">{{ attention().length }} {{ attention().length === 1 ? 'item needs' : 'items need' }} attention as of #{{ state().lastSequence }}</p>
       <ol class="queue">
         @for (item of attention(); track item.key) {
-          <li [attr.data-attention]="item.kind" [attr.data-tone]="item.tone">
+          <li [appArrival]="attentionArrivals().get(item.key)" [attr.data-attention]="item.kind" [attr.data-tone]="item.tone">
             <svg class="mark" viewBox="0 0 10 10" aria-hidden="true"><path [attr.d]="marks[item.tone]" /></svg>
             <div><span class="severity">{{ item.tone === 'error' ? 'Error' : 'Warning' }}: </span>
               @if (item.tasks; as tasks) {
@@ -36,7 +36,7 @@
     }
     @for (line of lines(); track line.machineId + '/' + line.id) {
       <article class="line" [attr.data-line]="line.id" [attr.data-kind]="line.kind" [attr.data-offline]="line.effective.state === 'offline'">
-        <div class="line-heading"><app-machine-bullet [name]="line.machine" />
+        <div class="line-heading"><app-machine-bullet [name]="line.machine" /><app-heartbeat-mark [machine]="line.machineId" [timestamp]="state().machines.get(line.machineId)?.lastHeartbeat" [state]="line.online ? 'online' : 'offline'" />
           <a [routerLink]="link(line.route)">{{ line.kind }} {{ line.id }}</a>
           <app-status-label [state]="line.effective.state" /></div>
         <app-slot-strip [held]="line.slots" [capacity]="line.capacity" />
@@ -76,7 +76,7 @@
   <h3 id="recent-heading">Recent events</h3>
   <ol class="recent">
     @for (row of recent(); track row.id) {
-      <li [attr.data-type]="row.type"><a routerLink="/events" [queryParams]="{ at: row.sequence }" class="data"
+      <li [appArrival]="recentArrivals().get(row.id)" [attr.data-type]="row.type"><a routerLink="/events" [queryParams]="{ at: row.sequence }" class="data"
         [attr.aria-label]="'Show event ' + row.sequence + ' in Events'">#{{ row.sequence }}</a>
         <span><strong>{{ row.word }}</strong>@if (row.count > 1) { · {{ row.count }} events from #{{ row.first }} } @else if (row.summary !== row.word) { · {{ row.summary }} }</span></li>
     } @empty { <app-empty-state message="The last five replayed events will appear here. Each sequence links to its moment in the replay." /> }

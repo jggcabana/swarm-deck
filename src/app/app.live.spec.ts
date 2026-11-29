@@ -11,7 +11,7 @@ import { environment as demo } from '../environments/environment.demo';
 import { LiveSource } from './core/transports/live-source';
 import { ReplayClock } from './core/transports/event-transport';
 import { DOCK_CHOICE } from './features/replay/service-dock';
-import { DEFAULT_FRESHNESS } from './shared/ui/view-config';
+import { LIVE_FRESHNESS } from './shared/ui/view-config';
 
 class LiveClock implements ReplayClock {
   time = Date.parse('2026-01-01T00:00:00Z');
@@ -89,7 +89,7 @@ describe('Live-first shell', () => {
     expect(host.querySelector('app-service-dock .live-pill')?.getAttribute('data-state')).toBe('lagging');
     expect(host.querySelector('.live-pill')?.textContent).toContain('Not connected');
     expect(host.querySelector('[data-connection-alert]')?.textContent).toContain('5s ago');
-    await clock.advance(DEFAULT_FRESHNESS.heartbeatTimeoutMs); await fixture.whenStable();
+    await clock.advance(LIVE_FRESHNESS.heartbeatTimeoutMs); await fixture.whenStable();
     expect(host.querySelector('app-overview')).toBe(view);
     expect(deck.views().machines[0].status).toBe('offline');
     expect(host.querySelector('#live-state-heading')).toBeNull();
@@ -179,12 +179,12 @@ describe('Live-first shell', () => {
     const clock = timedLive();
     const { host, deck, fixture } = await mount();
     await TestBed.inject(Router).navigateByUrl('/fleet?node=den-tower/den-tower-controller'); await fixture.whenStable();
-    await clock.advance(65000); await fixture.whenStable();
-    expect(host.querySelector('[data-machine=den-tower] header')?.textContent).toContain('Last heartbeat 1 min 5 s ago');
+    await clock.advance(LIVE_FRESHNESS.heartbeatTimeoutMs); await fixture.whenStable();
+    expect(host.querySelector('[data-machine=den-tower] header')?.textContent).toContain('Last heartbeat 1 min 30 s ago');
     expect(deck.views().machines[0].status).toBe('offline');
-    expect(host.querySelector('app-inspector')?.textContent).toContain('Last heartbeat1 min 5 s ago');
+    expect(host.querySelector('app-inspector')?.textContent).toContain('Last heartbeat1 min 30 s ago');
     await clock.advance(1000); await fixture.whenStable();
-    expect(host.querySelector('[data-machine=den-tower] header')?.textContent).toContain('Last heartbeat 1 min 6 s ago');
+    expect(host.querySelector('[data-machine=den-tower] header')?.textContent).toContain('Last heartbeat 1 min 31 s ago');
     expect(deck.live()?.eventCount()).toBe(3);
   });
   it('redirects a legacy search selection while retaining the hash and at', async () => {
