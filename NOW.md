@@ -29,6 +29,11 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29: DCK-021 (sol-b) merged at e8f36b7 after one rework round. P1: the phone expanded sheet didn't grow. The orchestrator's browser check passed: desktop in both modes, Escape, padding sync, the phone bar 48 px (was 184), the sheet 160 px, no horizontal scroll, both themes. Detector 0 primary.
+  - End-of-run tests: 452/462. T-021F (sol-b) was spec-only (harness mounting, realistic heartbeats, position text) with no assertion weakened and one added. Result: 463/463. Smoke PASS, mirror PASS, gitleaks PASS. Fixes at 9a5c2af.
+  - Not pushed: the DCK-021 Impeccable sign-off (dual-assessment audit and critique) waits for the owner's call on Claude reviewer subagents, which the 2026-11-29 no-subagents rule bans.
+  - Reversible.
+
 - 2026-11-29: DCK-020 (sol-b) merged at 0f7e3c7 after one rework round on orchestrator review.
   - P1-1: LiveSource stalled forever on any event the reducer declined. Fix: a separate fetch cursor from `nextAfter`; the reducer's diagnostics are kept; invalid events are skipped and counted.
   - P1-2: any non-connected state replaced every view. Fix: "Connecting…" first, then "Relay not connected" only before the first data. After that, an alert band appears and the views stay.
