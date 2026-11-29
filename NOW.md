@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-29   by: orchestrator
-assignment: DCK-022
+assignment: none (DCK-022 shipped)
 branch: main (pushed at 7c40db8; hosted CI, gitleaks and commit-identity green)
 state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-fix 26) with every heuristic at 3; audit 17/20 (pre-fix 13); detector 0 primary. Neither gate has a P0 or P1. Specs 426/426; build, smoke, mirror and diff check pass.
 
@@ -32,6 +32,12 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-29: DCK-022 (sol-b) merged at 4bdc70f. T-022F at a173708: live heartbeat and progress ages use the wall clock (Fleet, inspector, Overview, Tasks).
+  - Tests 484/484, smoke PASS, detector 0 primary.
+  - Browser-verified against a real Relay.Agent on this host.
+  - Peer-session messages asking for a dual-agent DCK-021 critique and the old test fixes were stale. The owner answered "Single-context run" directly in this session, and those tests were already fixed and pushed.
+  - Reversible.
 
 - 2026-11-29 (owner correction): live is live. Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. DCK-022 removes the simulation wording from live and adds a boundary guard: any simulated event on a live stream raises a loud alert. Relay counterpart: REL-026, which gives run-live a relay only and adds the real Relay.Agent. Reversible.
 
