@@ -4,7 +4,7 @@ import { provideRouter, withInMemoryScrolling } from '@angular/router';
 import { routes } from './app.routes';
 
 /**
- * Hash routing that keeps the document path and search in every URL it writes. `?scenario=` lives in the
+ * Hash routing that keeps the document path and search in every URL it writes. `?replay=` lives in the
  * search; plain hash URLs resolve against `<base href="/">` and would silently drop it.
  */
 @Injectable()

@@ -44,3 +44,9 @@ main:focus-visible { outline-offset: -2px; }
   .masthead[data-open=true] .rail { display: block; }
   main { margin-inline-start: 0; padding: var(--space-3); }
 }
+
+.live-pill { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); color: var(--ink-2); }
+.live-pill strong { border: 1px solid currentColor; border-radius: var(--radius-round); padding: var(--space-1) var(--space-3); }
+.live-pill[data-state=lagging] strong, .live-pill[data-state=closed] strong { color: var(--state-warning); }
+.live-state { display: block; }
+.live-state p { margin-block: var(--space-3); color: var(--ink-2); font-weight: var(--weight-regular); }

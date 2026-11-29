@@ -43,7 +43,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
               <span [class.warning]="machine.status === 'offline'">Last heartbeat {{ age(machine.lastHeartbeat, controller().asOf) }}</span>
               <span>CPU {{ percent(machine.resources?.cpuPercent) }} · RAM {{ percent(machine.resources?.ramPercent) }} @if (machine.resources?.simulated) { <strong class="sim">SIM</strong> }</span>
             </header>
-            @if (machine.status === 'offline') { <p>{{ machine.reason ?? 'Heartbeat timed out on the replay clock.' }}</p> }
+            @if (machine.status === 'offline') { <p>{{ machine.reason ?? 'Heartbeat timed out.' }}</p> }
             @for (agent of machine.controllers; track agent.id) {
               <div class="line" [attr.data-controller]="agent.id">
                 <div class="identity">
@@ -76,7 +76,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
             } @empty { <p>No controllers have registered on this machine.</p> }
           </section>
         } @empty {
-          <app-empty-state [message]="lines().length ? 'Every controller is in service.' : 'No machines have registered yet. Press Play or Step to replay registrations.'" />
+          <app-empty-state [message]="lines().length ? 'Every controller is in service.' : live() ? 'No machines have registered yet.' : 'No machines have registered yet. Press Play or Step to replay registrations.'" />
         }
       </div>
       @if (selected(); as selection) {
@@ -104,6 +104,7 @@ export class Fleet {
   readonly node = input<string | null>(null);
   readonly origin = input<string | null>(null);
   readonly picked = output<string | null>();
+  readonly live = input(false);
   readonly replayed = output<number>();
   protected readonly attentionOnly = signal(false);
   protected readonly lines = computed(() => selectFleet(this.projection(), this.machines()));
@@ -139,9 +140,9 @@ export class Fleet {
 @Component({
   selector: 'app-fleet-page',
   imports: [Fleet],
-  template: `<app-fleet [machines]="deck.views().machines" [controller]="deck.views().controller"
+  template: `<app-fleet [live]="deck.source()?.kind === 'live'" [machines]="deck.views().machines" [controller]="deck.views().controller"
     [projection]="deck.source()?.projection() ?? empty" [events]="deck.views().communications"
-    [node]="params()?.get('node') ?? null" [origin]="deck.source()?.origin ?? null" (picked)="select($event)" (replayed)="deck.source()?.seekToSequence($event)" />`,
+    [node]="params()?.get('node') ?? null" [origin]="deck.source()?.origin ?? null" (picked)="select($event)" (replayed)="deck.seek($event)" />`,
 })
 export class FleetPage {
   protected readonly deck = inject(DeckState);

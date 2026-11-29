@@ -1,11 +1,9 @@
 # SwarmDeck
 
-SwarmDeck is a browser-only control plane for replaying synthetic or recorded
-SwarmRelay events. The views derive status, counts and charts from an
-ordered event stream through a pure reducer.
+SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. Its six views derive status, counts and charts from the ordered event stream through a pure reducer. Deck is read-only.
 
 **What you are looking at.** An operator console replaying the fictional Pantry
-fleet story. Every view is labelled **SIMULATION / REPLAY**: workers, work and
+fleet story in the static demo. Every replay view is labelled **SIMULATION / REPLAY**: workers, work and
 verification results are simulated. Overview brings problems to the front; Fleet
 shows which controller holds each lease.
 
@@ -25,15 +23,15 @@ Fleet at event 60, before den-tower's three lost leases expire.
 
 <img src="docs/screenshots/overview-mobile.png" width="260" alt="Mobile Overview at event 116, with the compact menu and attention queue first.">
 
-The same Overview at 390 × 844, shown smaller here.
+The same Overview at 390 Ã— 844, shown smaller here.
 
 Overview, Fleet, Tasks, Inbox, Usage and Events share the scenario header.
 Three scenarios ship in `public/demo`, selectable from the header or with
-`?scenario=<id>`:
+`?replay=<id>`:
 
 | id | Source | Events |
 |---|---|---|
-| `fleet` (default) | Recorded Relay run @ `130ce7b` (REL-023 Pantry refresh of REL-018): two simulated controller machines, process loss and lease recovery, usage exhaustion, commander inbox | 146 |
+| `fleet` (demo default) | Recorded Relay run @ `130ce7b` (REL-023 Pantry refresh of REL-018): two simulated controller machines, process loss and lease recovery, usage exhaustion, commander inbox | 146 |
 | `recovery` | Recorded Relay run @ `ad00f18` (REL-023 Pantry refresh of REL-009): worker process loss and lease expiry recovery | 97 |
 | `synthetic` | Original hand-written story: a fleet controller and three-machine recovery, with approvals | 105 |
 
@@ -71,18 +69,32 @@ npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. Only package restore needs external network access;
-the application uses local assets and needs no backend or credentials.
+Open `http://localhost:4200`. This is the live monitor. In the SwarmRelay checkout,
+start `pwsh ./demo/run-live.ps1`. Set `SWARM_RELAY_OPERATOR` in the environment
+of the terminal that starts Deck, using the operator credential issued on the
+relay host. The dev proxy forwards `/relay/*` to `127.0.0.1:5080` and adds the
+bearer server-side. Never copy it into browser code, URLs, logs or bundle files.
+**Never serve this dev server on the network; keep the localhost host setting.**
+
+No relay or no credential shows connection guidance, never a replay fallback.
+A connected empty relay shows the device enrollment hint. Simulator runtimes are
+labelled `(simulated)`; live simulated work is labelled separately from replay.
+Choose a recorded run in the masthead, or open `?replay=fleet#/overview?at=116`.
+Old `?scenario=` links redirect to `?replay=` while retaining the hash and position.
+For a replay-only dev server, run `npx ng serve -c demo`.
+
 On Windows, use `npm.cmd` / `npx.cmd` if PowerShell wrappers fail.
 
 ## Static build and local smoke
 
 ```sh
-npx ng build
+npx ng build -c demo
 pwsh ./scripts/smoke.ps1
 ```
 
-The build writes static files to `dist/swarm-deck/browser`. The smoke script
+The demo build compiles out the live transport and Live choice. The smoke script
+builds this configuration and rejects bundles containing the live endpoint or
+LiveSource. The build writes static files to `dist/swarm-deck/browser`. The smoke script
 requires PowerShell 7 and Node; it serves that directory on an ephemeral loopback
 port, checks the HTML, referenced scripts/styles/favicon and synthetic scenario
 over HTTP, then stops the server even if a check fails. It needs no backend,
@@ -98,6 +110,7 @@ The app runs from local assets after the package restore.
 ```sh
 npm test -- --watch=false
 npx ng build
+npx ng build -c demo
 pwsh ./scripts/sync-skills.ps1 -Check
 git diff --check
 pwsh ./scripts/smoke.ps1

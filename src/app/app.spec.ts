@@ -3,9 +3,10 @@ import { Location, LocationStrategy, PlatformLocation } from '@angular/common';
 import { MOCK_PLATFORM_LOCATION_CONFIG, MockPlatformLocation } from '@angular/common/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { environment as demoBuild } from '../environments/environment.demo';
 import { App } from './app';
 import { deckRouting } from './app.config';
-import { DeckState, parseAt, scenarioHref } from './app.state';
+import { DECK_BUILD, DeckState, parseAt, scenarioHref } from './app.state';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 
 const VIEWS = { overview: 'app-overview', fleet: 'app-fleet', tasks: 'app-tasks', inbox: 'app-inbox',
@@ -29,15 +30,15 @@ describe('SwarmDeck shell', () => {
   beforeEach(() => {
     file = 'scenario.json';
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(readFileSync(`public/demo/${file}`, 'utf8')));
-    TestBed.configureTestingModule({ providers: deckRouting });
+    TestBed.configureTestingModule({ providers: [...deckRouting, { provide: DECK_BUILD, useValue: demoBuild }] });
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it('loads the recorded fleet run by default; the scenario select changes nothing until Load, which keeps the route', async () => {
+  it('loads the recorded fleet run by default in the demo build; the scenario select changes nothing until Load, which keeps the route', async () => {
     const { fixture, element, q, go, location } = await shell('/fleet?at=4');
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/fleet.json');
     const select = element.querySelector<HTMLSelectElement>('form#scenario select#scenario-pick')!;
-    expect(q('label[for=scenario-pick]').textContent).toBe('Scenario');
+    expect(q('label[for=scenario-pick]').textContent).toBe('Recorded runs');
     expect([...select.options].map(o => [o.value, o.selected])).toEqual([['fleet', true], ['recovery', false], ['synthetic', false]]);
     const load = q<HTMLButtonElement>('form#scenario button[type=submit]');
     expect([load.textContent, load.disabled]).toEqual(['Load', true]);
@@ -49,21 +50,21 @@ describe('SwarmDeck shell', () => {
     expect([location.path(), load.disabled]).toEqual(['/fleet?at=4', false]);
     load.click();
     // Sequence numbers do not map between runs, so ?at= is dropped.
-    expect(navigate).toHaveBeenCalledWith('/?scenario=recovery#/fleet');
+    expect(navigate).toHaveBeenCalledWith('/?replay=recovery#/fleet');
     await go('/tasks');
     expect([select.value, load.disabled]).toEqual(['fleet', true]);
-    expect(scenarioHref('synthetic', '/deck/', '')).toBe('/deck/?scenario=synthetic#/overview');
-    expect(scenarioHref('synthetic', '/', '/tasks?task=x&at=1e1')).toBe('/?scenario=synthetic#/tasks');
+    expect(scenarioHref('synthetic', '/deck/', '')).toBe('/deck/?replay=synthetic#/overview');
+    expect(scenarioHref('synthetic', '/', '/tasks?task=x&at=1e1')).toBe('/?replay=synthetic#/tasks');
   });
 
-  it('keeps ?scenario= in the search of every URL it writes, on load, navigation and position updates', async () => {
+  it('keeps ?replay= in the search of every URL it writes, on load, navigation and position updates', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: MOCK_PLATFORM_LOCATION_CONFIG,
       useValue: { startUrl: 'http://localhost/deck/?scenario=synthetic' } }] });
     const { fixture, q, act } = await shell('/fleet');
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/scenario.json');
-    expect(TestBed.inject(LocationStrategy).prepareExternalUrl('/tasks?at=3')).toBe('/deck/?scenario=synthetic#/tasks?at=3');
+    expect(TestBed.inject(LocationStrategy).prepareExternalUrl('/tasks?at=3')).toBe('/deck/?replay=synthetic#/tasks?at=3');
     await act('[data-action=step]');
-    expect(q('[data-route=tasks]').getAttribute('href')).toBe('/deck/?scenario=synthetic#/tasks?at=1');
+    expect(q('[data-route=tasks]').getAttribute('href')).toBe('/deck/?replay=synthetic#/tasks?at=1');
     expect(fixture.componentInstance.choice()).toBe('synthetic');
   });
 
@@ -87,7 +88,7 @@ describe('SwarmDeck shell', () => {
 
   it('seeks to ?at= on load and keeps the position in the hash query only while paused', async () => {
     const { deck, q, act, location } = await shell('/tasks?at=40');
-    const source = deck.source()!;
+    const source = deck.replay()!;
     expect([source.cursor(), source.playback()]).toEqual([40, 'paused']);
     expect(location.path()).toBe('/tasks?at=40');
     expect(q('[data-route=fleet]').getAttribute('href')).toBe('/#/fleet?at=40');
@@ -106,7 +107,7 @@ describe('SwarmDeck shell', () => {
 
   it('keeps ?at= truthful through Back and seeks when an in-app link names another position', async () => {
     const { fixture, deck, act, go, location } = await shell('/overview');
-    const source = deck.source()!;
+    const source = deck.replay()!;
     source.seek(10);
     await fixture.whenStable();
     await act('[data-route=fleet]');
@@ -121,21 +122,21 @@ describe('SwarmDeck shell', () => {
     expect([location.path(), source.cursor(), source.playback()]).toEqual(['/tasks?at=30', 30, 'paused']);
   });
 
-  it('accepts ?scenario= inside the hash query and keeps it in every URL the deck writes', async () => {
+  it('accepts ?replay= inside the hash query and keeps it in every URL the deck writes', async () => {
     file = 'recovery.json';
     const { deck, q, location } = await shell('/overview?scenario=recovery&at=50');
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/recovery.json');
     expect(deck.scenario.id).toBe('recovery');
-    expect(deck.source()!.cursor()).toBe(50);
+    expect(deck.replay()!.cursor()).toBe(50);
     // Moved to the search, where in-app navigation cannot drop it.
-    expect(TestBed.inject(PlatformLocation).search).toBe('?scenario=recovery');
+    expect(TestBed.inject(PlatformLocation).search).toBe('?replay=recovery');
     expect(location.path()).toBe('/overview?at=50');
-    expect(q('[data-route=fleet]').getAttribute('href')).toBe('/?scenario=recovery#/fleet?at=50');
+    expect(q('[data-route=fleet]').getAttribute('href')).toBe('/?replay=recovery#/fleet?at=50');
   });
 
   it('seeks when ?at= is typed into the hash of an open tab, while Back still never rewinds', async () => {
     const { fixture, deck, location } = await shell('/overview');
-    const source = deck.source()!;
+    const source = deck.replay()!;
     source.seek(10);
     await fixture.whenStable();
     expect(location.path()).toBe('/overview?at=10');
@@ -148,13 +149,13 @@ describe('SwarmDeck shell', () => {
 
   it('ignores an out-of-range ?at= and removes it from the URL', async () => {
     const { deck, location } = await shell('/fleet?at=999');
-    expect(deck.source()!.cursor()).toBe(0);
+    expect(deck.replay()!.cursor()).toBe(0);
     expect(location.path()).toBe('/fleet');
   });
 
   it('loads a labeled replay, wires controls, and renders KPIs and rail counts from the reducer selectors', async () => {
     const { fixture, q, go, act, deck } = await shell('/events');
-    const source = deck.source()!;
+    const source = deck.replay()!;
     expect(q('[data-action=toggle]').textContent!.trim()).toBe('Play');
     await act('[data-action=step]');
     expect(source.cursor()).toBe(1);
@@ -198,11 +199,11 @@ describe('SwarmDeck shell', () => {
     // Six messages by #60; the acks for the last three arrive at #61 to #63.
     expect(q('[data-route=inbox]').textContent).toBe('Inbox, 3 unacknowledged');
     expect(q('[data-count=inbox]').hasAttribute('data-alert')).toBe(true);
-    deck.source()!.seek(63);
+    deck.replay()!.seek(63);
     await fixture.whenStable();
     expect(q('[data-count=inbox]')).toBeNull();
     // The exhausted controller fails pan-107 to pan-109 at #116, #118 and #120.
-    deck.source()!.seek(146);
+    deck.replay()!.seek(146);
     await fixture.whenStable();
     expect(q('[data-route=tasks]').textContent).toBe('Tasks, 3 need attention');
     const tasks = fixture.componentInstance.rail.find(item => item.path === '/tasks')!;
@@ -217,7 +218,7 @@ describe('SwarmDeck shell', () => {
       heartbeatTimeoutMs: 5000, stallTimeoutMs: 25000, usageStaleMs: 1000,
     } }] });
     const { fixture, q, deck } = await shell('/overview');
-    const source = deck.source()!;
+    const source = deck.replay()!;
     const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events as
       { sequence: number; eventId: string; eventType: string }[];
     source.seek(events.find(e => e.eventType === 'TaskRequeued')!.sequence);
@@ -267,7 +268,7 @@ describe('SwarmDeck shell', () => {
     expect([document.activeElement, focus.mock.calls[0]?.[0]]).toEqual([q('main'), { preventScroll: true }]);
     // Position updates replace the URL without the route-change scroll to top.
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl');
-    deck.source()!.seek(5);
+    deck.replay()!.seek(5);
     await fixture.whenStable();
     expect(location.path()).toBe('/fleet?at=5');
     expect(navigate).toHaveBeenCalledWith(expect.anything(), { replaceUrl: true, scroll: 'manual' });

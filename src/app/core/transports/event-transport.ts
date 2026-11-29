@@ -13,7 +13,7 @@ export interface TransportObserver {
   reset(snapshot: TransportSnapshot): void;
 }
 export interface EventTransport {
-  readonly connection: Signal<'connected' | 'closed'>;
+  readonly connection: Signal<'connecting' | 'connected' | 'lagging' | 'closed'>;
   snapshot(): TransportSnapshot;
   /** Synchronous catch-up after the exclusive watermark, then ordered delivery. */
   subscribe(afterSequence: number, observer: TransportObserver): () => void;

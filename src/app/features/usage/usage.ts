@@ -24,7 +24,7 @@ import { pointLabel, selectUsage, seriesSummary, UsagePoint, usageNumber, usageP
           @let key = controller.machineId + '/' + controller.id;
           @let current = activePoint(key, controller.geometry.points.length);
           <div class="chart"><svg viewBox="0 0 420 190" role="group" [attr.tabindex]="controller.geometry.points.length ? 0 : null"
-            [attr.aria-label]="controller.id + ' usage window percent over replay time. Left and Right arrows move between reports; Enter replays to one.'"
+            [attr.aria-label]="controller.id + (live() ? ' usage window percent over elapsed time. Left and Right arrows move between reports.' : ' usage window percent over replay time. Left and Right arrows move between reports; Enter replays to one.')"
             [attr.aria-activedescendant]="focused() === key && current >= 0 ? pointId(key, current) : null"
             (focus)="focusChart(key, controller.geometry.points)" (blur)="focused.set(null)" (keydown)="chartKey($event, key, controller.geometry.points)">
             <path class="axis" d="M36,24 V140 H400" />
@@ -37,7 +37,7 @@ import { pointLabel, selectUsage, seriesSummary, UsagePoint, usageNumber, usageP
                 <rect [attr.x]="onset.x - 3" y="21" width="6" height="6"><title>{{ onset.label }} · #{{ onset.sequence }} · {{ offset(onset.timestamp, origin()) }}</title></rect></g>
             }
             @for (point of controller.geometry.points; track point.sequence; let index = $index) {
-              <g role="button" [id]="pointId(key, index)" [attr.aria-label]="'Replay to event ' + point.sequence + ': ' + label(point, origin())"
+              <g role="button" [id]="pointId(key, index)" [attr.aria-label]="(live() ? 'Show report at event ' : 'Replay to event ') + point.sequence + ': ' + label(point, origin())"
                 (mouseenter)="note.set(label(point, origin()))" (click)="pick(key, index, point.sequence)">
                 <title>{{ label(point, origin()) }}</title>
                 @if (point.y !== null) { <path class="target" [attr.d]="'M' + point.x + ',' + point.y + 'h0.01'" /><circle class="point" [attr.cx]="point.x" [attr.cy]="point.y" r="3" /> }
@@ -59,7 +59,7 @@ import { pointLabel, selectUsage, seriesSummary, UsagePoint, usageNumber, usageP
         </section>
       }
     </div>
-    <p class="point-note num" role="status">{{ note() || (view().hasReports ? 'Focus or hover a point for its value, event and replay time. Activate it to replay to that event.' : '') }}</p>
+    <p class="point-note num" role="status">{{ note() || (view().hasReports ? live() ? 'Focus or hover a point for its value, event and elapsed time.' : 'Focus or hover a point for its value, event and replay time. Activate it to replay to that event.' : '') }}</p>
     <h3>Machines</h3>
     <div class="table-wrap"><table><caption class="visually-hidden">Latest machine resources and history</caption><thead><tr><th scope="col">Machine</th><th scope="col">CPU %</th><th scope="col">RAM %</th></tr></thead><tbody>
       @for (machine of view().machines; track machine.id) {
@@ -75,9 +75,11 @@ import { pointLabel, selectUsage, seriesSummary, UsagePoint, usageNumber, usageP
 })
 export class Usage {
   readonly projection = input<ReplayViewState>(emptyProjection()); readonly origin = input<string | null>(null);
+  readonly live = input(false);
   readonly replayed = output<number>();
   private readonly freshness = inject(DECK_FRESHNESS);
-  readonly view = computed(() => selectUsage(this.projection(), { now: this.projection().asOf ? Date.parse(this.projection().asOf!) : 0, ...this.freshness }, this.origin()));
+  readonly now = input<number | undefined>();
+  readonly view = computed(() => selectUsage(this.projection(), { now: this.now() ?? (this.projection().asOf ? Date.parse(this.projection().asOf!) : 0), ...this.freshness }, this.origin()));
   protected readonly note = signal(''); protected readonly label = pointLabel; protected readonly offset = replayOffset;
   protected readonly number = usageNumber; protected readonly percent = usagePercent; protected readonly summary = seriesSummary;
   /** The point the arrow keys rove over, per chart; the latest report until the operator moves. */
@@ -93,7 +95,10 @@ export class Usage {
   }
   protected pick(key: string, index: number, sequence: number): void {
     this.active.update(active => ({ ...active, [key]: index }));
-    this.replayed.emit(sequence);
+    if (this.live()) {
+      const point = this.view().controllers.find(c => c.machineId + '/' + c.id === key)?.geometry.points[index];
+      if (point) this.note.set(this.label(point, this.origin()));
+    } else this.replayed.emit(sequence);
   }
   /** One tab stop per chart: arrows, Home and End rove between points; Enter or Space replays to the active one. */
   protected chartKey(event: KeyboardEvent, key: string, points: readonly UsagePoint[]): void {
@@ -108,11 +113,12 @@ export class Usage {
       this.note.set(this.label(points[clamped], this.origin()));
     } else if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      this.replayed.emit(points[index].sequence);
+      if (this.live()) this.note.set(this.label(points[index], this.origin()));
+      else this.replayed.emit(points[index].sequence);
     }
   }
 }
 
 @Component({ selector: 'app-usage-page', imports: [Usage],
-  template: `<app-usage [projection]="deck.source()?.projection() ?? empty" [origin]="deck.source()?.origin ?? null" (replayed)="deck.source()?.seekToSequence($event)" />` })
+  template: `<app-usage [live]="deck.source()?.kind === 'live'" [now]="deck.now()" [projection]="deck.source()?.projection() ?? empty" [origin]="deck.source()?.origin ?? null" (replayed)="deck.seek($event)" />` })
 export class UsagePage { protected readonly deck = inject(DeckState); protected readonly empty = emptyProjection(); }

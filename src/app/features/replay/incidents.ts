@@ -25,7 +25,7 @@ export const endsTimestampBatch = (events: readonly RelayEvent[], index: number)
  * The moments a disruption first becomes visible on the replay clock. Folds the shared reducer and
  * selectors over the accepted events, so an incident is exactly what the deck shows at that event.
  */
-export function selectIncidents(events: readonly RelayEvent[], freshness: FreshnessConfig = DEFAULT_FRESHNESS): Incident[] {
+export function incidentTracker(freshness: FreshnessConfig = DEFAULT_FRESHNESS) {
   const incidents: Incident[] = [];
   const last = new Map<string, string | undefined>();
   const entered = (key: string, value: string | undefined, watched: readonly string[]): boolean => {
@@ -34,26 +34,12 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
     return value !== undefined && value !== before && watched.includes(value);
   };
   let state = emptyProjection();
-  for (const [index, event] of events.entries()) {
-    state = reduceEvent(state, event);
-    if (state.lastSequence !== event.sequence || state.seenIds.get(event.eventId) !== event.sequence) continue;
+  let latest: RelayEvent | undefined;
+  const evaluate = (event: RelayEvent, now: number): void => {
     const add = (kind: IncidentKind, sentence: string) =>
       incidents.push({ sequence: event.sequence, kind, tone: TONE[kind], sentence,
         label: `${sentence}, event ${event.sequence}`, timestamp: event.timestamp });
-    if (event.eventType === 'ApprovalRequested') add('approval', `Approval requested for task ${event.taskId}`);
-    if (event.eventType === 'PolicyViolationDetected') add('violation', `Policy violation ${event.payload.ruleId} on task ${event.taskId}`);
-    if (event.eventType === 'TaskLeaseExpired') add('lease-expired', `Task ${event.taskId} lease expired`);
-    // Freshness is a property of the completed timestamp batch, not an intermediate row.
-    // Event-borne incidents above retain their own canonical sequence.
-    if (!endsTimestampBatch(events, index)) {
-      for (const agent of state.agents.values()) {
-        const key = agentKey(agent.machineId, agent.id);
-        const subject = `${agent.role === 'controller' ? 'Controller' : 'Worker'} ${agent.id}`;
-        if (entered(`worker ${key}`, agent.workerState, ['exhausted'])) add('exhausted', `${subject} exhausted`);
-      }
-      continue;
-    }
-    const clock = { now: state.asOf ? Date.parse(state.asOf) : 0, ...freshness };
+    const clock = { now, ...freshness };
     for (const machine of state.machines.values()) {
       if (entered(`machine ${machine.id}`, machineStatus(machine, clock), ['offline'])) add('offline', `Machine ${machine.id} offline`);
     }
@@ -68,6 +54,36 @@ export function selectIncidents(events: readonly RelayEvent[], freshness: Freshn
       }
       if (entered(`worker ${key}`, agent.workerState, ['exhausted'])) add('exhausted', `${subject} exhausted`);
     }
-  }
-  return incidents;
+  };
+  const append = (events: readonly RelayEvent[], now?: number): Incident[] => {
+    for (const [index, event] of events.entries()) {
+      state = reduceEvent(state, event);
+      if (state.lastSequence !== event.sequence || state.seenIds.get(event.eventId) !== event.sequence) continue;
+      latest = event;
+      const add = (kind: IncidentKind, sentence: string) =>
+        incidents.push({ sequence: event.sequence, kind, tone: TONE[kind], sentence,
+          label: `${sentence}, event ${event.sequence}`, timestamp: event.timestamp });
+      if (event.eventType === 'ApprovalRequested') add('approval', `Approval requested for task ${event.taskId}`);
+      if (event.eventType === 'PolicyViolationDetected') add('violation', `Policy violation ${event.payload.ruleId} on task ${event.taskId}`);
+      if (event.eventType === 'TaskLeaseExpired') add('lease-expired', `Task ${event.taskId} lease expired`);
+      // Freshness is a property of the completed timestamp batch, not an intermediate row.
+      // Event-borne incidents above retain their own canonical sequence.
+      if (!endsTimestampBatch(events, index)) {
+        for (const agent of state.agents.values()) {
+          const key = agentKey(agent.machineId, agent.id);
+          const subject = `${agent.role === 'controller' ? 'Controller' : 'Worker'} ${agent.id}`;
+          if (entered(`worker ${key}`, agent.workerState, ['exhausted'])) add('exhausted', `${subject} exhausted`);
+        }
+        continue;
+      }
+      evaluate(event, Date.parse(event.timestamp));
+    }
+    if (latest && now !== undefined) evaluate(latest, now);
+    return [...incidents];
+  };
+  return { append };
+}
+
+export function selectIncidents(events: readonly RelayEvent[], freshness: FreshnessConfig = DEFAULT_FRESHNESS): Incident[] {
+  return incidentTracker(freshness).append(events);
 }

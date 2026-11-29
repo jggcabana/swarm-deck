@@ -7,15 +7,15 @@
     </button>
     <h1 class="wordmark">SwarmDeck</h1><app-glossary />
     <form id="scenario" class="scenario" (submit)="load($event)">
-      <label for="scenario-pick">Scenario</label>
+      <label for="scenario-pick">Recorded runs</label>
       <select id="scenario-pick" #pick (change)="choice.set(pick.value)">
         @for (entry of deck.scenarios; track entry.id) {
           <option [value]="entry.id" [selected]="entry.id === choice()">{{ entry.name }}</option>
         }
       </select>
-      <button type="submit" class="load" [disabled]="choice() === deck.scenario.id">Load</button>
+      <button type="submit" class="load" [disabled]="choice() === deck.selection">Load</button>
     </form>
-    <p class="plate" data-mode-plate><strong>SIMULATION / REPLAY</strong><span><span class="visually-hidden">, </span>{{ provenance() }}</span></p>
+    <p class="plate" data-mode-plate><strong>{{ deck.live() ? 'LIVE' : 'SIMULATION / REPLAY' }}</strong><span><span class="visually-hidden">, </span>{{ provenance() }}</span></p>
   </header>
   <nav id="rail" class="rail" aria-label="Views">
     <ul>
@@ -31,8 +31,14 @@
       }
     </ul>
   </nav>
-  @if (deck.source(); as replay) {
+  @if (deck.replay(); as replay) {
     <app-replay-controls [source]="replay" [incidents]="deck.incidents()" />
+  } @else if (deck.live(); as live) {
+    <div class="notice live-pill" aria-label="Live relay status" tabindex="0" [attr.data-state]="live.connection()">
+      <strong>Live · {{ live.connection() }}</strong>
+      <span>{{ lastEventAge() }} · {{ live.eventCount() }} events</span>
+      @if (live.skippedEvents()) { <span>{{ live.skippedEvents() }} invalid events skipped</span> }
+    </div>
   } @else if (deck.error()) {
     <div class="notice" role="alert"><p>Replay unavailable. The scenario file did not load.</p>
       <button type="button" class="button" (click)="reload()">Reload</button></div>
@@ -40,4 +46,27 @@
     <p class="notice" role="status">Loading {{ deck.scenario.name }}…</p>
   }
 </div>
-<main id="main" #main tabindex="-1"><router-outlet /></main>
+<main id="main" #main tabindex="-1">
+  @if (deck.connectionNotice(); as notice) {
+    <div class="notice" role="alert" data-connection-alert><p>{{ notice }}</p></div>
+  }
+  @let diagnostics = deck.live()?.projection()?.diagnostics ?? [];
+  @if (diagnostics.length) {
+    <details class="notice live-state" data-stream-diagnostics>
+      <summary>Stream diagnostics ({{ diagnostics.length }})</summary>
+      <ul>@for (diagnostic of diagnostics; track $index) {
+        <li>{{ diagnostic.code }}: {{ diagnostic.reason }}@if (diagnostic.sequence) { · #{{ diagnostic.sequence }} }</li>
+      }</ul>
+    </details>
+  }
+  @if (deck.honestState(); as state) {
+    <section class="notice live-state" aria-labelledby="live-state-heading">
+      <h2 id="live-state-heading">{{ state }}</h2>
+      @if (state !== 'No devices registered yet') {
+        @if (deck.live()?.error() === 'credential') { <p>Operator credential not set. Set SWARM_RELAY_OPERATOR on the dev server.</p> }
+        <p>Start SwarmRelay with <code>pwsh ./demo/run-live.ps1</code> on the relay host, then serve Deck on localhost.</p>
+        <a [href]="recordedHref()">Open recorded runs</a>
+      } @else { <p>Enroll a device on the relay host to see its controller here. Deck is read-only.</p> }
+    </section>
+  } @else { <router-outlet /> }
+</main>

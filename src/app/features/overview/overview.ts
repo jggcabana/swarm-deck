@@ -27,8 +27,8 @@ export class Overview {
   private readonly router = inject(Router);
   private readonly freshness = inject(DECK_FRESHNESS);
   protected readonly state = computed<ReplayViewState>(() => this.deck.source()?.projection() ?? emptyProjection());
-  protected readonly attention = computed(() => selectAttention({ ...this.state(), incidentOnsets: this.deck.incidents() }, {
-    ...this.freshness, now: this.state().asOf ? Date.parse(this.state().asOf!) : 0,
+  protected readonly attention = computed(() => selectAttention({ ...this.state(), incidentOnsets: this.deck.live() ? undefined : this.deck.incidents() }, {
+    ...this.freshness, now: this.deck.now(),
   }));
   protected readonly marks = STATUS_MARKS;
   protected readonly summary = computed(() => selectRunSummary(this.state()));
@@ -57,5 +57,5 @@ export class Overview {
     if (this.deck.at() !== null) tree.queryParams['at'] = this.deck.at();
     return tree;
   }
-  protected show(sequence: number): void { this.deck.source()?.seekToSequence(sequence); }
+  protected show(sequence: number): void { this.deck.seek(sequence); }
 }

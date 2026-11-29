@@ -14,7 +14,9 @@ function render(cursor = 0, file = 'fleet') {
   const source = new ReplaySource(scenario);
   source.seek(cursor);
   const views = computed(() => selectViews(source.projection()));
-  const deck = { source: signal(source), views, incidents: signal(selectIncidents(scenario.events)),
+  const deck = { source: signal(source), replay: () => source, live: () => null,
+    now: () => source.projection().asOf ? Date.parse(source.projection().asOf!) : 0,
+    seek: (sequence: number) => source.seekToSequence(sequence), views, incidents: signal(selectIncidents(scenario.events)),
     at: computed(() => source.cursor() || null) };
   TestBed.configureTestingModule({ imports: [Overview], providers: [provideRouter([]), { provide: DeckState, useValue: deck }] });
   const fixture = TestBed.createComponent(Overview);

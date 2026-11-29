@@ -7,8 +7,8 @@ import { eventWord } from './event-words';
 import { replayOffset, shortId, usagePercent } from './format';
 
 /** Freshness advances with the ordered replay, never the browser wall clock. */
-export function selectViews(state: ReplayViewState, freshness: FreshnessConfig = DEFAULT_FRESHNESS) {
-  const clock: ReplayClock = { now: state.asOf ? Date.parse(state.asOf) : 0,
+export function selectViews(state: ReplayViewState, freshness: FreshnessConfig = DEFAULT_FRESHNESS, now?: number) {
+  const clock: ReplayClock = { now: now ?? (state.asOf ? Date.parse(state.asOf) : 0),
     ...freshness };
   return {
     kpis: fleetKpis(state, clock),

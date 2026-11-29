@@ -1,22 +1,33 @@
 import { Location, PlatformLocation } from '@angular/common';
-import { computed, DestroyRef, effect, inject, Injectable, signal, untracked } from '@angular/core';
+import { computed, DestroyRef, effect, inject, Injectable, InjectionToken, signal, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, NavigationStart, Router } from '@angular/router';
+import { environment } from '../environments/environment';
+import { DeckSource } from './core/transports/deck-source';
 import { messageReceipts } from './core/projections/selectors';
 import { emptyProjection } from './core/projections/state';
 import { scenarioParam, SCENARIOS, selectScenario } from './core/transports/scenarios';
-import { Incident, selectIncidents } from './features/replay/incidents';
+import { Incident, incidentTracker, selectIncidents } from './features/replay/incidents';
 import { ReplaySource } from './features/replay/replay-source';
 import { loadScenario } from './features/replay/scenario';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 import { selectViews } from './shared/ui/view-selectors';
 
 /**
- * `?scenario=` lives in location.search because it picks the data file, so loading one is a full load. The hash
+ * `?replay=` lives in location.search because it picks the data file, so loading one is a full load. The hash
  * keeps the route only: sequence numbers, and so `?at=`, do not map from one run to another.
  */
 export function scenarioHref(id: string, pathname: string, path: string): string {
-  return `${pathname}?scenario=${encodeURIComponent(id)}#${path.split('?')[0] || '/overview'}`;
+  return `${pathname}${id === 'live' ? '' : '?replay=' + encodeURIComponent(id)}#${path.split('?')[0] || '/overview'}`;
+}
+
+export const DECK_BUILD = new InjectionToken('Deck build', { factory: () => environment });
+
+/** A missing selection opens live only in the live build; recordings never silently replace live. */
+export function sourceSelection(search: string, hash: string, live: boolean): string | null {
+  const inner = new URLSearchParams(hash.includes('?') ? hash.slice(hash.indexOf('?')) : '');
+  const id = new URLSearchParams(search).get('replay') ?? inner.get('replay') ?? scenarioParam(search, hash);
+  return id === null ? (live ? null : 'fleet') : SCENARIOS.find(entry => entry.id === id)?.id ?? 'fleet';
 }
 
 /** A positive whole event number from `?at=`, or null; anything else is ignored. */
@@ -25,22 +36,49 @@ export function parseAt(value: string | null, total: number): number | null {
   return at > 0 && at <= total ? at : null;
 }
 
-/** One replay per shell. Routed views read the same source and derived views. */
+/** One source per shell. Routed views read the same source and derived views. */
 @Injectable()
 export class DeckState {
-  readonly scenarios = SCENARIOS;
+  private readonly build = inject(DECK_BUILD);
+  readonly scenarios = this.build.sources;
   private readonly platform = inject(PlatformLocation);
-  readonly scenario = selectScenario(this.platform.search, this.platform.hash);
-  readonly source = signal<ReplaySource | null>(null);
+  readonly liveAvailable = this.build.live;
+  readonly selected = sourceSelection(this.platform.search, this.platform.hash, this.build.live);
+  readonly scenario = selectScenario('?scenario=' + this.selected);
+  readonly selection = this.selected ?? 'live';
+  readonly source = signal<DeckSource | null>(null);
   readonly incidents = signal<readonly Incident[]>([]);
   readonly error = signal(false);
   private readonly freshness = inject(DECK_FRESHNESS);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
-  readonly views = computed(() => selectViews(this.source()?.projection() ?? emptyProjection(), this.freshness));
+  readonly replay = computed(() => { const source = this.source(); return source?.kind === 'replay' ? source : null; });
+  readonly live = computed(() => { const source = this.source(); return source?.kind === 'live' ? source : null; });
+  readonly now = computed(() => this.live()?.now() ?? (this.source()?.projection().asOf ? Date.parse(this.source()!.projection().asOf!) : 0));
+  readonly views = computed(() => selectViews(this.source()?.projection() ?? emptyProjection(), this.freshness, this.now()));
+  readonly honestState = computed(() => {
+    const source = this.live();
+    if (!source) return null;
+    if (source.lastSuccess() === null) return source.connection() === 'connecting' ? 'Connecting to relay…' : 'Relay not connected';
+    if (source.connection() !== 'connected' || source.error()) return null;
+    return source.projection().agents.size === 0 ? 'No devices registered yet' : null;
+  });
+  readonly connectionNotice = computed(() => {
+    const source = this.live();
+    const received = source?.lastSuccess();
+    if (!source || received == null || (source.connection() === 'connected' && !source.error())) return null;
+    const age = Math.max(0, Math.floor((source.now() - received) / 1000));
+    return `Relay not connected — showing the last state received ${age}s ago`;
+  });
+  readonly liveLabel = computed(() => {
+    const agents = [...(this.live()?.projection().agents.values() ?? [])];
+    return agents.length && agents.every(a => a.runtime?.includes('(simulated)'))
+      ? 'Live relay · simulated work' : 'Live relay';
+  });
+  seek(sequence: number): void { this.replay()?.seekToSequence(sequence); }
   /** The replay position kept in the hash query while paused or ended; absent while playing and at event 0. */
   readonly at = computed(() => {
-    const source = this.source();
+    const source = this.replay();
     return source && source.playback() !== 'playing' && source.cursor() > 0 ? source.cursor() : null;
   });
   readonly counts = computed(() => {
@@ -57,7 +95,19 @@ export class DeckState {
     const destroy = inject(DestroyRef);
     destroy.onDestroy(() => this.source()?.close());
     this.keepScenario();
-    void loadScenario(this.scenario.url).then(scenario => {
+    if (this.selected === null) {
+      this.source.set(this.build.createLive());
+      let stream: string | null = null, length = 0;
+      let tracker = incidentTracker(this.freshness);
+      effect(() => {
+        const state = this.live()?.projection();
+        if (!state) return;
+        if (stream !== state.streamId) { stream = state.streamId; length = 0; tracker = incidentTracker(this.freshness); }
+        const timeline = state.timeline ?? [];
+        this.incidents.set(tracker.append(timeline.slice(length), this.now()));
+        length = timeline.length;
+      });
+    } else void loadScenario(this.scenario.url).then(scenario => {
       if (destroy.destroyed) return;
       const source = new ReplaySource(scenario);
       const at = parseAt(this.router.parseUrl(this.location.path()).queryParamMap.get('at'), source.total);
@@ -72,7 +122,7 @@ export class DeckState {
     let trigger = 'imperative', restored = false;
     this.router.events.pipe(takeUntilDestroyed(destroy)).subscribe(event => {
       if (event instanceof NavigationStart) { trigger = event.navigationTrigger ?? 'imperative'; restored = !!event.restoredState; }
-      const source = this.source();
+      const source = this.replay();
       if (!(event instanceof NavigationEnd) || !source) return;
       const wanted = parseAt(this.router.parseUrl(this.location.path()).queryParamMap.get('at'), source.total);
       // An in-app link or a URL typed into the open tab (a new history entry, so no restored router state) moves the
@@ -83,17 +133,19 @@ export class DeckState {
     });
   }
 
-  /** A scenario named only in the hash query moves to the search, where every URL the deck writes keeps it. */
+  /** Canonicalise old links without losing the route, entity query or replay position. */
   private keepScenario(): void {
     const { search, hash, pathname } = this.platform;
-    const id = scenarioParam(search, hash);
-    if (id === null || new URLSearchParams(search).has('scenario')) return;
+    const outer = new URLSearchParams(search);
     const tree = this.router.parseUrl(this.location.path());
-    const { scenario: _scenario, ...rest } = tree.queryParams;
+    const legacy = scenarioParam(search, hash);
+    const replay = outer.get('replay') ?? tree.queryParams['replay'] ?? legacy;
+    if (replay === null || replay === undefined) return;
+    outer.delete('scenario');
+    outer.set('replay', replay);
+    const { scenario: _scenario, replay: _replay, ...rest } = tree.queryParams;
     tree.queryParams = rest;
-    const params = new URLSearchParams(search);
-    params.set('scenario', id);
-    this.platform.replaceState(this.platform.getState(), '', `${pathname}?${params}#${this.router.serializeUrl(tree)}`);
+    this.platform.replaceState(this.platform.getState(), '', `${pathname}?${outer}#${this.router.serializeUrl(tree)}`);
   }
 
   private writeAt(at: number | null): void {

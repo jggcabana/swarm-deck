@@ -125,7 +125,7 @@ describe('Tasks board', () => {
   it('binds ?task= and Replay to here through the page adapter and removes selection on Close', async () => {
     const source = sourceAt();
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'tasks', component: TaskBoardPage }]),
-      { provide: DeckState, useValue: { source: signal(source), views: () => selectViews(source.projection()) } }] });
+      { provide: DeckState, useValue: { source: signal(source), seek: (n: number) => source.seekToSequence(n), views: () => selectViews(source.projection()) } }] });
     const harness = await RouterTestingHarness.create('/tasks?task=pan-303');
     const inspector = () => harness.routeNativeElement!.querySelector('app-inspector')!;
     expect(inspector()).not.toBeNull();

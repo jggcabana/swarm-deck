@@ -27,12 +27,12 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
         <option value="">All controllers</option>@for (id of agentIds(); track id) { <option [value]="id">{{ id }}</option> }
       </select></label>
       <label>Task search <input #search type="search" [value]="task()" (input)="task.set(search.value)" /></label>
-      <label><input #followInput type="checkbox" [checked]="follow()" (change)="follow.set(followInput.checked)" /> Follow replay</label>
+      <label><input #followInput type="checkbox" [checked]="follow()" (change)="follow.set(followInput.checked)" /> {{ live() ? 'Follow events' : 'Follow replay' }}</label>
       <label><input #telemetry type="checkbox" [checked]="showTelemetry()" (change)="showTelemetry.set(telemetry.checked)" /> Show heartbeats and usage ({{ telemetryCount() }}{{ showTelemetry() ? ' shown' : ' hidden' }})</label>
       @if (active().length) { <span data-active>{{ active().length }} active {{ active().length === 1 ? 'filter' : 'filters' }}</span>
         <button class="button" data-clear (click)="clear()">Clear</button> } @else { <span data-active>No filters</span> }
     </div>
-    <p class="num">{{ window().start }}–{{ window().end }} of {{ filtered().length }} events · Replay cursor #{{ cursor() }}</p>
+    <p class="num">{{ window().start }}–{{ window().end }} of {{ filtered().length }} events · {{ live() ? 'Latest event' : 'Replay cursor' }} #{{ cursor() }}</p>
     @if (window().pages > 1) {
       <nav aria-label="Event windows"><button class="button" (click)="move(-1)" [disabled]="window().page === 0">Previous 100</button>
         <span>Window {{ window().page + 1 }} of {{ window().pages }}</span>
@@ -40,7 +40,7 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
     }
     <div #timeline class="timeline" tabindex="0" role="region" aria-label="Event log">
       <table><caption class="visually-hidden">Events in sequence order</caption>
-        <thead><tr><th scope="col">Sequence</th><th scope="col">Replay time</th><th scope="col">Type</th><th scope="col">Machine</th><th scope="col">Controller</th><th scope="col">Task</th><th scope="col">Summary</th></tr></thead>
+        <thead><tr><th scope="col">Sequence</th><th scope="col">{{ live() ? 'Elapsed time' : 'Replay time' }}</th><th scope="col">Type</th><th scope="col">Machine</th><th scope="col">Controller</th><th scope="col">Task</th><th scope="col">Summary</th></tr></thead>
         <tbody>@for (event of window().rows; track event.eventId) {
           <tr [attr.data-sequence]="event.sequence" [attr.data-severity]="severity(event.eventType)" [attr.aria-current]="event.sequence === cursor() ? 'step' : null" (click)="expandRow($event, event.eventId)">
             <td class="data seq"><app-replay-address [sequence]="event.sequence" (replay)="replayed.emit($event)" /></td>
@@ -50,7 +50,7 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
             <td class="machine-cell" data-label="Machine">@if (event.machineId === 'commander') { commander } @else if (event.machineId) { <a [href]="link('machine', event)">{{ event.machineId }}</a> }</td>
             <td class="controller-cell" data-label="Controller">@if (event.agentId === 'commander') { commander } @else if (event.agentId && event.machineId) { <a [href]="link('agent', event)">{{ event.agentId }}</a> }</td>
             <td class="task-cell" data-label="Task">@if (event.taskId) { <a [href]="link('task', event)">{{ event.taskId }}</a> }</td>
-            <td class="summary-cell" [title]="describe(event)"><span>{{ describe(event) }} @if (event.sequence === cursor()) { <strong>Replay cursor</strong> }</span></td>
+            <td class="summary-cell" [title]="describe(event)"><span>{{ describe(event) }} @if (event.sequence === cursor()) { <strong>{{ live() ? 'Latest event' : 'Replay cursor' }}</strong> }</span></td>
           </tr>
           @if (expanded() === event.eventId) {
             <tr class="detail"><td colspan="7"><dl>
@@ -61,7 +61,7 @@ import { EVENT_GROUPS, EVENT_WORDS, describeEvent, entityHref, eventGroup, event
           }
         }</tbody>
       </table>
-      @if (!filtered().length) { <app-empty-state [message]="events().length ? 'No events match: ' + (active().join(', ') || 'heartbeats and usage hidden') + '.' : 'No events replayed yet.'"
+      @if (!filtered().length) { <app-empty-state [message]="events().length ? 'No events match: ' + (active().join(', ') || 'heartbeats and usage hidden') + '.' : live() ? 'No events received yet.' : 'No events replayed yet.'"
         [actionLabel]="active().length ? 'Clear filters' : ''" (action)="clear()" /> }
     </div>
   `,
@@ -70,6 +70,7 @@ export class Events {
   readonly events = input.required<readonly RelayEvent[]>();
   readonly cursor = input(0);
   readonly origin = input<string | null>(null);
+  readonly live = input(false);
   readonly replayed = output<number>();
   readonly machine = signal(''); readonly agent = signal(''); readonly type = signal(''); readonly task = signal('');
   readonly follow = signal(true); readonly showTelemetry = signal(false); readonly page = signal(0);
@@ -114,6 +115,6 @@ export class Events {
 }
 
 @Component({ selector: 'app-events-page', imports: [Events],
-  template: `<app-events [events]="deck.source()?.projection()?.timeline ?? []" [cursor]="deck.views().controller.sequence"
-    [origin]="deck.source()?.origin ?? null" (replayed)="deck.source()?.seekToSequence($event)" />` })
+  template: `<app-events [live]="deck.source()?.kind === 'live'" [events]="deck.source()?.projection()?.timeline ?? []" [cursor]="deck.views().controller.sequence"
+    [origin]="deck.source()?.origin ?? null" (replayed)="deck.seek($event)" />` })
 export class EventsPage { protected readonly deck = inject(DeckState); }

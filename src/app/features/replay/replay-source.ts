@@ -21,6 +21,7 @@ function deepFreeze<T>(value: T): T {
 const START = (): ReplayPosition => ({ cursor: 0, state: emptyProjection(), length: 0 });
 
 export class ReplaySource implements EventTransport {
+  readonly kind = 'replay' as const;
   private readonly checkpoints = new Map<number, ReplayPosition>([[0, START()]]);
   private readonly scenario: Scenario;
   /** Accepted events in order. The scenario is fixed, so entry i is the same whichever path reached it. */
