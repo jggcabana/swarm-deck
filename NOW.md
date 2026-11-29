@@ -35,6 +35,13 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29 (evening, dashboard polish): heartbeat volume is Option A tonight, Option C (relay coalescing) as a later brief. Relay REL-027: the agent beats every 30 s and run-live's offline window is 90 s. Deck: live freshness 90 s (LIVE_FRESHNESS); replay keeps 30 s so the recordings read the same.
+  - Rejected B (stop journaling heartbeats): it breaks event-only derivation and the v0.1 contract. C deferred: a contract note and concurrency-sensitive code before going public.
+  - The UI motion keys on heartbeat freshness and timestamps, never on pulse counts or timers, so C later changes only the relay.
+  - Briefs: DCK-023 (alive marks, events flash in, live freshness; amends ADR 0002 and DESIGN.md motion rules per the owner's override) on sol-b; DCK-024 (fluid replay seek, replay files only) on sol-a; DCK-025 (topology, stretch) on sol-b after DCK-023; DCK-026 (owner ask tonight: no `#scenario` picker in the live deck, plus a boundary spec) on sol-a after REL-027.
+  - Write paths are disjoint across concurrent briefs (DCK-026 owns the app shell, DCK-024 owns replay-controls/route-strip, DCK-023 owns features and the dock).
+  - Reversible.
+
 - 2026-11-29: DCK-022 (sol-b) merged at 4bdc70f. T-022F at a173708: live heartbeat and progress ages use the wall clock (Fleet, inspector, Overview, Tasks).
   - Tests 484/484, smoke PASS, detector 0 primary.
   - Browser-verified against a real Relay.Agent on this host.
