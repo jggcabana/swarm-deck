@@ -7,6 +7,7 @@ import { environment as demoBuild } from '../environments/environment.demo';
 import { App } from './app';
 import { deckRouting } from './app.config';
 import { DECK_BUILD, DeckState, parseAt, scenarioHref } from './app.state';
+import { DOCK_CHOICE } from './features/replay/service-dock';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 
 const VIEWS = { overview: 'app-overview', fleet: 'app-fleet', tasks: 'app-tasks', inbox: 'app-inbox',
@@ -22,12 +23,16 @@ async function shell(url = '/overview') {
   const element = fixture.nativeElement as HTMLElement;
   const q = <T extends HTMLElement = HTMLElement>(selector: string) => element.querySelector<T>(selector)!;
   const go = async (path: string) => { await router.navigateByUrl(path); await fixture.whenStable(); };
-  const act = async (selector: string) => { q(selector).click(); await fixture.whenStable(); };
+  const act = async (selector: string) => {
+    if (q(selector)?.closest('.details[inert]')) { q('app-service-dock .expand').click(); await fixture.whenStable(); }
+    q(selector).click(); await fixture.whenStable();
+  };
   return { fixture, element, q, go, act, deck: fixture.debugElement.injector.get(DeckState), location: TestBed.inject(Location) };
 }
 
 describe('SwarmDeck shell', () => {
   beforeEach(() => {
+    localStorage.removeItem(DOCK_CHOICE);
     file = 'scenario.json';
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(readFileSync(`public/demo/${file}`, 'utf8')));
     TestBed.configureTestingModule({ providers: [...deckRouting, { provide: DECK_BUILD, useValue: demoBuild }] });
@@ -237,16 +242,18 @@ describe('SwarmDeck shell', () => {
     expect(deck.incidents().filter(i => i.kind === 'stall')).toEqual([]);
   });
 
-  it('puts the skip link first, keeps one sticky masthead, scrolls a new view to the top and collapses the rail into a menu', async () => {
+  it('puts the skip link first, keeps only the non-sticky band above the work area and a separate service dock, scrolls a new view to the top and collapses the rail into a menu', async () => {
     const { fixture, element, q, act, location, deck } = await shell('/overview');
-    expect(getComputedStyle(q('.masthead')).position).toBe('sticky');
-    // The root scrolls, so its scroll padding (from the measured masthead) keeps focused controls in view.
-    expect(readFileSync('src/styles.css', 'utf8')).toMatch(/html \{[^}]*scroll-padding-block-start: var\(--masthead\)/);
-    expect([...q('.masthead').children].map(c => c.matches('header.band, nav#rail, app-replay-controls')))
-      .toEqual([true, true, true]);
+    expect(getComputedStyle(q('.masthead')).position).toBe('static');
+    expect(readFileSync('src/styles.css', 'utf8')).toContain('scroll-padding-block-end: calc(var(--dock-height, 3rem) + var(--space-4))');
+    expect([...q('.masthead').children].map(c => c.matches('header.band')))
+      .toEqual([true]);
     expect(element.firstElementChild?.matches('a.skip[href="#main"]')).toBe(true);
     expect(element.querySelector('a[href], button, select, [tabindex]')).toBe(q('a.skip'));
     expect(q('.band app-glossary button').textContent).toBe('Glossary');
+    expect(q('a.dock-skip').textContent).toBe('Skip to replay controls');
+    await act('a.dock-skip');
+    expect(document.activeElement).toBe(q('app-service-dock'));
     await act('a.skip');
     expect(document.activeElement).toBe(q('main'));
     expect(location.path()).toBe('/overview');

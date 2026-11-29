@@ -46,6 +46,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
  */
 @Component({
   selector: 'app-route-strip',
+  host: { '[attr.data-band]': 'band()' },
   template: `
     <div class="route">
       <span class="terminus data" aria-hidden="true">#1</span>
@@ -90,6 +91,11 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
   `,
   styles: `
     :host { display: contents; }
+    :host([data-band=true]) .rule { background: var(--band-ink-2); }
+    :host([data-band=true]) .run, :host([data-band=true]) .cursor { background: var(--band-ink); }
+    :host([data-band=true]) .terminus { color: var(--band-ink-2); }
+    :host([data-band=true]) .caption svg { background: var(--panel); }
+    .list, .caption-detail { --focus: var(--ink); max-block-size: 60dvh; overflow-y: auto; }
     .route { grid-area: strip; display: flex; align-items: center; gap: var(--space-1); min-inline-size: 0; }
     .terminus { flex: none; color: var(--ink-2); font-size: var(--text-xs); }
     .line { position: relative; flex: 1; min-inline-size: 0; block-size: 1.75rem; margin-inline: var(--space-3); }
@@ -120,23 +126,24 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
     .stop[data-passed=some] .dot { box-shadow: 0 0 0 2px var(--panel), inset 0 0 0 1px var(--panel), inset 0 0 0 3px var(--tone); }
     .stop:not(:disabled):hover .dot { scale: 1.2; }
     svg { flex: none; inline-size: .5rem; block-size: .5rem; fill: currentColor; }
-    .list { position: fixed; inset: var(--masthead, 9.5rem) auto auto var(--space-4); margin: 0; padding: var(--space-2);
+    .list { position: fixed; inset: auto var(--space-4) calc(var(--dock-height, 3rem) + var(--space-8)) auto; margin: 0; padding: var(--space-2);
       max-inline-size: min(26rem, calc(100vw - 2rem)); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink);
       box-shadow: var(--shadow-overlay); }
-    @supports (position-area: block-end) { .list { inset: auto; position-area: block-end span-inline-end;
-      position-try-fallbacks: block-end span-inline-start; margin-block-start: var(--space-1); } }
+    @supports (position-area: block-start) { .list { inset: auto; position-area: block-start span-inline-end;
+      position-try-fallbacks: block-start span-inline-start; margin-block-end: var(--space-1); } }
     ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
     .list button { display: flex; align-items: center; gap: var(--space-2); color: var(--tone); inline-size: 100%; min-block-size: 2rem; padding: var(--space-1) var(--space-2);
       border: 0; border-radius: var(--radius-control); background: none; font: inherit; text-align: start; cursor: pointer; }
     .list .data { color: var(--ink); }
     .list button:hover { background: var(--hairline); }
     .caption { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; min-block-size: 1.5rem; grid-area: caption; margin: 0; font-size: var(--text-sm); overflow-wrap: anywhere; }
-    .caption-detail { position: fixed; inset: var(--masthead, 9.5rem) var(--space-4) auto; margin: 0; padding: var(--space-3); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-overlay); }
+    .caption-detail { position: fixed; inset: auto var(--space-4) calc(var(--dock-height, 3rem) + var(--space-8)); margin: 0; padding: var(--space-3); border: 1px solid var(--hairline); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-overlay); }
     .caption svg { margin-inline-end: var(--space-2); color: var(--tone); }
-    @media (max-width: 767.98px) { .route { flex: 1 0 100%; order: 2; } .caption { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--text-xs); min-block-size: 1.5rem; } }
+    @media (max-width: 767.98px) { .caption { min-inline-size: 0; overflow: hidden; white-space: normal; font-size: var(--text-xs); min-block-size: 1.5rem; } }
   `,
 })
 export class RouteStrip {
+  readonly band = input(false);
   readonly source = input.required<ReplaySource>();
   readonly incidents = input.required<readonly Incident[]>();
   /** A stop or list row moved to this incident. Slider moves are not re-emitted: assistive tech reads the slider's value text. */

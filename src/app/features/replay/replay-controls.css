@@ -1,0 +1,50 @@
+:host { display: block; color: inherit; }
+.primary { display: flex; align-items: center; gap: var(--space-2); min-block-size: calc(2.5rem - 2px); padding-inline: var(--space-2) var(--space-12); }
+.position { flex: 1; margin: 0; white-space: nowrap; font-weight: var(--weight-semibold); }
+.position strong { font-size: var(--text-xs); }
+.toggle { min-inline-size: 2rem; flex: none; }
+.next { display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--text-xs); }
+.next > span { min-inline-size: 1rem; padding-inline: var(--space-1); border: 1px solid var(--band-ink-2); border-radius: var(--radius-round); text-align: center; }
+.next svg { inline-size: 1rem; block-size: 1rem; padding: 2px; background: var(--panel); fill: var(--ink-2); }
+.next [data-tone=warning] { fill: var(--state-warning); }
+.next [data-tone=error] { fill: var(--state-error); }
+.details { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows var(--duration) var(--ease-out), opacity var(--duration-fast) var(--ease-out); }
+.detail-clip { min-block-size: 0; overflow: hidden; }
+.detail-content { min-block-size: 0; overflow: hidden; display: grid; grid-template-columns: auto 1fr auto auto;
+  grid-template-areas: "strip strip strip strip" "transport time speed keys" "caption caption caption caption";
+  align-items: center; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+:host([data-compact=true]) .details { grid-template-rows: 0fr; opacity: 0; }
+:host([data-compact=true]) .label { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.transport, .speed { display: flex; align-items: center; }
+.transport { grid-area: transport; }
+.speed { grid-area: speed; }
+app-replay-time { grid-area: time; font-size: var(--text-xs); justify-self: center; }
+.keys { grid-area: keys; }
+.button-quiet { color: inherit; }
+.mirror { transform: scaleX(-1); }
+.speed button { min-block-size: 2rem; min-inline-size: 1.75rem; padding: 0 var(--space-1); border: 1px solid var(--edge); border-radius: 0;
+  background: var(--panel); color: var(--ink); font: inherit; font-weight: var(--weight-semibold); cursor: pointer; }
+.speed button[aria-pressed=true] { background: var(--ink); color: var(--panel); }
+.speed button:disabled { color: var(--ink-2); cursor: default; }
+.popover { --focus: var(--ink); position: fixed; inset: auto var(--space-4) calc(var(--dock-height, 3rem) + var(--space-8)) auto; margin: 0;
+  padding: var(--space-4); max-inline-size: min(22rem, calc(100vw - 2rem)); max-block-size: 65dvh; overflow: auto;
+  border: 1px solid var(--edge); background: var(--panel); color: var(--ink); box-shadow: var(--shadow-overlay); }
+h2 { margin: 0 0 var(--space-3); font-size: var(--text-base); }
+dl { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-4); margin: 0; }
+dt, dd { margin: 0; }
+kbd { font: inherit; font-weight: var(--weight-semibold); }
+.popover p { margin: var(--space-3) 0 0; font-size: var(--text-sm); }
+.switch { display: flex; align-items: center; gap: var(--space-2); min-block-size: 2rem; margin-block-start: var(--space-3); cursor: pointer; }
+.switch input { inline-size: 1.5rem; block-size: 1.5rem; margin: 0; }
+.alert { margin: 0; padding: var(--space-2); }
+@media (max-width: 767.98px) {
+  .primary { min-block-size: calc(3rem - 2px); }
+  /* Fractional rows can collapse inside an intrinsically sized fixed sheet. */
+  .details { display: block; block-size: auto; overflow: hidden; interpolate-size: allow-keywords;
+    transition: block-size var(--duration) var(--ease-out), opacity var(--duration-fast) var(--ease-out); }
+  :host([data-compact=true]) .details { block-size: 0; }
+  .detail-content { column-gap: var(--space-1); }
+}
+@media (pointer: coarse) { .keys { display: none; } }
+
+[data-announcer], .alert.visually-hidden { inset: 0; margin: 0; padding: 0; }
