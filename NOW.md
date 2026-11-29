@@ -29,6 +29,22 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29: DCK-020 (sol-b) merged at 0f7e3c7 after one rework round on orchestrator review.
+  - P1-1: LiveSource stalled forever on any event the reducer declined. Fix: a separate fetch cursor from `nextAfter`; the reducer's diagnostics are kept; invalid events are skipped and counted.
+  - P1-2: any non-connected state replaced every view. Fix: "Connecting…" first, then "Relay not connected" only before the first data. After that, an alert band appears and the views stay.
+  - Scope check PASS (40 paths); `ng build` and `ng build -c demo` PASS.
+  - Live browser check by the orchestrator, against Relay main c1cc561 `run-live.ps1`, with a synthetic bearer through the proxy:
+    - Relay down: "Relay not connected", a recorded-runs link, no KPIs. PASS.
+    - Relay up: Live · connected, 2 machines, "Live relay · simulated work", tasks flowing (5 done, 1 leased within about 30 s). PASS.
+    - shelf-mini simulator killed: Offline with "Heartbeat timed out" after about 40 s, and new leases stopped. PASS.
+    - Light and dark themes. PASS.
+    - `?scenario=recovery#/overview?at=50` rewrites to `?replay=recovery`, keeping the route and `at`. PASS.
+  - Nits handed to DCK-021, the dock that replaces the pill:
+    - the pill shows a lowercase state word, and reads "lagging" when the relay was never connected
+    - completed tasks show "75 of 100" progress, because the simulator's last progress report is 75 (a Relay simulator nit, not Deck)
+  - The no-devices state is not exercised: run-live enrolls both controllers at start. Specs cover it.
+  - Reversible.
+
 - 2026-11-29 (owner ask, relayed by the planning session): `<app-replay-controls>` becomes an unobtrusive floating widget, with Impeccable deciding the UI. The work is a new brief, DCK-021, which depends on DCK-020.
   - Rejected: folding it into DCK-020. sol-b is already editing replay-controls.ts and route-strip.ts, and widening a running brief is scope creep.
   - The Impeccable decision pass ran on main 9fe81f5. It was degraded single-context, because the owner's no-Claude-subagents rule rules out the dual-agent method for a decision pass. Evidence: detector, 0 primary findings and 1 known `rgb(0,0,0)` false positive. Browser measurements: the sticky masthead is 184 of 844 px at 390, and the band plus the bar take about 125 px on desktop.
