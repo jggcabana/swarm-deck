@@ -145,6 +145,14 @@ export class ReplaySource implements EventTransport {
     this.link.set('closed');
     this.observers.clear();
   }
+  /** Drawing only: never folds, publishes events or changes the authoritative cursor. */
+  drawingPosition(): { cursor: number; time: number } {
+    const cursor = this.cursor(), delay = this.nextDelay();
+    const spent = this.mode() === 'playing' ? Math.max(0, this.clock.now() - this.scheduledAt) * this.rate() : 0;
+    const fraction = delay > 0 ? Math.min(1, Math.max(0, 1 - (this.remaining - spent) / delay)) : 0;
+    const time = Date.parse(this.scenario.events[Math.max(0, cursor - 1)].timestamp);
+    return { cursor: Math.min(this.total, cursor + fraction), time: time + fraction * delay };
+  }
   private nextDelay(): number {
     const cursor = this.cursor();
     if (cursor === 0 || cursor === this.total) return 0;

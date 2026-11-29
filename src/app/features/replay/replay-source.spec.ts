@@ -171,6 +171,29 @@ describe('static synthetic scenario', () => {
 });
 
 describe('deterministic replay transport', () => {
+  it('draws between event positions without folding, freezes on pause and preserves speed-adjusted progress', () => {
+    const clock = new FakeClock(), source = new ReplaySource(timingScenario(), clock);
+    const received: number[] = [];
+    source.subscribe(0, { next: event => received.push(event.sequence), reset: () => undefined });
+    source.play(); clock.advance(0);
+    const state = source.projection();
+    clock.advance(250);
+    for (let i = 0; i < 20; i++) expect(source.drawingPosition().cursor).toBe(3.25);
+    expect(source.projection()).toBe(state);
+    expect(received).toEqual([1, 2, 3]);
+    source.pause();
+    const frozen = source.drawingPosition();
+    clock.advance(1000);
+    expect(source.drawingPosition()).toEqual(frozen);
+    source.setSpeed(2); source.play(); clock.advance(125);
+    expect(source.drawingPosition().cursor).toBe(3.5);
+    expect(source.cursor()).toBe(3);
+    clock.advance(250);
+    expect(received).toEqual([1, 2, 3, 4, 5, 6]);
+    expect(source.cursor()).toBe(6);
+    source.close();
+  });
+
   it('shares the immutable reducer projection between reads without cloning each update', () => {
     const source = new ReplaySource(scenario());
     source.step();

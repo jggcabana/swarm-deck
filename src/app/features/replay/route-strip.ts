@@ -53,7 +53,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
       <div class="line" #line>
         <div class="track" role="slider" tabindex="0" aria-label="Replay position" aria-valuemin="0"
           [attr.aria-valuemax]="source().total" [attr.aria-valuenow]="source().cursor()" [attr.aria-valuetext]="valueText()"
-          [attr.aria-disabled]="closed() || null" (keydown)="key($event)" (pointerdown)="press($event)" (pointermove)="drag($event)" (pointercancel)="cancelDrag()" (lostpointercapture)="cancelDrag()">
+          [attr.aria-disabled]="closed() || null" (keydown)="key($event)" (pointerdown)="press($event)" (pointermove)="drag($event)" (pointerup)="finishDrag()" (pointercancel)="cancelDrag()" (lostpointercapture)="cancelDrag()">
           <span class="rule"></span><span class="run" [style.transform]="'scaleX(' + ratio() + ')'"></span>
           <span class="cursor" [style.left.%]="ratio() * 100"></span>
         </div>
@@ -102,11 +102,10 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
     .track { position: absolute; inset: 0; cursor: pointer; touch-action: none; border-radius: var(--radius-control); }
     .track[aria-disabled=true] { cursor: default; }
     .rule, .run { position: absolute; inset-inline: 0; top: 50%; block-size: 2px; margin-block-start: -1px; background: var(--edge); }
-    .run { block-size: 4px; margin-block-start: -2px; background: var(--ink); transform-origin: left center;
-      transition: transform var(--duration-fast) var(--ease-out); }
+    .run { block-size: 4px; margin-block-start: -2px; background: var(--ink); transform-origin: left center; }
     /* Placed by left, not by translating a full-width box, so nothing in the strip reaches past the line. */
     .cursor { position: absolute; inset-block: 2px; inline-size: 4px; margin-inline-start: -2px; border-radius: var(--radius-round);
-      background: var(--ink); transition: left var(--duration-fast) var(--ease-out); }
+      background: var(--ink); }
     /* The stops layer passes pointers through to the slider; every control inside it, the lists included, takes them back. */
     .stops { position: absolute; inset: 0; z-index: 1; margin: 0; padding: 0; list-style: none; pointer-events: none; }
     .stops > li { position: absolute; top: 50%; translate: -50% -50%; }
@@ -145,6 +144,7 @@ const STEPS: Readonly<Record<string, number>> = { ArrowRight: 1, ArrowUp: 1, Arr
 export class RouteStrip {
   readonly band = input(false);
   readonly source = input.required<ReplaySource>();
+  readonly drawingCursor = input<number | null>(null);
   readonly incidents = input.required<readonly Incident[]>();
   /** A stop or list row moved to this incident. Slider moves are not re-emitted: assistive tech reads the slider's value text. */
   readonly jumped = output<Incident>();
@@ -161,7 +161,8 @@ export class RouteStrip {
     return { ...stop, passed, aria: passed === 'some' ? `${stop.label}, ${done} of ${stop.items.length} passed` : stop.label };
   }));
   protected readonly closed = computed(() => this.source().connection() === 'closed');
-  protected readonly ratio = computed(() => this.source().cursor() / this.source().total);
+  private readonly preview = signal<number | null>(null);
+  protected readonly ratio = computed(() => (this.preview() ?? this.drawingCursor() ?? this.source().cursor()) / this.source().total);
   protected readonly valueText = linkedSignal({
     source: () => {
       const source = this.source();
@@ -213,15 +214,16 @@ export class RouteStrip {
     this.move(Math.min(source.total, Math.max(0, target)));
   }
   protected press(event: PointerEvent): void {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || this.closed()) return;
+    this.cancelDrag();
     (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
-    this.pending = null;
     this.point(event.currentTarget as HTMLElement, event.clientX);
   }
   /** Pointer moves can outrun the display; only the last position in each frame seeks. */
   protected drag(event: PointerEvent): void {
     const track = event.currentTarget as HTMLElement;
     if (event.buttons !== 1 || !track.hasPointerCapture?.(event.pointerId)) return;
+    this.preview.set(this.pointerCursor(track, event.clientX));
     this.pending = { track, x: event.clientX };
     if (typeof requestAnimationFrame === 'undefined') { this.flush(); return; }
     this.frame ??= requestAnimationFrame(() => { this.frame = null; this.flush(); });
@@ -231,7 +233,9 @@ export class RouteStrip {
     if (this.frame !== null) cancelAnimationFrame(this.frame);
     this.frame = null;
     this.pending = null;
+    this.preview.set(null);
   }
+  protected finishDrag(): void { this.flush(); this.cancelDrag(); }
   private flush(): void {
     const pending = this.pending;
     this.pending = null;
@@ -243,8 +247,12 @@ export class RouteStrip {
     this.jumped.emit(incident);
   }
   private point(track: HTMLElement, x: number): void {
+    const cursor = this.pointerCursor(track, x);
+    if (cursor !== null) { this.preview.set(cursor); this.move(Math.round(cursor)); }
+  }
+  private pointerCursor(track: HTMLElement, x: number): number | null {
     const box = track.getBoundingClientRect();
-    if (box.width > 0) this.move(Math.round(Math.min(1, Math.max(0, (x - box.left) / box.width)) * this.source().total));
+    return box.width > 0 ? Math.min(1, Math.max(0, (x - box.left) / box.width)) * this.source().total : null;
   }
   private move(cursor: number): void {
     if (!this.closed() && cursor !== this.source().cursor()) this.source().seek(cursor);
