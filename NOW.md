@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-29   by: orchestrator
-assignment: none (DCK-019 shipped)
+assignment: DCK-020
 branch: main (pushed at 7c40db8; hosted CI, gitleaks and commit-identity green)
 state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-fix 26) with every heuristic at 3; audit 17/20 (pre-fix 13); detector 0 primary. Neither gate has a P0 or P1. Specs 426/426; build, smoke, mirror and diff check pass.
 
@@ -10,6 +10,7 @@ state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-f
 
 ## Next (in order)
 
+0. DCK-020: live-first Deck and the replay demo build (ADR 0003). It depends on Relay REL-024's `demo/run-live.ps1` for the browser check.
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
 2. DCK-019 follow-ups (P3):
    - D1: on phones the incident caption stays in the sticky masthead (184 of 844 px).
@@ -26,6 +27,23 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-29 (owner, in a back-and-forth planning session): Deck is a live monitor first; see ADR 0003.
+  - Chosen:
+    - Live is the default at `/`, through LiveSource polling the relay's `/events` every 1 s via the `ng serve` proxy (`/relay/*`, which adds the operator bearer from an env var; localhost only).
+    - Replay is opt-in with `?replay=`; old `?scenario=` links redirect.
+    - `ng build -c demo` is replay-only for Pages, with live compiled out.
+    - Honest states: no silent fallback, "Relay not connected" and "No devices registered yet", no green KPIs, a Live pill, the "simulated work" label.
+    - A wall clock drives the stale, offline and stall selectors in live mode.
+  - Rejected:
+    - `?scenario=live`.
+    - A route restructure or a landing hub. The owner proposed one and then walked it back after an adversarial review.
+    - SSE or websocket.
+    - A hosted relay (hard gate).
+    - An enrollment UI in Deck.
+  - Brief: DCK-020. Relay counterpart: REL-024.
+  - The demo is host-only, with two local simulators. The second-laptop LAN check is the owner's last activity, not part of the demo.
+  - Reversible.
 
 - 2026-11-29 (owner: test and fix on the sol workers, no Claude subagents):
   - sol-b ran T-019B on main, read-only: ng build, smoke (fleet 146, recovery 97, synthetic 105), sync-skills -Check and diff check all pass.
