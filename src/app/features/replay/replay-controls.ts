@@ -101,20 +101,28 @@ export class ReplayControls {
       preference?.removeEventListener?.('change', motion);
       document.removeEventListener('visibilitychange', visibility);
     });
+    const animating = computed(() => {
+      const source = this.source();
+      return !reduced() && visible() && source.playback() === 'playing' && source.connection() !== 'closed';
+    });
+    // Rebase after every authoritative seek, event or speed change; outside playback the cursor is authoritative.
+    effect(() => {
+      const source = this.source(), on = animating();
+      source.projection(); source.speed();
+      untracked(() => this.drawing.set(on ? source.drawingPosition() : null));
+    });
+    // The frame loop tracks only whether it should run, so per-event re-renders never cancel it.
     effect(onCleanup => {
-      const source = this.source(), mode = source.playback();
-      source.projection(); source.speed(); // Rebase after every authoritative seek, event or speed change.
-      const animate = !reduced() && visible();
-      untracked(() => this.drawing.set(animate ? source.drawingPosition() : null));
-      if (!animate || mode !== 'playing' || source.connection() === 'closed' || typeof requestAnimationFrame === 'undefined') return;
-      let frame: number;
+      const source = this.source();
+      if (!animating() || typeof requestAnimationFrame === 'undefined') return;
+      let frame = 0, running = true;
       const draw = () => {
-        if (document.hidden || preference?.matches || source.playback() !== 'playing' || source.connection() === 'closed') return;
+        if (!running) return;
         this.drawing.set(source.drawingPosition());
         frame = requestAnimationFrame(draw);
       };
       frame = requestAnimationFrame(draw);
-      onCleanup(() => cancelAnimationFrame(frame));
+      onCleanup(() => { running = false; cancelAnimationFrame(frame); });
     });
     let previous: string | undefined;
     effect(() => {
