@@ -35,6 +35,14 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29 (evening): dashboard polish shipped to main. DCK-026 (sol-a, fcdabfa): no `#scenario` picker in the live DOM, mode-aware skip link and menu aria-controls, and `app.boundary.spec.ts` pinning replay-only selectors. DCK-024 (sol-a, 19164e1): fluid replay cursor and drag previews. DCK-023 (sol-b, 584de75): heartbeat marks, arrival flashes and LIVE_FRESHNESS 90 s. DCK-025 (sol-b, e45642f): Overview topology (stretch, kept).
+  - Orchestrator review fixes: DCK-024 pressed-track pause removed (unasked behaviour change); the DCK-024 drag spec ran Angular's zoneless rAF callback instead of the drag's (it now runs every queued frame); DCK-023 tokens for rows hidden by a filter flashed when revealed (tokens now expire after the 800 ms arrival window, ba2fb3f); the DCK-024 frame loop re-ran per event (it now tracks only whether to run).
+  - Kept the live dock's "Recorded runs" link: a full navigation to `?replay=`, so a page is always wholly live or wholly replay (ADR 0003 line).
+  - Verification: npm test 507/507; ng build and -c demo PASS; smoke PASS; detector 0 primary (3 advisories); mirror PASS; diff check PASS. Browser, live against run-live -LocalAgent with a throwaway synthetic bearer: no picker, LIVE plate, one heartbeat gives one sweep (Fleet and dock pill), a new event row flashes, initial load and filter reveal do not, 390/768/1440 with no horizontal scroll, both themes. Replay: picker present with Live plus recordings; frame-by-frame cursor positions fall between events.
+  - Not verified: visual smoothness at full frame rate (the browser pane was hidden, so rAF ran at about 2.5 fps; positions were correct per frame); reduced motion in the browser (specs only).
+  - P3 follow-ups: with one machine, the topology leaves empty space below the relay; topology nodes have duplicate tab stops (SVG and list).
+  - Reversible.
+
 - 2026-11-29 (evening, dashboard polish): heartbeat volume is Option A tonight, Option C (relay coalescing) as a later brief. Relay REL-027: the agent beats every 30 s and run-live's offline window is 90 s. Deck: live freshness 90 s (LIVE_FRESHNESS); replay keeps 30 s so the recordings read the same.
   - Rejected B (stop journaling heartbeats): it breaks event-only derivation and the v0.1 contract. C deferred: a contract note and concurrency-sensitive code before going public.
   - The UI motion keys on heartbeat freshness and timestamps, never on pulse counts or timers, so C later changes only the relay.
