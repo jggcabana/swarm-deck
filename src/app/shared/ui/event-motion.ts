@@ -17,6 +17,9 @@ export class EventMotion {
     this.frame.set({ ...previous, sequence: event.sequence, arrival, heartbeats, lastBeat: beat ?? previous.lastBeat });
   }
 }
+/** An arrival token only flashes within the arrival fade (--duration-arrival); a row revealed later by a filter is not new. */
+export const ARRIVAL_WINDOW_MS = 800;
+export const arrivalNow = (): number => globalThis.performance?.now() ?? Date.now();
 /** Compare rendered keys, not filtered/windowed DOM creation. A clock tick/filter/seek cannot invent an arrival. */
 export function arrivalKeys(keys: () => readonly string[], frame: () => MotionFrame) {
   const tracked = linkedSignal({
@@ -28,7 +31,7 @@ export function arrivalKeys(keys: () => readonly string[], frame: () => MotionFr
       const tokens = new Map([...previous.value].filter(([key]) => visible.has(key)));
       if (current.frame.sequence !== previous.source.frame.sequence) {
         const before = new Set(previous.source.keys);
-        for (const key of current.keys) if (!before.has(key)) tokens.set(key, {});
+        for (const key of current.keys) if (!before.has(key)) tokens.set(key, { at: arrivalNow() });
       }
       return tokens;
     },
