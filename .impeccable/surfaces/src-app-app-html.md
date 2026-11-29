@@ -99,3 +99,15 @@ Decision: the replay bar leaves the masthead and becomes the **service dock**, m
 - Offline only: no CDN fonts, icons or requests. The only icons are inline SVG (play, pause, step, reset, menu, chevron), never glyphs or emoji.
 - Live-only controls (pause, drain and resume a controller; message; ack) are specified on Fleet and Inbox but are not rendered while replaying.
 - The direction contract never enters source or the DOM.
+
+## First-run tour (decision 2026-11-29, orchestrator, Impeccable onboard playbook)
+
+Owner ask: a first-time tutorial in the familiar coach-mark form: spotlight one element, dim the rest, anchored tooltip. Impeccable's onboard playbook already names this pattern (guided tour: spotlight, 3 to 7 steps, skippable, replayable, interactive over passive, never a separate tutorial mode).
+
+- Two tours, one per mode, never mixed. Replay tour "Reading the board" (6 steps) and live tour "Watching your fleet" (5 steps). Each is keyed and remembered separately (`swarmdeck.tour.v1.replay`, `swarmdeck.tour.v1.live`, guarded localStorage), so seeing the replay tour on Pages never suppresses the live one.
+- The tour card is band material: a small black sign plate (band background, band ink, 3px radius, the single overlay shadow), like a station information sign. Step counter "2 of 6" in tabular figures, a one-line title, at most two sentences, then Back, Next (Done on the last step) and "Skip tour". No illustration, emoji, eyebrow or progress dots.
+- Spotlight: one fixed-position rectangle around the target (space-2 padding, control radius), with a dimming scrim drawn as its outer shadow. The page stays live underneath: the scrim does not swallow clicks on the spotlit element, so "Press Play" can be done for real. No blur or glass.
+- Placement: anchored below, above or beside the target, whichever fits; flipped and clamped to the viewport. Below 768 px the card docks as a full-width plate above the service dock instead of anchoring.
+- Motion: the spotlight moves between targets with the existing 200 ms duration and ease-out; reduced motion jumps. No entrance flourish.
+- Honest targets: a step whose target is absent (empty live fleet, relay not connected) is skipped. The live tour never fabricates a device, a heartbeat or an event to point at.
+- Entry: auto-start once per mode on a first visit, after the source's first data or honest state; a "Tour" trigger in the band next to Glossary replays it.

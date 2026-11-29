@@ -6,6 +6,7 @@ import { DeckState, scenarioHref } from './app.state';
 import { ServiceDock } from './features/replay/service-dock';
 import { Icon } from './shared/ui/icon';
 import { Glossary } from './shared/ui/glossary';
+import { Tour } from './shared/ui/tour';
 
 type Count = 'fleet' | 'tasks' | 'inbox';
 /** An alert count asks for the operator and hides at zero; an inventory count is plain context. */
@@ -13,7 +14,7 @@ interface RailItem { path: string; label: string; count?: Count; unit?: readonly
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ServiceDock, Icon, Glossary],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ServiceDock, Icon, Glossary, Tour],
   providers: [DeckState],
   styleUrls: ['./app.css', './app.band.css'],
   templateUrl: './app.html',
@@ -21,6 +22,11 @@ interface RailItem { path: string; label: string; count?: Count; unit?: readonly
 export class App {
   readonly deck = inject(DeckState);
   readonly menuOpen = signal(false);
+  readonly tourReady = computed(() => {
+    const live = this.deck.live();
+    return !!this.deck.source() && (!live || live.lastSuccess() !== null ||
+      (!!this.deck.honestState() && this.deck.honestState() !== 'Connecting to relay…'));
+  });
   /** The scenario picked in the select; nothing loads until Load is pressed (no change of context on input). */
   readonly choice = signal(this.deck.selection);
   readonly rail: readonly RailItem[] = [

@@ -159,6 +159,14 @@ A short teaching sentence explains what will appear and offers the relevant next
 ### Glossary
 A band trigger opens the existing labelled native dialog with Relay terms, Close/Escape, heading focus and focus return. Its keyboard events stay inside the dialog. It explains simulation versus recording without claiming recorded workers are real.
 
+### First-run tour
+
+Tour sits beside Glossary in the band and remains visible when the narrow menu is closed. It starts once per mode after a loaded source or a settled live honest state, waits for Glossary to close, and remembers Done or Skip in separate guarded viewer-storage keys. The six-step Reading the board tour explains the labelled recording; the five-step Watching your fleet tour uses only live targets and copy. Missing or hidden targets are skipped without adding data or opening a menu.
+
+A fixed rectangle surrounds the target with space-2 clearance and the control radius. Its outer shadow mixes the existing band colour with transparency for the scrim; four transparent shields intercept outside clicks while the target remains usable. The non-modal sign plate uses band material, the overlay shadow, a small pointer, short title and body, tabular step counter, Back, Next/Done and Skip tour. Desktop placement flips above or beside the target and clamps to the viewport. Below 768 px the full-width inset plate sits above the measured service dock, with internal scrolling when needed.
+
+Each step scrolls its target into view and focuses the labelled, described dialog. Tab stays within its controls; Escape and Skip return focus to the opener or Tour button. A polite region announces each step. Resize and scroll positioning coalesces in one animation frame; the spotlight uses the existing duration and ease-out tokens, and reduced motion removes its transition. No palette token, dependency or separate tutorial mode was added.
+
 ### Controls and navigation
 Buttons, fields and filter chips share the control radius, ink focus ring and state transitions. Hover strengthens the boundary; selection reverses ink and panel. Disabled controls lose active contrast. Message selection populates detail by default, and Events filters disclose on narrow screens.
 

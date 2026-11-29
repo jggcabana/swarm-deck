@@ -3,7 +3,7 @@
   <p data-orientation>This run replays a fleet leasing tasks to agents. Press Play to see work move and disruptions appear.</p>
 }
 <div class="board">
-  <section aria-labelledby="attention-heading" class="attention">
+  <section aria-labelledby="attention-heading" class="attention" data-tour="attention">
     <h3 id="attention-heading">Needs attention</h3>
     @if (attention().length) {
       <p data-health="attention">{{ attention().length }} {{ attention().length === 1 ? 'item needs' : 'items need' }} attention as of #{{ state().lastSequence }}</p>
@@ -28,7 +28,7 @@
         : 'New disruptions and requests will appear here with a link and the event where they began.'" />
     }
   </section>
-  <section aria-labelledby="lines-heading">
+  <section aria-labelledby="lines-heading" data-tour="lines">
     <h3 id="lines-heading">Line status</h3>
     <p data-kpi="machines">{{ kpis().machines.online }} of {{ totalMachines() }} machines online</p>
     @if (lineSummary().total) {

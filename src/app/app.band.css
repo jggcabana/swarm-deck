@@ -18,6 +18,10 @@
   margin: 0 0 0 auto; color: var(--band-ink-2); font-size: var(--text-sm); }
 .plate strong { color: var(--band-ink); font-weight: var(--weight-bold); letter-spacing: 0.06em; }
 .menu { display: none; }
+.tour-trigger { min-block-size: 2rem; padding: 0 var(--space-2); border: 1px solid var(--band-ink-2);
+  border-radius: var(--radius-control); color: var(--band-ink); background: var(--band); font: inherit; cursor: pointer; }
+.tour-trigger:hover { border-color: var(--band-ink); }
+.tour-trigger:disabled { color: var(--band-ink-2); cursor: default; }
 .alert-mark { inline-size: 0.4375rem; block-size: 0.4375rem; background: var(--band-ink); rotate: 45deg; }
 
 /* The dark band is near the dark ground, so it takes a visible control edge instead of a matching one. */

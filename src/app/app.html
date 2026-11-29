@@ -19,6 +19,7 @@
       </form>
     }
     <app-glossary [live]="!!deck.live()" />
+    <button type="button" class="tour-trigger" data-tour-trigger [disabled]="!tourReady()" (click)="tour.start()">Tour</button>
     <p class="plate" data-mode-plate><strong>{{ deck.live() ? 'LIVE' : 'SIMULATION / REPLAY' }}</strong><span><span class="visually-hidden">, </span>{{ provenance() }}</span></p>
   </header>
 </div>
@@ -67,3 +68,4 @@
 </main>
 
 <app-service-dock />
+<app-tour #tour [live]="!!deck.live()" [ready]="tourReady()" />

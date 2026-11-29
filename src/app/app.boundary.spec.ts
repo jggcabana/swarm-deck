@@ -8,6 +8,7 @@ import { DECK_BUILD } from './app.state';
 import { environment as liveBuild } from '../environments/environment';
 import { environment as demoBuild } from '../environments/environment.demo';
 import { DOCK_CHOICE } from './features/replay/service-dock';
+import { LIVE_TOUR, REPLAY_TOUR, tourSteps, TOUR_KEYS } from './shared/ui/tour-steps';
 
 // These must be removed structurally in live, including when its narrow menu is open.
 const REPLAY_ONLY = ['#scenario', '#scenario-pick', 'label[for=scenario-pick]', '#scenario button[type=submit]',
@@ -19,10 +20,22 @@ const SHELLS = [
 ];
 
 describe('Live and replay shell boundary', () => {
-  afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); localStorage.removeItem(DOCK_CHOICE); });
+  afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); localStorage.removeItem(DOCK_CHOICE);
+    localStorage.removeItem(TOUR_KEYS.live); localStorage.removeItem(TOUR_KEYS.replay); });
+
+  it('keeps live tour copy and targets outside the replay boundary', () => {
+    expect(tourSteps('live')).toBe(LIVE_TOUR); expect(tourSteps('replay')).toBe(REPLAY_TOUR);
+    expect(LIVE_TOUR).toHaveLength(5); expect(REPLAY_TOUR).toHaveLength(6);
+    for (const step of LIVE_TOUR) {
+      expect(step.title + ' ' + step.body).not.toMatch(/replay|record|simulat|scenario|play/i);
+      for (const selector of REPLAY_ONLY) expect(step.target).not.toContain(selector);
+    }
+    expect(REPLAY_TOUR[0].body).toMatch(/recorded.*simulated/);
+  });
 
   it.each(SHELLS)('renders only the controls for $name with closed and open menus', async ({ build, replay, startUrl }) => {
     localStorage.removeItem(DOCK_CHOICE);
+    localStorage.setItem(TOUR_KEYS.live, 'done'); localStorage.setItem(TOUR_KEYS.replay, 'done');
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(replay
       ? readFileSync('public/demo/fleet.json', 'utf8') : JSON.stringify({ streamId: 'live-empty', events: [], nextAfter: 0 })));
     TestBed.configureTestingModule({ providers: [...deckRouting, { provide: DECK_BUILD, useValue: build },
@@ -45,6 +58,13 @@ describe('Live and replay shell boundary', () => {
       }
     }
     const band = host.querySelector('.band')!;
+    expect(band.querySelector('[data-tour-trigger]')?.textContent).toBe('Tour');
+    if (!replay) for (const step of LIVE_TOUR) {
+      const target = host.querySelector(step.target);
+      if (target) for (const selector of REPLAY_ONLY) {
+        expect(target.matches(selector) || target.closest(selector) !== null).toBe(false);
+      }
+    }
     if (replay) {
       const ids = [...host.querySelectorAll<HTMLOptionElement>('#scenario-pick option')].map(option => option.value);
       expect(ids).toEqual(build.live ? ['live', 'fleet', 'recovery', 'synthetic'] : ['fleet', 'recovery', 'synthetic']);
