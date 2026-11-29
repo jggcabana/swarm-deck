@@ -7,6 +7,7 @@ import { environment as demoBuild } from '../environments/environment.demo';
 import { App } from './app';
 import { deckRouting } from './app.config';
 import { DECK_BUILD, DeckState, parseAt, scenarioHref } from './app.state';
+import { TOUR_KEYS } from './shared/ui/tour-steps';
 import { DOCK_CHOICE } from './features/replay/service-dock';
 import { DECK_FRESHNESS } from './shared/ui/view-config';
 
@@ -33,6 +34,8 @@ async function shell(url = '/overview') {
 describe('SwarmDeck shell', () => {
   beforeEach(() => {
     localStorage.removeItem(DOCK_CHOICE);
+    // Shell specs exercise focus and keys; the first-run tour has its own spec (tour.spec.ts).
+    for (const key of Object.values(TOUR_KEYS)) localStorage.setItem(key, 'done');
     file = 'scenario.json';
     vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(readFileSync(`public/demo/${file}`, 'utf8')));
     TestBed.configureTestingModule({ providers: [...deckRouting, { provide: DECK_BUILD, useValue: demoBuild }] });

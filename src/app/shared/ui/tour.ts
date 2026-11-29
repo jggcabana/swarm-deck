@@ -65,10 +65,12 @@ export class Tour {
   private get window() { return this.document.defaultView!; }
   private target(step: TourStep): HTMLElement | null {
     const target = this.root.querySelector<HTMLElement>(step.target);
-    if (!target || target.closest('[inert]')) return null;
-    for (let element: HTMLElement | null = target; element; element = element.parentElement) {
-      const style = this.window.getComputedStyle(element);
-      if (style.display === 'none' || style.visibility === 'hidden') return null;
+    if (!target || target.closest('[inert],[hidden]')) return null;
+    // The target and its parent cover the shell's hiding patterns (the narrow-layout picker, a closed menu)
+    // without a computed-style walk to the root on every DOM change.
+    for (const element of [target, target.parentElement]) {
+      const style = element && this.window.getComputedStyle(element);
+      if (style && (style.display === 'none' || style.visibility === 'hidden')) return null;
     }
     return target;
   }
@@ -92,6 +94,8 @@ export class Tour {
   }
   private readonly queue = () => {
     if (!this.mounted || this.frame !== null) return;
+    // Idle once this mode's tour has been offered: DOM changes cost nothing until the trigger starts it again.
+    if (!this.current() && this.attempted.has(this.live() ? 'live' : 'replay')) return;
     this.frame = this.window.requestAnimationFrame(() => { this.frame = null; this.refresh(); });
   };
   private refresh() {
@@ -144,9 +148,11 @@ export class Tour {
   }
   private readonly key = (event: KeyboardEvent) => {
     if (!this.current() || this.root.querySelector('dialog[open]')) return;
+    // Non-modal: keys pressed elsewhere (an open menu, the spotlit control) keep their own meaning.
+    const card = this.host.querySelector<HTMLElement>('.coach');
+    if (!card?.contains(this.document.activeElement)) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); this.finish(); }
     if (event.key !== 'Tab') return;
-    const card = this.host.querySelector<HTMLElement>('.coach');
     const controls = [...card?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []];
     const index = controls.indexOf(this.document.activeElement as HTMLButtonElement);
     event.preventDefault(); event.stopImmediatePropagation();
