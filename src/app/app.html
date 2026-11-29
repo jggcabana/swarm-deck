@@ -1,21 +1,23 @@
 <a class="skip" href="#main" (click)="skip($event)">Skip to content</a>
-<a class="skip dock-skip" href="#service-dock" (click)="skipDock($event)">Skip to replay controls</a>
+<a class="skip dock-skip" href="#service-dock" (click)="skipDock($event)">{{ deck.live() ? 'Skip to live connection' : 'Skip to replay controls' }}</a>
 <div class="masthead" [attr.data-open]="menuOpen()" (keydown.escape)="closeMenu()">
   <header class="band">
-    <button type="button" class="menu" #menuButton aria-controls="rail scenario" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
+    <button type="button" class="menu" #menuButton [attr.aria-controls]="deck.live() ? 'rail' : 'rail scenario'" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
       <app-icon name="menu" /><span class="visually-hidden">Menu, current view </span><span data-view>{{ view() }}</span>
       @if (alerting()) { <span class="alert-mark" data-alert-mark></span><span class="visually-hidden">, needs attention</span> }
     </button>
     <h1 class="wordmark">SwarmDeck</h1>
-    <form id="scenario" class="scenario" (submit)="load($event)">
-      <label for="scenario-pick">Recorded runs</label>
-      <select id="scenario-pick" #pick (change)="choice.set(pick.value)">
-        @for (entry of deck.scenarios; track entry.id) {
-          <option [value]="entry.id" [selected]="entry.id === choice()">{{ entry.name }}</option>
-        }
-      </select>
-      <button type="submit" class="load" [disabled]="choice() === deck.selection">Load</button>
-    </form>
+    @if (!deck.live()) {
+      <form id="scenario" class="scenario" (submit)="load($event)">
+        <label for="scenario-pick">Recorded runs</label>
+        <select id="scenario-pick" #pick (change)="choice.set(pick.value)">
+          @for (entry of deck.scenarios; track entry.id) {
+            <option [value]="entry.id" [selected]="entry.id === choice()">{{ entry.name }}</option>
+          }
+        </select>
+        <button type="submit" class="load" [disabled]="choice() === deck.selection">Load</button>
+      </form>
+    }
     <app-glossary [live]="!!deck.live()" />
     <p class="plate" data-mode-plate><strong>{{ deck.live() ? 'LIVE' : 'SIMULATION / REPLAY' }}</strong><span><span class="visually-hidden">, </span>{{ provenance() }}</span></p>
   </header>

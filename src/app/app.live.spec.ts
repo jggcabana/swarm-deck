@@ -69,6 +69,10 @@ describe('Live-first shell', () => {
     expect(host.textContent).toContain('Relay not connected');
     expect(host.textContent).toContain('pwsh ./demo/run-live.ps1');
     expect(host.querySelector('a[href*="replay=fleet"]')).not.toBeNull();
+    const recorded = host.querySelector<HTMLAnchorElement>('main a[href*="replay=fleet"]')!;
+    expect(recorded.textContent).toBe('Open recorded runs');
+    expect(recorded.getAttribute('href')).toContain('?replay=fleet#');
+    expect(host.querySelector('#scenario, #scenario-pick')).toBeNull();
     expect(host.querySelector('app-replay-controls, [data-kpi], [data-health=clear]')).toBeNull();
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith('relay/events?'))).toBe(true);
   });
