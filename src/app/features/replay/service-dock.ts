@@ -1,6 +1,7 @@
 import { afterNextRender, Component, computed, DestroyRef, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { DeckState, scenarioHref } from '../../app.state';
 import { PlatformLocation } from '@angular/common';
+import { HeartbeatMark } from '../../shared/ui/heartbeat-mark';
 import { Icon } from '../../shared/ui/icon';
 import { STATUS_MARKS } from '../../shared/ui/status-label';
 import { ReplayControls } from './replay-controls';
@@ -12,7 +13,7 @@ function storedExpanded(): boolean {
 
 /** One persistent surface for the replay transport or the live connection. No transport state is owned here. */
 @Component({
-  selector: 'app-service-dock', imports: [ReplayControls, Icon],
+  selector: 'app-service-dock', imports: [HeartbeatMark, ReplayControls, Icon],
   host: { id: 'service-dock', role: 'region', tabindex: '-1', '[attr.aria-label]': 'deck.live() ? "Live connection" : "Replay controls"',
     '[attr.data-expanded]': 'expanded()', '(keydown.escape)': 'escape($event)' },
   template: `
@@ -25,7 +26,10 @@ function storedExpanded(): boolean {
       } @else if (deck.live(); as live) {
         <div class="live-pill" aria-label="Live relay status" tabindex="0" [attr.data-state]="live.connection()">
           <strong><svg viewBox="0 0 10 10" aria-hidden="true" [attr.data-tone]="status().tone"><path [attr.d]="marks[status().tone]" /></svg>
-            Live · {{ status().word }}</strong><span class="num">{{ lastEventAge() }}</span>
+            Live · {{ status().word }}
+            @if (liveBeat(); as beat) { <app-heartbeat-mark [machine]="beat.machineId" [timestamp]="beat.timestamp"
+              [state]="beat.online ? 'online' : 'offline'" /> }
+          </strong><span class="num">{{ lastEventAge() }}</span>
         </div>
         <div class="details" [attr.inert]="expanded() ? null : ''"><div class="detail-content">
           <p class="num">{{ live.eventCount() }} events@if (live.skippedEvents()) { · {{ live.skippedEvents() }} invalid events skipped }</p>
@@ -46,6 +50,11 @@ function storedExpanded(): boolean {
 export class ServiceDock {
   readonly deck = inject(DeckState);
   readonly expanded = signal(storedExpanded());
+  protected readonly liveBeat = computed(() => {
+    const beat = this.deck.motion?.frame().lastBeat;
+    if (!beat) return null;
+    return { ...beat, online: this.status().word === 'Connected' && this.deck.views().machines.some(machine => machine.id === beat.machineId && machine.status === 'online') };
+  });
   protected readonly marks = STATUS_MARKS;
   private readonly document = inject(DOCUMENT);
   private readonly platform = inject(PlatformLocation);

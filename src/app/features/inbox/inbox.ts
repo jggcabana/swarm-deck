@@ -1,5 +1,7 @@
 import { afterEveryRender, Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ArrivalFlash } from '../../shared/ui/arrival-flash';
+import { arrivalKeys, QUIET_FRAME } from '../../shared/ui/event-motion';
 import { DeckState } from '../../app.state';
 import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
@@ -9,7 +11,7 @@ import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
 
 @Component({
-  selector: 'app-inbox', imports: [EmptyState, Icon, MachineBullet, RouterLink], styleUrl: './inbox.css',
+  selector: 'app-inbox', imports: [ArrivalFlash, EmptyState, Icon, MachineBullet, RouterLink], styleUrl: './inbox.css',
   template: `
     <h2>Inbox</h2>
     <div role="tablist" aria-label="Messages">
@@ -23,7 +25,7 @@ import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
     <div class="layout">
       <div #list id="message-list" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()" tabindex="0" class="messages">
         @for (row of filtered(); track row.message.eventId) {
-          <article [attr.data-message]="row.message.sequence" [class.selected]="selected()?.message.eventId === row.message.eventId">
+          <article [appArrival]="arrivals().get(row.message.eventId)" [attr.data-message]="row.message.sequence" [class.selected]="selected()?.message.eventId === row.message.eventId">
             <div class="meta"><strong [class.warning]="row.type === 'QUESTION' && row.acknowledged === false">{{ row.type }}</strong>
               <span class="people"><app-machine-bullet [name]="row.message.machineId" /><span>{{ row.sender }}</span><app-icon name="chevron" /><span>{{ row.recipient }}</span></span>
               <a class="data event-link" routerLink="/events" [queryParams]="{ at: row.message.sequence }" [attr.aria-label]="'Show event ' + row.message.sequence + ' in Events'">#{{ row.message.sequence }}</a>
@@ -50,6 +52,8 @@ import { InboxTab, inboxTab, selectInbox } from './inbox-selectors';
   `,
 })
 export class Inbox {
+  private readonly motionDeck = inject(DeckState, { optional: true });
+  protected readonly arrivals = arrivalKeys(() => this.rows().filter(row => row.acknowledged === false).map(row => row.message.eventId), () => this.motionDeck?.motion?.frame() ?? QUIET_FRAME);
   readonly projection = input<ProjectionState>(emptyProjection()); readonly origin = input<string | null>(null);
   readonly tab = signal<InboxTab>('All'); readonly follow = signal(true); readonly selection = signal<string | null>(null);
   readonly rows = computed(() => selectInbox(this.projection())); readonly filtered = computed(() => inboxTab(this.rows(), this.tab()));

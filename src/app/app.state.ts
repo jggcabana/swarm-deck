@@ -10,7 +10,8 @@ import { scenarioParam, SCENARIOS, selectScenario } from './core/transports/scen
 import { Incident, incidentTracker, selectIncidents } from './features/replay/incidents';
 import { ReplaySource } from './features/replay/replay-source';
 import { loadScenario } from './features/replay/scenario';
-import { DECK_FRESHNESS } from './shared/ui/view-config';
+import { EventMotion } from './shared/ui/event-motion';
+import { DECK_FRESHNESS, LIVE_FRESHNESS } from './shared/ui/view-config';
 import { selectViews } from './shared/ui/view-selectors';
 
 /**
@@ -49,13 +50,15 @@ export class DeckState {
   readonly source = signal<DeckSource | null>(null);
   readonly incidents = signal<readonly Incident[]>([]);
   readonly error = signal(false);
-  private readonly freshness = inject(DECK_FRESHNESS);
+  private readonly replayFreshness = inject(DECK_FRESHNESS);
+  readonly freshness = computed(() => this.live() ? LIVE_FRESHNESS : this.replayFreshness);
+  readonly motion = new EventMotion();
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   readonly replay = computed(() => { const source = this.source(); return source?.kind === 'replay' ? source : null; });
   readonly live = computed(() => { const source = this.source(); return source?.kind === 'live' ? source : null; });
   readonly now = computed(() => this.live()?.now() ?? (this.source()?.projection().asOf ? Date.parse(this.source()!.projection().asOf!) : 0));
-  readonly views = computed(() => selectViews(this.source()?.projection() ?? emptyProjection(), this.freshness, this.now()));
+  readonly views = computed(() => selectViews(this.source()?.projection() ?? emptyProjection(), this.freshness(), this.now()));
   readonly honestState = computed(() => {
     const source = this.live();
     if (!source) return null;
@@ -91,15 +94,27 @@ export class DeckState {
   constructor() {
     const destroy = inject(DestroyRef);
     destroy.onDestroy(() => this.source()?.close());
+    effect(onCleanup => {
+      const source = this.source();
+      untracked(() => {
+        this.motion.reset();
+        if (!source) return;
+        const unsubscribe = source.subscribe(source.snapshot().watermark, {
+          next: event => this.motion.next(event, source.kind === 'replay' || source.lastSuccess() !== null),
+          reset: () => this.motion.reset(),
+        });
+        onCleanup(unsubscribe);
+      });
+    });
     this.keepScenario();
     if (this.selected === null) {
       this.source.set(this.build.createLive());
       let stream: string | null = null, length = 0;
-      let tracker = incidentTracker(this.freshness);
+      let tracker = incidentTracker(LIVE_FRESHNESS);
       effect(() => {
         const state = this.live()?.projection();
         if (!state) return;
-        if (stream !== state.streamId) { stream = state.streamId; length = 0; tracker = incidentTracker(this.freshness); }
+        if (stream !== state.streamId) { stream = state.streamId; length = 0; tracker = incidentTracker(LIVE_FRESHNESS); }
         const timeline = state.timeline ?? [];
         this.incidents.set(tracker.append(timeline.slice(length), this.now()));
         length = timeline.length;
@@ -109,7 +124,7 @@ export class DeckState {
       const source = new ReplaySource(scenario);
       const at = parseAt(this.router.parseUrl(this.location.path()).queryParamMap.get('at'), source.total);
       if (at !== null) source.seek(at);
-      this.incidents.set(selectIncidents(scenario.events, this.freshness));
+      this.incidents.set(selectIncidents(scenario.events, this.replayFreshness));
       this.source.set(source);
     }).catch(() => { if (!destroy.destroyed) this.error.set(true); });
     effect(() => {

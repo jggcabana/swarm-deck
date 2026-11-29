@@ -37,3 +37,9 @@ These are recorded so they can be audited.
   - the audit has no P0 or P1 findings and scores at least 16/20
   - the critique has no P0 or P1 findings, and every scored heuristic is at least 3
 - Reversible: re-roll with `concept-seed --scope direction --mode operate --from a995b8b795266c85 --reroll 1`, or revert this ADR and the briefs.
+
+## Amendment 2026-11-29: state-report motion
+
+The owner permits motion that reports real state changes: a heartbeat arrived or a new event/attention item arrived. DCK-023 adds a short, single ring sweep (600 ms) keyed to a fresh machine's heartbeat timestamp, and a background-tint arrival fade (800 ms). Durations and the tint are named tokens; existing state/text contrast remains unchanged. This is an exception to the earlier blanket no-pulsing-dots wording, not permission for synthetic activity.
+
+No timer, frame counter, loop, page entrance, source switch or replay seek may manufacture the report. Transport next notifications earn feedback; reset notifications clear it. A stale or Offline machine has no alive mark. Reduced motion suppresses the sweep and fade, preserving the static state and status text. Decorative entrance animation and looping pulses remain prohibited. Live heartbeat freshness is 90 s for three 30 s beats; recorded replay keeps its 30 s threshold and original offline moments.

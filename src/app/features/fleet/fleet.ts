@@ -10,6 +10,7 @@ import { relativeTime, replayOffset, shortId, usagePercent } from '../../shared/
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { ReplayAddress } from '../../shared/ui/replay-address';
+import { HeartbeatMark } from '../../shared/ui/heartbeat-mark';
 import { Meter } from '../../shared/ui/meter';
 import { SlotStrip } from '../../shared/ui/slot-strip';
 import { StatusLabel } from '../../shared/ui/status-label';
@@ -18,7 +19,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
 
 @Component({
   selector: 'app-fleet',
-  imports: [EmptyState, Inspector, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
+  imports: [HeartbeatMark, EmptyState, Inspector, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
   styleUrl: './fleet.css',
   template: `
     <h2>Fleet</h2>
@@ -40,7 +41,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
             <header>
               <app-machine-bullet [name]="machine.name ?? machine.id" />
               <h3 [id]="headingId(machine.id)"><button class="button button-quiet identity" (click)="open($event, address(machine.id))">{{ machine.name ?? machine.id }} @if (machine.name && machine.name !== machine.id) { <span class="data">{{ machine.id }}</span> }</button></h3>
-              <app-status-label [state]="machine.status" />
+              <app-status-label [state]="machine.status" /><app-heartbeat-mark [machine]="machine.id" [timestamp]="machine.lastHeartbeat" [state]="machine.status" />
               <span [class.warning]="machine.status === 'offline'">Last heartbeat {{ age(machine.lastHeartbeat, live() ? now() ?? null : controller().asOf) }}</span>
               <span>CPU {{ percent(machine.resources?.cpuPercent) }} · RAM {{ percent(machine.resources?.ramPercent) }} @if (live() ? simulationOn(machine.id) : machine.resources?.simulated) { <strong class="sim" [attr.data-tone]="live() ? 'error' : null">SIM</strong> }</span>
             </header>

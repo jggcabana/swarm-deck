@@ -1,6 +1,8 @@
 import { Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { ArrivalFlash } from '../../shared/ui/arrival-flash';
+import { arrivalKeys, QUIET_FRAME } from '../../shared/ui/event-motion';
 import { DeckState } from '../../app.state';
 import { RelayEvent } from '../../core/events/event';
 import { ProjectionState } from '../../core/projections/state';
@@ -16,9 +18,11 @@ import { describeStatus, StatusLabel } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
 import { DEFAULT_TASK_QUERY, selectAttempts, selectTaskGroups, selectTaskRows, taskGroup, TaskSort, TaskView } from './tasks-selectors';
 
-@Component({ selector: 'app-tasks', imports: [EmptyState, Inspector, MachineBullet, Meter, ReplayAddress, StatusLabel, ReplayTime],
+@Component({ selector: 'app-tasks', imports: [ArrivalFlash, EmptyState, Inspector, MachineBullet, Meter, ReplayAddress, StatusLabel, ReplayTime],
   templateUrl: './tasks.html', styleUrl: './tasks.css' })
 export class Tasks {
+  private readonly motionDeck = inject(DeckState, { optional: true });
+  protected readonly arrivals = arrivalKeys(() => this.grouped().groups.filter(group => group.name === 'Needs attention').flatMap(group => group.rows.map(row => row.id)), () => this.motionDeck?.motion?.frame() ?? QUIET_FRAME);
   readonly tasks = input.required<DeckViews['tasks']>();
   readonly machines = input<DeckViews['machines']>([]);
   readonly rejections = input<ProjectionState['rejectedResults']>([]);

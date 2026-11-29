@@ -63,6 +63,8 @@ elevation:
 motion:
   fast: "150ms"
   state: "200ms"
+  heartbeat-report: "600ms"
+  event-arrival: "800ms"
   easing: "cubic-bezier(0.16, 1, 0.3, 1)"
   reduced: "0ms"
 components:
@@ -108,7 +110,9 @@ A ResizeObserver measures the dock throughout expansion and collapse. Its height
 
 The system is flat at rest. Panel/ground changes and hairline rules define ordinary sections; Overview and Tasks have no extra page frame. Overlay shadows are reserved for the service dock, popovers, glossary and inspector sheets. Their exact light and dark values are in elevation tokens and the sidecar.
 
-State motion uses the extracted durations and ease-out curve: meter fills scale, and the replay cursor changes left position. Reduced motion sets both durations to zero. There are no page entrance sequences.
+State motion uses the routine durations and ease-out curve: meter fills scale, and the replay cursor changes left position. State-report motion also acknowledges real transport deliveries: a fresh In service machine gets one 600 ms ring sweep when its heartbeat timestamp changes; a new event row or attention item gets one 800 ms tint fade. The dock repeats the heartbeat report for the most recently delivered machine heartbeat. Durations are --duration-heartbeat and --duration-arrival; --arrival-highlight mixes the existing running colour at 12% with the panel, leaving the existing AA text colours untouched.
+
+These reports are event-driven and non-looping. Transport reset/seek and source changes establish a new quiet baseline; initial loading never animates. Item tokens are consumed once so filtering or windowing cannot replay old feedback, and an unrelated clock render cannot cut an earned fade short. The freshness clock can remove a stale/offline mark but cannot trigger a sweep. Live freshness is 90 seconds; replay retains 30 seconds. Reduced motion removes both ring movement and row fades while keeping the static fresh mark and all status words. Decorative entrances, looping pulses, and timer-generated activity remain banned.
 
 ## Shapes
 
