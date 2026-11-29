@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-29   by: orchestrator
-assignment: DCK-020
+assignment: none (DCK-020 and DCK-021 shipped)
 branch: main (pushed at 7c40db8; hosted CI, gitleaks and commit-identity green)
 state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-fix 26) with every heuristic at 3; audit 17/20 (pre-fix 13); detector 0 primary. Neither gate has a P0 or P1. Specs 426/426; build, smoke, mirror and diff check pass.
 
@@ -10,8 +10,12 @@ state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-f
 
 ## Next (in order)
 
-0. DCK-020: live-first Deck and the replay demo build (ADR 0003). It depends on Relay REL-024's `demo/run-live.ps1` for the browser check.
-0b. DCK-021: the service dock (depends on DCK-020; covers DCK-019 D1).
+0. Owner's last activity: the second-laptop LAN check (Relay docs/demo/live-lan.md). DCK-020 and DCK-021 have shipped.
+0b. DCK-021 follow-ups:
+   - P2: the live pill is a focusable div with no role (add role="status" or make it non-focusable).
+   - P3: the dock hard-codes "127.0.0.1:5080 via dev proxy".
+   - P3, Relay simulator: completed tasks show "75 of 100" progress.
+   - The contract-copy refresh for REL-025.
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
 2. DCK-019 follow-ups (P3):
    - D1: on phones the incident caption stays in the sticky masthead (184 of 844 px).
@@ -31,7 +35,12 @@ Open questions / decisions (recommended default in brackets)
 
 - 2026-11-29: DCK-021 (sol-b) merged at e8f36b7 after one rework round. P1: the phone expanded sheet didn't grow. The orchestrator's browser check passed: desktop in both modes, Escape, padding sync, the phone bar 48 px (was 184), the sheet 160 px, no horizontal scroll, both themes. Detector 0 primary.
   - End-of-run tests: 452/462. T-021F (sol-b) was spec-only (harness mounting, realistic heartbeats, position text) with no assertion weakened and one added. Result: 463/463. Smoke PASS, mirror PASS, gitleaks PASS. Fixes at 9a5c2af.
-  - Not pushed: the DCK-021 Impeccable sign-off (dual-assessment audit and critique) waits for the owner's call on Claude reviewer subagents, which the 2026-11-29 no-subagents rule bans.
+  - DCK-021 Impeccable sign-off: the owner chose a single-context run, marked DEGRADED; reports are in `.impeccable/critique` and `.impeccable/audit` (local runtime state, git-ignored).
+    - Critique 30/40, every heuristic at 3. Audit 16/20. No P0 or P1.
+    - Detector 0 primary findings on the source and on the rendered pages at 1280 and 390; 1 accepted advisory, flat-type-hierarchy.
+    - Dock contrast 13.9:1 to 20.3:1; touch targets at least 24 px; the collapsed dock exposes only visible controls; reduced motion zeroes the durations.
+    - The gates pass.
+  - Pushed after the sign-off.
   - Reversible.
 
 - 2026-11-29: DCK-020 (sol-b) merged at 0f7e3c7 after one rework round on orchestrator review.
