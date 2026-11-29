@@ -138,7 +138,8 @@ describe('LiveSource', () => {
   });
   it('ticks wall time through empty successful polls so heartbeat timeout makes the device offline', async () => {
     const clock = new Clock();
-    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page([event(1)])).mockImplementation(async () => page([], 'first', 1));
+    const heartbeat: RelayEvent = { ...event(2), machineId: 'den-tower', eventType: 'HeartbeatReceived', payload: { simulated: true } };
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page([event(1), heartbeat])).mockImplementation(async () => page([], 'first', 2));
     source = new LiveSource(fetcher, clock); await settle();
     const status = () => machineStatus([...source!.projection().machines.values()][0], { ...DEFAULT_FRESHNESS, now: source!.now() });
     expect(status()).toBe('online');

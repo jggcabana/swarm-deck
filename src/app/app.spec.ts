@@ -180,7 +180,7 @@ describe('SwarmDeck shell', () => {
     expect(q('[data-route=fleet]').textContent).toBe('Fleet, 3 machines');
     expect(q('[data-count=fleet]').hasAttribute('data-alert')).toBe(false);
     expect(q('[data-count=tasks]')).toBeNull();
-    expect(q('[data-position]').textContent).toContain('Event 105 / 105');
+    expect(q('[data-position]').textContent).toContain('Event #105 / 105');
     expect(q('[data-ended]').textContent).toBe('Ended');
     await go('/overview');
     expect(q('[data-kpi=machines]').textContent!.trim()).toBe('2 of 3 machines online');

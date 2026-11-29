@@ -44,11 +44,19 @@ describe('Overview operator board', () => {
   });
 
   it('says All clear as of the current sequence and keeps teaching when the queue is empty', () => {
-    const { q, host } = render(1);
-    expect(q('[data-health=clear]').textContent).toBe('All clear as of #1');
+    const events = JSON.parse(readFileSync('public/demo/fleet.json', 'utf8')).events as { eventType: string; sequence: number }[];
+    const sequence = events.find(event => event.eventType === 'HeartbeatReceived')!.sequence;
+    const { q, host } = render(sequence);
+    expect(q('[data-health=clear]').textContent).toBe(`All clear as of #${sequence}`);
     expect(q('.attention app-empty-state').textContent).toContain('the event where they began');
     expect(host.querySelector('[data-orientation]')).toBeNull();
     expect(host.querySelector('[data-health=attention]')).toBeNull();
+  });
+
+  it('does not claim All clear before a device has registered, even after tasks arrive', () => {
+    const { host } = render(1);
+    expect(host.querySelector('[data-health=clear]')).toBeNull();
+    expect(host.querySelector('[data-kpi=machines]')?.textContent).toBe('0 of 0 machines online');
   });
 
   it('shows severity, sentence, entity and onset; Show seeks to the onset and a closed replay disables it', () => {

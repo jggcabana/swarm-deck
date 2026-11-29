@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { Component, viewChild } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RelayEvent } from '../../core/events/event';
 import { selectViews } from '../../shared/ui/view-selectors';
@@ -431,6 +432,9 @@ describe('replay seek', () => {
   });
 });
 
+@Component({ imports: [ServiceDock], template: '<app-service-dock />' })
+class DockHarness { readonly dock = viewChild.required(ServiceDock); }
+
 describe('dock replay controls and route strip', () => {
   beforeEach(() => localStorage.removeItem(DOCK_CHOICE));
   afterEach(() => localStorage.removeItem(DOCK_CHOICE));
@@ -443,8 +447,10 @@ describe('dock replay controls and route strip', () => {
       { provide: DeckState, useValue: { replay: () => source, live: () => null,
         incidents: () => selectIncidents(data.events), error: () => false, scenario: { name: file } } },
     ] }).compileComponents();
-    const fixture = TestBed.createComponent(ServiceDock);
-    if (!fixture.componentInstance.expanded()) fixture.componentInstance.toggle();
+    const fixture = TestBed.createComponent(DockHarness);
+    fixture.detectChanges();
+    const dock = fixture.componentInstance.dock();
+    if (!dock.expanded()) dock.toggle();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const q = <T extends HTMLElement = HTMLElement>(selector: string) => element.querySelector<T>(selector)!;

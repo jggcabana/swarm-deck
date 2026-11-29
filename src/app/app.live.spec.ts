@@ -73,8 +73,8 @@ describe('Live-first shell', () => {
     expect(fetcher.mock.calls.every(([url]) => String(url).startsWith('relay/events?'))).toBe(true);
   });
   it('keeps the populated view mounted during a failed poll and lagging, alerts with age, and ages devices offline', async () => {
-    const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events.slice(0, 2);
-    const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 2 })))
+    const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events.slice(0, 3);
+    const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 3 })))
       .mockRejectedValue(new Error('relay stopped'));
     const clock = timedLive();
     const { host, deck, fixture } = await mount();
@@ -93,7 +93,7 @@ describe('Live-first shell', () => {
     expect(host.querySelector('app-overview')).toBe(view);
     expect(deck.views().machines[0].status).toBe('offline');
     expect(host.querySelector('#live-state-heading')).toBeNull();
-    fetcher.mockImplementation(async () => new Response(JSON.stringify({ streamId: events[0].streamId, events: [], nextAfter: 2 })));
+    fetcher.mockImplementation(async () => new Response(JSON.stringify({ streamId: events[0].streamId, events: [], nextAfter: 3 })));
     await clock.advance(10000); await fixture.whenStable();
     expect(host.querySelector('[data-connection-alert]')).toBeNull();
     expect(host.querySelector('app-overview')).toBe(view);

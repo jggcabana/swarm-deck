@@ -32,8 +32,9 @@ function setup(live = false) {
 }
 async function render(live = false) {
   const state = setup(live);
-  const fixture = TestBed.createComponent(ServiceDock); await fixture.whenStable();
-  const host = fixture.nativeElement as HTMLElement;
+  // Mount through a template, as App does, so the host is app-service-dock rather than TestBed's root div.
+  const fixture = TestBed.createComponent(ModalHost); await fixture.whenStable();
+  const host = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('app-service-dock')!;
   const q = <T extends HTMLElement = HTMLElement>(selector: string) => host.querySelector<T>(selector)!;
   const click = async (selector: string) => { q(selector).click(); await fixture.whenStable(); };
   return { ...state, fixture, host, q, click };
