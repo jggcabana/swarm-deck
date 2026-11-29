@@ -11,6 +11,7 @@ state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-f
 ## Next (in order)
 
 0. DCK-020: live-first Deck and the replay demo build (ADR 0003). It depends on Relay REL-024's `demo/run-live.ps1` for the browser check.
+0b. DCK-021: the service dock (depends on DCK-020; covers DCK-019 D1).
 1. Relay follow-up (upstream): commander MessageAcknowledged events carry machineId/agentId `commander`, but the contract says commander acks omit both. Align the producer or amend the contract; Deck accepts both forms meanwhile.
 2. DCK-019 follow-ups (P3):
    - D1: on phones the incident caption stays in the sticky masthead (184 of 844 px).
@@ -27,6 +28,16 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-29 (owner ask, relayed by the planning session): `<app-replay-controls>` becomes an unobtrusive floating widget, with Impeccable deciding the UI. The work is a new brief, DCK-021, which depends on DCK-020.
+  - Rejected: folding it into DCK-020. sol-b is already editing replay-controls.ts and route-strip.ts, and widening a running brief is scope creep.
+  - The Impeccable decision pass ran on main 9fe81f5. It was degraded single-context, because the owner's no-Claude-subagents rule rules out the dual-agent method for a decision pass. Evidence: detector, 0 primary findings and 1 known `rgb(0,0,0)` false positive. Browser measurements: the sticky masthead is 184 of 844 px at 390, and the band plus the bar take about 125 px on desktop.
+  - The decision is the "service dock". The band stays alone at the top and is no longer sticky. The transport or live status moves to a band-material dock fixed at the bottom: bottom-right of the work column on desktop, a full-width bottom bar and sheet on phones. Collapsed is one row; expanded holds the route strip and the rest of the controls. Content padding follows the dock's height, so nothing is covered. This resolves DCK-019 D1.
+  - Rejected: a slimmer sticky top bar, a draggable panel, auto-hide on scroll, putting the controls in the rail, glass or blur.
+  - Recorded in `.impeccable/surfaces/src-app-app-html.md` ("The service dock") and DESIGN.md (a planned entry, rewritten from the build, per Impeccable's document-from-build rule).
+  - The DCK-021 verdict pass is the full dual-assessment gate: detector 0 primary, audit at least 16/20 with no P0 or P1, every critique heuristic at least 3.
+  - Order: DCK-020 merges, then DCK-021 goes to a sol worker, then the tests, the browser check, and the LAN check last.
+  - Reversible.
 
 - 2026-11-29 (owner, in a back-and-forth planning session): Deck is a live monitor first; see ADR 0003.
   - Chosen:

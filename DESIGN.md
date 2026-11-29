@@ -127,6 +127,9 @@ A thin track with an eighty-percent tick, numeric accessible range and a transfo
 ### Route strip
 The replay is a keyboard slider beside focusable incident stops. Nearby incidents cluster into a labelled list; ahead, passed and partly passed use hollow, filled and double-ring states. The current/next caption keeps its full accessible name and opens as a popover. Attempt history reuses the vertical stop grammar: current is reversed, expired/superseded headings struck through, and late telemetry says no authority.
 
+### Service dock (planned: DCK-021; this entry is rewritten from the build when it ships)
+The replay transport and the live connection status leave the masthead for a band-material dock fixed to the bottom edge: bottom-right of the work column on desktop, a full-width bottom bar on phones. Collapsed is one 40 px row (48 px on phones): primary control, position or last event, next-stop mark and expand chevron. Expanded holds the route strip, step, reset, speed, Keys and the caption. Live mode shows the Live pill, connection state and "last event Ns ago" instead of the transport. The work column's bottom padding and scroll padding follow the dock's measured height, so the dock never covers content. Specification: `.impeccable/surfaces/src-app-app-html.md`, under "The service dock".
+
 ### Inspector
 A labelled side panel with heading focus, Close and Escape restoring its opener. Fleet and Tasks own their sheet breakpoints; below one the sheet is modal and the page behind it is inert. Fields are an explicit, ordered list with sentence-case labels, replay-relative times and opaque IDs shortened to eight characters with the full ID in the title. Event types read through the one shared humaniser. Approvals remain read-only.
 
