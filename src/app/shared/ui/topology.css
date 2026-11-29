@@ -1,0 +1,24 @@
+:host { display: block; min-inline-size: 0; }
+section { border-block-start: 1px solid var(--hairline); padding-block: var(--space-4); }
+h3 { margin: 0; }
+svg { display: block; inline-size: 100%; max-inline-size: 37.5rem; block-size: auto; margin-inline: auto; overflow: visible; }
+line { stroke: var(--ink-2); stroke-width: 1; }
+[data-edge="stale"] line, [data-edge="unknown"] line { stroke-dasharray: 4 5; }
+[data-edge="offline"] line { stroke: var(--edge); }
+.target { fill: var(--panel); stroke: var(--hairline); }
+a:focus-visible .target { stroke: var(--ink); stroke-width: 3; }
+.satellite { fill: var(--ink-2); }
+.satellite-target { fill: transparent; }
+a:focus-visible .satellite-target { stroke: var(--ink); stroke-width: 2; }
+.relay { fill: var(--panel); stroke: var(--ink); }
+text { fill: var(--ink); font: var(--text-sm) var(--font-ui); }
+ul { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); list-style: none; padding: 0; margin: 0; }
+li { min-inline-size: 0; overflow-wrap: anywhere; }
+a { color: var(--ink); }
+.controller { display: block; min-block-size: 1.5rem; color: var(--ink-2); }
+.edge-report { fill: var(--state-in-service); animation: topology-heartbeat var(--duration-heartbeat) var(--ease-out) 1; }
+@keyframes topology-heartbeat {
+  from { transform: translate(var(--from-x), var(--from-y)); }
+  to { transform: translate(300px, 210px); }
+}
+@media (prefers-reduced-motion: reduce) { .edge-report { display: none; animation: none; } }

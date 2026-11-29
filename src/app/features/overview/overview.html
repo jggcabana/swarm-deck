@@ -49,6 +49,7 @@
     }
   </section>
 </div>
+<app-topology [state]="state()" [machines]="deck.views().machines" />
 <section aria-labelledby="flow-heading">
   <h3 id="flow-heading">Task flow</h3>
   @if (totalTasks()) {

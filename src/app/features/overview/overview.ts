@@ -8,6 +8,7 @@ import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { ArrivalFlash } from '../../shared/ui/arrival-flash';
 import { arrivalKeys, QUIET_FRAME } from '../../shared/ui/event-motion';
 import { HeartbeatMark } from '../../shared/ui/heartbeat-mark';
+import { Topology } from '../../shared/ui/topology';
 import { Meter } from '../../shared/ui/meter';
 import { ReplayAddress } from '../../shared/ui/replay-address';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
@@ -19,7 +20,7 @@ import { Attention, selectAttention, selectLines, selectRecent, selectRunSummary
 
 @Component({
   selector: 'app-overview',
-  imports: [ArrivalFlash, HeartbeatMark, RouterLink, EmptyState, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
+  imports: [ArrivalFlash, HeartbeatMark, Topology, RouterLink, EmptyState, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
   templateUrl: './overview.html',
   styleUrl: './overview.css',
 })
