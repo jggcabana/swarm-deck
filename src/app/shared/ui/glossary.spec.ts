@@ -24,4 +24,11 @@ describe('Glossary', () => {
     opener.click(); element.querySelector<HTMLButtonElement>('dialog button')!.click();
     expect(dialog.open).toBe(false); expect(document.activeElement).toBe(opener); fixture.destroy();
   });
+  it('keeps simulation definitions in replay only', () => {
+    const fixture = TestBed.createComponent(Glossary); fixture.componentRef.setInput('live', true); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toMatch(/simulat/i);
+    fixture.componentRef.setInput('live', false); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Simulated vs recorded');
+  });
+
 });

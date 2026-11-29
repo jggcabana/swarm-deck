@@ -41,3 +41,6 @@ main:focus-visible { outline-offset: -2px; }
 
 .live-state { display: block; }
 .live-state p { margin-block: var(--space-3); color: var(--ink-2); font-weight: var(--weight-regular); }
+
+.simulation-alert { border: 1px solid var(--state-error); margin-block-end: var(--space-4); }
+.simulation-alert h2 { margin: 0; color: var(--state-error); font-size: var(--text-lg); }

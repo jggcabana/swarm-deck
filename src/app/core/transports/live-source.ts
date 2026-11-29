@@ -4,6 +4,7 @@ import { validateEvent } from '../events/validate-event';
 import { reduceEvent } from '../projections/reducer';
 import { emptyProjection } from '../projections/state';
 import { ReplayViewState } from '../../shared/ui/replay-view-state';
+import { SimulationFinding, simulationFinding } from './simulation-guard';
 import { EventTransport, ReplayClock, TransportObserver, TransportSnapshot } from './event-transport';
 
 const wallClock: ReplayClock = {
@@ -31,6 +32,8 @@ export class LiveSource implements EventTransport {
   private fetchCursor = 0;
   private readonly invalidEvents = new Set<string>();
   private readonly skipped = signal(0);
+  private readonly simulation = signal<readonly SimulationFinding[]>([]);
+  readonly simulationFindings = this.simulation.asReadonly();
   readonly projection = this.state.asReadonly();
   readonly connection = this.link.asReadonly();
   readonly error = this.failure.asReadonly();
@@ -113,6 +116,7 @@ export class LiveSource implements EventTransport {
         this.fetchCursor = 0;
         this.invalidEvents.clear();
         this.skipped.set(0);
+        this.simulation.set([]);
         this.received.set(null);
         for (const observer of [...this.observers]) observer.reset(this.snapshot());
         // The old stream's cursor may have hidden the beginning of the replacement stream.
@@ -141,6 +145,9 @@ export class LiveSource implements EventTransport {
             continue;
           }
           const event = validated.event;
+          const finding = simulationFinding(event);
+          if (finding && !this.simulation().some(previous => previous.machineId === finding.machineId))
+            this.simulation.update(findings => [...findings, finding]);
           const before = state.lastSequence;
           state = reduceEvent(state, event);
           if (event.sequence > before && validated.kind === 'accept' && state.lastSequence === event.sequence && state.seenIds.get(event.eventId) === event.sequence)

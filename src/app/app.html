@@ -16,7 +16,7 @@
       </select>
       <button type="submit" class="load" [disabled]="choice() === deck.selection">Load</button>
     </form>
-    <app-glossary />
+    <app-glossary [live]="!!deck.live()" />
     <p class="plate" data-mode-plate><strong>{{ deck.live() ? 'LIVE' : 'SIMULATION / REPLAY' }}</strong><span><span class="visually-hidden">, </span>{{ provenance() }}</span></p>
   </header>
 </div>
@@ -35,6 +35,14 @@
     </ul>
   </nav>
 <main id="main" #main tabindex="-1">
+  @if (deck.liveSimulation().length) {
+    <section class="notice live-state simulation-alert" role="alert" aria-labelledby="simulation-heading" data-simulation-alert>
+      <h2 id="simulation-heading">Simulation detected in the live stream</h2>
+      <ul>@for (finding of deck.liveSimulation(); track finding.machineId) {
+        <li>Machine {{ finding.machineId ?? 'not provided' }} · agent {{ finding.agentId ?? 'not provided' }} · first <span class="data">#{{ finding.sequence }}</span></li>
+      }</ul>
+    </section>
+  }
   @let diagnostics = deck.live()?.projection()?.diagnostics ?? [];
   @if (diagnostics.length) {
     <details class="notice live-state" data-stream-diagnostics>
@@ -49,9 +57,9 @@
       <h2 id="live-state-heading">{{ state }}</h2>
       @if (state !== 'No devices registered yet') {
         @if (deck.live()?.error() === 'credential') { <p>Operator credential not set. Set SWARM_RELAY_OPERATOR on the dev server.</p> }
-        <p>Start SwarmRelay with <code>pwsh ./demo/run-live.ps1</code> on the relay host, then serve Deck on localhost.</p>
+        <p>Start SwarmRelay with <code>pwsh ./demo/run-live.ps1</code> (relay only) on the relay host, then serve Deck on localhost.</p>
         <a [href]="recordedHref()">Open recorded runs</a>
-      } @else { <p>Enroll a device on the relay host to see its controller here. Deck is read-only.</p> }
+      } @else { <p>Enroll a machine on the relay host and start Relay.Agent on it. See SwarmRelay docs/demo/live.md. Deck is read-only.</p> }
     </section>
   } @else { <router-outlet /> }
 </main>

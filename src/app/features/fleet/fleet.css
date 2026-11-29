@@ -37,3 +37,5 @@ app-inspector { position: sticky; top: var(--space-4); max-block-size: 75vh; ove
   app-inspector { position: fixed; inset: auto 0 0; max-block-size: 70dvh; z-index: 30; box-shadow: var(--shadow-overlay); }
 }
 @media (max-width: 480px) { .line { grid-template-columns: minmax(0, 1fr); } .usage { text-align: start; } }
+
+.sim[data-tone=error] { color: var(--state-error); border-color: currentColor; }

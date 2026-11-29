@@ -1,6 +1,8 @@
 # Product
 
-SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. Start Relay with `demo/run-live.ps1`; the localhost-only Deck proxy reads `SWARM_RELAY_OPERATOR` server-side. Never serve the dev server on the network.
+SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. Start Relay with `demo/run-live.ps1` (relay only); the localhost-only Deck proxy reads `SWARM_RELAY_OPERATOR` server-side. Never serve the dev server on the network.
+
+Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. A simulated event on a live stream raises a boundary alert; it is never quietly relabelled as live work.
 
 <!-- impeccable:product-schema 1 -->
 
@@ -27,19 +29,19 @@ Lease-authority fidelity: the deck shows what the relay actually decided, includ
 
 ## Operating Context
 
-- Today the deck replays recorded or synthetic event streams in the browser: play, pause, step, reset and speed, with the replay clock (not wall time) driving freshness.
+- Live monitors real enrolled devices with wall-clock freshness. Enroll a machine on the relay host and start Relay.Agent on it; see Relay `docs/demo/live.md`. The static replay retains play, pause, step, reset and speed with its replay clock.
 - Vocabulary follows the Relay glossary: relay server, commander, operator, machine, controller, sub-agent, slate, lease, attempt, fencing token, board, board item (`boardRef`), message (WORK, QUESTION, STATUS).
-- Relay exposes operator writes for worker control (pause, drain, resume), commander messages and acks. A live connection is a planned follow-up, not current scope *(inferred from plan 05 "later" items)*.
+- Relay exposes operator writes for worker control (pause, drain, resume), commander messages and acks. Deck monitors live events read-only; those writes and device enrollment remain on the relay host.
 
 ## Capabilities and Constraints
 
-- Browser-only Angular app; runs offline from static assets after package restore. No backend, credentials, CDN fonts or external requests at runtime.
-- Every view carries the **SIMULATION / REPLAY** label and the scenario source.
+- Angular live monitor through a localhost-only relay proxy, with the operator credential kept server-side. The replay demo runs offline from static assets after restore. No CDN fonts.
+- Live carries **LIVE** and **Live relay**; replay keeps **SIMULATION / REPLAY** and its source. Live telemetry has no SIM badge unless boundary evidence is detected; missing measurements stay unknown.
 - `docs/contracts/` is a read-only copy of the Relay v0.1 contract; the deck never edits it.
 - Unknown values stay unknown: null renders as unknown or a gap, never as zero.
 - The v0.1 event stream omits the numeric fencing token; the deck says so rather than inventing one.
 - Approvals are read-only: Relay has no approval endpoint.
-- Undecided: GitHub Pages publication (parked); live transport (follow-up).
+- Undecided: GitHub Pages publication (parked).
 
 ## Brand Commitments
 

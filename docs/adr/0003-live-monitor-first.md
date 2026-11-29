@@ -31,3 +31,9 @@ Deck shipped as a browser-only replay of recorded SwarmRelay runs. `DeckState` a
 ## Consequences
 
 The app specs that assume the fleet default move to the demo configuration. The smoke test runs against the demo build and checks that no live code is in it. The Impeccable gates keep using the recordings, and live mode gets its own browser check. Serving the live build without `ng serve` (Relay serving Deck, with operator sign-in) is a follow-up. Reversible: both sources sit behind the same transport interface.
+
+## Amendment 2026-11-29
+
+Owner correction: live is live. Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. This supersedes the original simulated-work label and the REL-024 simulator-based live demonstration above. REL-026 makes `pwsh ./demo/run-live.ps1` start the relay only. Enroll each machine on the relay host and start Relay.Agent on it; see Relay `docs/demo/live.md`.
+
+A clean live stream reads LIVE / Live relay. Heartbeat CPU and RAM are real measurements, with absent values shown as unknown and no SIM badge. Any event declaring simulation on the live stream raises one boundary alert naming the machine, agent and first sequence; affected Fleet machines retain an error-tone SIM mark for that stream. The data remains visible for diagnosis. This evidence includes simulated resources, usage, approvals and runtime registration. A later clean heartbeat does not erase evidence; stream replacement resets it. Replay labels, badges and recordings are unchanged.

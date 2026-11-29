@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DeckState } from '../../app.state';
+import { SimulationFinding } from '../../core/transports/simulation-guard';
 import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { eventWord } from '../../shared/ui/event-words';
@@ -41,7 +42,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
               <h3 [id]="headingId(machine.id)"><button class="button button-quiet identity" (click)="open($event, address(machine.id))">{{ machine.name ?? machine.id }} @if (machine.name && machine.name !== machine.id) { <span class="data">{{ machine.id }}</span> }</button></h3>
               <app-status-label [state]="machine.status" />
               <span [class.warning]="machine.status === 'offline'">Last heartbeat {{ age(machine.lastHeartbeat, controller().asOf) }}</span>
-              <span>CPU {{ percent(machine.resources?.cpuPercent) }} · RAM {{ percent(machine.resources?.ramPercent) }} @if (machine.resources?.simulated) { <strong class="sim">SIM</strong> }</span>
+              <span>CPU {{ percent(machine.resources?.cpuPercent) }} · RAM {{ percent(machine.resources?.ramPercent) }} @if (live() ? simulationOn(machine.id) : machine.resources?.simulated) { <strong class="sim" [attr.data-tone]="live() ? 'error' : null">SIM</strong> }</span>
             </header>
             @if (machine.status === 'offline') { <p>{{ machine.reason ?? 'Heartbeat timed out.' }}</p> }
             @for (agent of machine.controllers; track agent.id) {
@@ -105,6 +106,8 @@ export class Fleet {
   readonly origin = input<string | null>(null);
   readonly picked = output<string | null>();
   readonly live = input(false);
+  readonly simulation = input<readonly SimulationFinding[]>([]);
+  protected simulationOn(machineId: string): boolean { return this.simulation().some(finding => finding.machineId === machineId); }
   readonly replayed = output<number>();
   protected readonly attentionOnly = signal(false);
   protected readonly lines = computed(() => selectFleet(this.projection(), this.machines()));
@@ -140,7 +143,7 @@ export class Fleet {
 @Component({
   selector: 'app-fleet-page',
   imports: [Fleet],
-  template: `<app-fleet [live]="deck.source()?.kind === 'live'" [machines]="deck.views().machines" [controller]="deck.views().controller"
+  template: `<app-fleet [simulation]="deck.liveSimulation()" [live]="deck.source()?.kind === 'live'" [machines]="deck.views().machines" [controller]="deck.views().controller"
     [projection]="deck.source()?.projection() ?? empty" [events]="deck.views().communications"
     [node]="params()?.get('node') ?? null" [origin]="deck.source()?.origin ?? null" (picked)="select($event)" (replayed)="deck.seek($event)" />`,
 })

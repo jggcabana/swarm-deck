@@ -61,6 +61,7 @@ export class DeckState {
     if (!source) return null;
     if (source.lastSuccess() === null) return source.connection() === 'connecting' ? 'Connecting to relay…' : 'Relay not connected';
     if (source.connection() !== 'connected' || source.error()) return null;
+    if (source.simulationFindings().length) return null;
     return source.projection().agents.size === 0 ? 'No devices registered yet' : null;
   });
   readonly connectionNotice = computed(() => {
@@ -70,11 +71,7 @@ export class DeckState {
     const age = Math.max(0, Math.floor((source.now() - received) / 1000));
     return `Relay not connected — showing the last state received ${age}s ago`;
   });
-  readonly liveLabel = computed(() => {
-    const agents = [...(this.live()?.projection().agents.values() ?? [])];
-    return agents.length && agents.every(a => a.runtime?.includes('(simulated)'))
-      ? 'Live relay · simulated work' : 'Live relay';
-  });
+  readonly liveSimulation = computed(() => this.live()?.simulationFindings() ?? []);
   seek(sequence: number): void { this.replay()?.seekToSequence(sequence); }
   /** The replay position kept in the hash query while paused or ended; absent while playing and at event 0. */
   readonly at = computed(() => {

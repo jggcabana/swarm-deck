@@ -38,7 +38,7 @@ export class App {
   readonly provenance = computed(() => {
     const source = this.deck.source();
     if (!source) return this.deck.scenario.name;
-    if (source.kind === 'live') return this.deck.liveLabel();
+    if (source.kind === 'live') return source.sourceLabel;
     const origin = source.synthetic ? 'Synthetic' : source.commit ? `Relay ${source.commit.slice(0, 7)}` : 'Recorded';
     return `${origin} · ${source.total} events`;
   });
