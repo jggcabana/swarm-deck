@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, DOCUMENT, effect, ElementRef, inject, input, signal, untracked } from '@angular/core';
 import { ReplayTime } from '../../shared/ui/data-text';
 import { STATUS_MARKS } from '../../shared/ui/status-label';
 import { Icon } from '../../shared/ui/icon';
@@ -38,7 +38,7 @@ function storedSingleKeys(): boolean {
         <button type="button" class="button button-quiet" data-action="reset" aria-label="Reset" title="Reset to event 0"
           [disabled]="closed()" (click)="reset()"><app-icon name="reset" /></button>
       </div>
-      <app-replay-time [at]="source().projection().asOf ?? source().origin" [origin]="source().origin" />
+      <app-replay-time [at]="drawingTime()" [origin]="source().origin" />
       <div class="speed" role="group" aria-label="Playback speed">
         @for (speed of speeds; track speed) {
           <button type="button" [attr.aria-pressed]="source().speed() === speed" [attr.data-speed]="speed"
@@ -58,7 +58,7 @@ function storedSingleKeys(): boolean {
       <p>The switch covers Space, [ and ]; the arrow keys always work. On the route strip, the arrows, Page Up, Page Down,
         Home and End move the position. Shortcuts are off while you type in a field.</p>
     </div>
-      <app-route-strip [band]="true" [source]="source()" [incidents]="incidents()" (jumped)="announceIncident($event)" />
+      <app-route-strip [band]="true" [source]="source()" [drawingCursor]="drawing()?.cursor ?? null" [incidents]="incidents()" (jumped)="announceIncident($event)" />
     </div></div></div>
     @if (closed()) { <p role="alert" class="alert" [class.visually-hidden]="compact()">Replay disconnected. Reload to reconnect.</p> }
     <p class="visually-hidden" role="status" data-announcer>{{ announcement() }}</p>
@@ -81,8 +81,41 @@ export class ReplayControls {
   protected readonly toggleLabel = computed(() => this.playing() ? 'Pause' : this.ended() ? 'Replay from start' : 'Play');
   readonly singleKeys = signal(storedSingleKeys());
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly drawing = signal<ReturnType<ReplaySource['drawingPosition']> | null>(null);
+  protected readonly drawingTime = computed(() => {
+    const position = this.drawing(), source = this.source();
+    if (!position) return source.projection().asOf ?? source.origin;
+    const origin = Date.parse(source.origin);
+    return new Date(origin + Math.floor((position.time - origin) / 100) * 100).toISOString();
+  });
 
   constructor() {
+    const document = inject(DOCUMENT), destroy = inject(DestroyRef);
+    const preference = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
+    const reduced = signal(preference?.matches ?? false), visible = signal(!document.hidden);
+    const motion = () => reduced.set(preference?.matches ?? false);
+    const visibility = () => visible.set(!document.hidden);
+    preference?.addEventListener?.('change', motion);
+    document.addEventListener('visibilitychange', visibility);
+    destroy.onDestroy(() => {
+      preference?.removeEventListener?.('change', motion);
+      document.removeEventListener('visibilitychange', visibility);
+    });
+    effect(onCleanup => {
+      const source = this.source(), mode = source.playback();
+      source.projection(); source.speed(); // Rebase after every authoritative seek, event or speed change.
+      const animate = !reduced() && visible();
+      untracked(() => this.drawing.set(animate ? source.drawingPosition() : null));
+      if (!animate || mode !== 'playing' || source.connection() === 'closed' || typeof requestAnimationFrame === 'undefined') return;
+      let frame: number;
+      const draw = () => {
+        if (document.hidden || preference?.matches || source.playback() !== 'playing' || source.connection() === 'closed') return;
+        this.drawing.set(source.drawingPosition());
+        frame = requestAnimationFrame(draw);
+      };
+      frame = requestAnimationFrame(draw);
+      onCleanup(() => cancelAnimationFrame(frame));
+    });
     let previous: string | undefined;
     effect(() => {
       const mode = this.source().playback();
