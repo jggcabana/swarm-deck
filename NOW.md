@@ -1,6 +1,6 @@
 # NOW
 updated: 2026-11-29   by: orchestrator
-assignment: none (DCK-020 and DCK-021 shipped)
+assignment: DCK-022
 branch: main (pushed at 7c40db8; hosted CI, gitleaks and commit-identity green)
 state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-fix 26) with every heuristic at 3; audit 17/20 (pre-fix 13); detector 0 primary. Neither gate has a P0 or P1. Specs 426/426; build, smoke, mirror and diff check pass.
 
@@ -32,6 +32,8 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
 
 ## Decisions
+
+- 2026-11-29 (owner correction): live is live. Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. DCK-022 removes the simulation wording from live and adds a boundary guard: any simulated event on a live stream raises a loud alert. Relay counterpart: REL-026, which gives run-live a relay only and adds the real Relay.Agent. Reversible.
 
 - 2026-11-29: DCK-021 (sol-b) merged at e8f36b7 after one rework round. P1: the phone expanded sheet didn't grow. The orchestrator's browser check passed: desktop in both modes, Escape, padding sync, the phone bar 48 px (was 184), the sheet 160 px, no horizontal scroll, both themes. Detector 0 primary.
   - End-of-run tests: 452/462. T-021F (sol-b) was spec-only (harness mounting, realistic heartbeats, position text) with no assertion weakened and one added. Result: 463/463. Smoke PASS, mirror PASS, gitleaks PASS. Fixes at 9a5c2af.
