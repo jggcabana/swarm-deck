@@ -50,7 +50,7 @@ workers on attic-laptop. The presenter script is
 [SwarmRelay demo/STORY.md](https://github.com/jggcabana/swarm-relay/blob/6979564/demo/STORY.md).
 All work and verification results are simulated.
 
-**Public GitHub Pages is not published.** This build is for local use.
+**Public demo:** https://jggcabana.github.io/swarm-deck/ is this replay-only build (`ng build -c demo --base-href /swarm-deck/`, published to the `gh-pages` branch). Live is compiled out: it never contacts a relay, and every view is labelled SIMULATION / REPLAY.
 
 ## Design
 

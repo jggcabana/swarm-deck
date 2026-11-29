@@ -31,9 +31,14 @@ state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-f
 
 Open questions / decisions (recommended default in brackets)
 
-- Public Pages publication [park; ship a locally run, labeled replay until a decision is recorded].
+- Public Pages publication: decided 2026-11-29, published (see Decisions).
 
 ## Decisions
+
+- 2026-11-29 (owner: "yes, make public both, then publish pages"): jggcabana/swarm-relay and jggcabana/swarm-deck are public. Pages publishes the replay-only demo build (`ng build -c demo --base-href /swarm-deck/`, gitleaks-clean dist, no LiveSource, relay fetch or bearer code in the bundle) to an orphan `gh-pages` branch, built locally from main 60a8cb5. Hash routing, `.nojekyll`, and a 404.html copy of index.
+  - Rejected: a Pages deploy workflow. It would add a hosted workflow outside the scanning-only workflow authority; the branch publish needs no workflow change.
+  - Republishing is manual: rebuild with the same command and commit to `gh-pages` (C:/src/.worktrees/deck-pages).
+  - This supersedes "Public Pages publication [park]" under open questions. Public visibility is hard to reverse (forks and caches persist).
 
 - 2026-11-29 (evening): dashboard polish shipped to main. DCK-026 (sol-a, fcdabfa): no `#scenario` picker in the live DOM, mode-aware skip link and menu aria-controls, and `app.boundary.spec.ts` pinning replay-only selectors. DCK-024 (sol-a, 19164e1): fluid replay cursor and drag previews. DCK-023 (sol-b, 584de75): heartbeat marks, arrival flashes and LIVE_FRESHNESS 90 s. DCK-025 (sol-b, e45642f): Overview topology (stretch, kept).
   - Orchestrator review fixes: DCK-024 pressed-track pause removed (unasked behaviour change); the DCK-024 drag spec ran Angular's zoneless rAF callback instead of the drag's (it now runs every queued frame); DCK-023 tokens for rows hidden by a filter flashed when revealed (tokens now expire after the 800 ms arrival window, ba2fb3f); the DCK-024 frame loop re-ran per event (it now tracks only whether to run).
