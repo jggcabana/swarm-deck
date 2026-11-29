@@ -1,4 +1,4 @@
-import { Component, ElementRef, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, input, viewChild } from '@angular/core';
 
 /** Product terms copied from Relay's owner-approved docs/GLOSSARY.md (REL-022). */
 export const GLOSSARY = [
@@ -19,7 +19,7 @@ export const GLOSSARY = [
     <button #opener type="button" class="trigger" aria-haspopup="dialog" (click)="open()">Glossary</button>
     <dialog #dialog aria-labelledby="glossary-title" (keydown)="$event.stopPropagation()" (keydown.escape)="close($event)" (close)="restoreFocus()">
       <header><h2 id="glossary-title" #heading tabindex="-1">Glossary</h2><button type="button" class="button button-quiet" (click)="close()">Close glossary</button></header>
-      <dl>@for (entry of entries; track entry[0]) { <dt>{{ entry[0] }}</dt><dd>{{ entry[1] }}</dd> }</dl>
+      <dl>@for (entry of entries(); track entry[0]) { <dt>{{ entry[0] }}</dt><dd>{{ entry[1] }}</dd> }</dl>
     </dialog>
   `,
   styles: `
@@ -36,7 +36,8 @@ export const GLOSSARY = [
   `,
 })
 export class Glossary {
-  protected readonly entries = GLOSSARY;
+  readonly live = input(false);
+  protected readonly entries = computed(() => this.live() ? GLOSSARY.filter(([term]) => term !== 'Simulated vs recorded') : GLOSSARY);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
   private readonly opener = viewChild.required<ElementRef<HTMLButtonElement>>('opener');
   private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');

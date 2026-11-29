@@ -143,12 +143,25 @@ describe('Fleet surface', () => {
     fixture.destroy();
   });
 
+  it('renders real CPU and RAM without SIM, keeps null unknown, and gives live boundary evidence a persistent error SIM mark', () => {
+    const state = fleetFixture();
+    state.machines.get('m')!.resources = { cpuPercent: 18, ramPercent: null, simulated: false, asOf: state.asOf! };
+    const { fixture, element, text } = render(state);
+    fixture.componentRef.setInput('live', true); fixture.detectChanges();
+    expect(text()).toContain('CPU 18 % · RAM unknown'); expect(element.querySelector('.sim')).toBeNull();
+    fixture.componentRef.setInput('simulation', [{ machineId: 'm', agentId: 'c', sequence: 12 }]); fixture.detectChanges();
+    expect(element.querySelector('.sim')?.getAttribute('data-tone')).toBe('error');
+    expect(element.querySelector('.sim')?.textContent).toBe('SIM'); expect(text()).toContain('CPU 18 %');
+    fixture.componentRef.setInput('live', false); fixture.detectChanges();
+    expect(element.querySelector('.sim')).toBeNull();
+  });
+
   it('binds ?node= deep links, selection and Replay to here to the shared replay', async () => {
     const source = new ReplaySource(parseScenario(JSON.parse(readFileSync('public/demo/scenario.json', 'utf8'))));
     source.seek(source.total);
     const views = () => selectViews(source.projection());
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'fleet', component: FleetPage }]),
-      { provide: DeckState, useValue: { source: signal(source), seek: (n: number) => source.seekToSequence(n), views } }] });
+      { provide: DeckState, useValue: { liveSimulation: () => [], source: signal(source), seek: (n: number) => source.seekToSequence(n), views } }] });
     const machine = views().machines[0];
     const node = `${machine.id}/${machine.agents[0].id}`;
     const harness = await RouterTestingHarness.create(`/fleet?node=${encodeURIComponent(node)}`);

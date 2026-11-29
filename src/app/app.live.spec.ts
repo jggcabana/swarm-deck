@@ -102,7 +102,7 @@ describe('Live-first shell', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ streamId: 'empty', events: [], nextAfter: 0 })));
     const { host, deck } = await mount();
     expect(deck.live()?.connection()).toBe('connected');
-    expect(host.textContent).toContain('No devices registered yet'); expect(host.textContent).toContain('Enroll a device');
+    expect(host.textContent).toContain('No devices registered yet'); expect(host.textContent).toContain('Enroll a machine');
     expect(host.querySelector('[data-kpi], [data-health=clear], app-route-strip')).toBeNull();
   });
   it('replaces the work area with the empty-device hint only while connected, retaining an alert after empty success then failure', async () => {
@@ -130,17 +130,46 @@ describe('Live-first shell', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 401 }));
     const { host } = await mount(); expect(host.textContent).toContain('Operator credential not set');
   });
-  it('labels simulated live work and replaces the transport with a keyboard-reachable live status', async () => {
-    const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events.slice(0, 2);
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 2 })));
-    const { host, deck } = await mount();
-    expect(host.textContent).toContain('Live relay · simulated work');
+  it('labels a clean stream Live relay without simulation wording and replaces the transport with a keyboard-reachable live status', async () => {
+    const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events.slice(0, 3);
+    events[1].payload.runtime = 'Relay.Agent'; events[2].payload.simulated = false;
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 3 })));
+    const { host, deck, fixture } = await mount();
+    expect(host.querySelector('[data-mode-plate]')?.textContent).toBe('LIVE, Live relay');
+    expect(host.textContent).not.toMatch(/\bsim(?:ulation|ulated)?\b/i);
+    expect(host.querySelector('[data-simulation-alert]')).toBeNull();
     expect(host.querySelector('app-service-dock')?.getAttribute('aria-label')).toBe('Live connection');
     expect(host.querySelector('[aria-label="Live relay status"]')?.getAttribute('tabindex')).toBe('0');
     expect(host.querySelector('.masthead .live-pill')).toBeNull();
     expect(host.querySelector('main [data-connection-alert]')).toBeNull();
     expect(host.querySelector('app-replay-controls, app-route-strip')).toBeNull();
     expect(deck.at()).toBeNull();
+    await TestBed.inject(Router).navigateByUrl('/fleet'); await fixture.whenStable();
+    expect(host.querySelector('app-fleet')?.textContent).toContain('CPU 18 % · RAM 32 %');
+    expect(host.querySelector('app-fleet .sim')).toBeNull();
+  });
+  it('raises one live boundary alert and persistent machine SIM mark while retaining simulated and later real data', async () => {
+    const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events.slice(0, 3);
+    events[1].payload.runtime = 'Relay.Agent';
+    const later = { ...events[2], eventId: 'real-heartbeat', sequence: 4, payload: { simulated: false, cpuPercent: 31, ramPercent: 40 } };
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 3 })))
+      .mockImplementation(async () => new Response(JSON.stringify({ streamId: later.streamId, events: [later], nextAfter: 4 })));
+    const clock = timedLive();
+    const { fixture, host, deck } = await mount();
+    expect(host.querySelectorAll('[role=alert][data-simulation-alert]')).toHaveLength(1);
+    expect(host.querySelector('[data-simulation-alert]')?.textContent).toContain('Simulation detected in the live stream');
+    expect(host.querySelector('[data-simulation-alert]')?.textContent).toContain('den-tower');
+    expect(host.querySelector('[data-simulation-alert]')?.textContent).toContain('den-tower-controller');
+    expect(host.querySelector('[data-simulation-alert]')?.textContent).toContain('#3');
+    await TestBed.inject(Router).navigateByUrl('/fleet'); await fixture.whenStable();
+    expect(host.querySelector('[data-machine=den-tower] .sim')?.getAttribute('data-tone')).toBe('error');
+    expect(host.querySelector('app-fleet')?.textContent).toContain('CPU 18 %');
+    await clock.advance(1000); await fixture.whenStable();
+    expect(host.querySelectorAll('[data-simulation-alert]')).toHaveLength(1);
+    expect(host.querySelector('[data-simulation-alert]')?.textContent).toContain('#3');
+    expect(host.querySelector('[data-machine=den-tower] .sim')?.getAttribute('data-tone')).toBe('error');
+    expect(host.querySelector('app-fleet')?.textContent).toContain('CPU 31 %');
+    expect(deck.live()?.eventCount()).toBe(4);
   });
   it('redirects a legacy search selection while retaining the hash and at', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: MOCK_PLATFORM_LOCATION_CONFIG,

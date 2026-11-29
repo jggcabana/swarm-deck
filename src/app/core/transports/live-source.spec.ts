@@ -71,12 +71,13 @@ describe('LiveSource', () => {
   it('advances nextAfter past an overlapping usage report and keeps folding later rows and their gap state', async () => {
     const clock = new Clock();
     const usage: RelayEvent = { ...event(1), eventType: 'UsageReported', machineId: 'den-tower', agentId: 'controller',
-      payload: { source: 'simulated', intervalStart: '2026-01-01T00:00:00Z', intervalEnd: '2026-01-01T00:00:01Z', windowPercent: 5 } };
-    const overlap = { ...usage, sequence: 2, eventId: 'overlap' };
+      payload: { source: 'runner', intervalStart: '2026-01-01T00:00:00Z', intervalEnd: '2026-01-01T00:00:01Z', windowPercent: 5 } };
+    const overlap = { ...usage, sequence: 2, eventId: 'overlap', payload: { ...usage.payload, source: 'simulated' as const } };
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page([usage, overlap, event(3)]))
       .mockResolvedValueOnce(page([event(4)])).mockImplementation(async () => page([], 'first', 4));
     source = new LiveSource(fetcher, clock); await settle();
     expect(source.connection()).toBe('connected');
+    expect(source.simulationFindings()[0]?.sequence).toBe(2);
     expect(source.projection().diagnostics.map(d => d.code)).toContain('overlapping-usage');
     expect(source.projection().timeline?.map(e => e.sequence)).toEqual([1]);
     // The unchanged reducer requires the declined sequence before advancing the projection.
@@ -162,6 +163,20 @@ describe('LiveSource', () => {
     expect(status()).toBe('busy');
     await clock.advance(DEFAULT_FRESHNESS.stallTimeoutMs); expect(status()).toBe('stalled');
     await clock.advance(DEFAULT_FRESHNESS.heartbeatTimeoutMs); expect(status()).toBe('offline');
+  });
+  it('keeps the first simulation finding per machine through clean telemetry and clears it only on stream reset', async () => {
+    const clock = new Clock();
+    const heartbeat = (sequence: number, simulated: boolean): RelayEvent => ({ ...event(sequence), machineId: 'den-tower',
+      agentId: 'agent', eventType: 'HeartbeatReceived', payload: { simulated, cpuPercent: 18, ramPercent: 32 } });
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(page([event(1), heartbeat(2, true)]))
+      .mockResolvedValueOnce(page([heartbeat(3, true), heartbeat(4, false)]))
+      .mockResolvedValueOnce(page([], 'second')).mockImplementation(async () => page([event(1, 'second')], 'second'));
+    source = new LiveSource(fetcher, clock); await settle();
+    expect(source.simulationFindings()).toEqual([{ machineId: 'den-tower', agentId: 'agent', sequence: 2 }]);
+    await clock.advance(1000);
+    expect(source.simulationFindings()).toHaveLength(1); expect(source.simulationFindings()[0].sequence).toBe(2);
+    expect(source.eventCount()).toBe(4); expect(source.projection().machines.get('den-tower')?.resources?.simulated).toBe(false);
+    await clock.advance(1000); expect(source.simulationFindings()).toEqual([]);
   });
   it('closes timers and ignores an in-flight result even when cancellation is ignored', async () => {
     const clock = new Clock(); clock.cancel = () => undefined;

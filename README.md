@@ -2,6 +2,8 @@
 
 SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. Its six views derive status, counts and charts from the ordered event stream through a pure reducer. Deck is read-only.
 
+Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. A simulated event on a live stream raises a boundary alert; it is never quietly relabelled as live work.
+
 **What you are looking at.** An operator console replaying the fictional Pantry
 fleet story in the static demo. Every replay view is labelled **SIMULATION / REPLAY**: workers, work and
 verification results are simulated. Overview brings problems to the front; Fleet
@@ -70,15 +72,18 @@ npm start
 ```
 
 Open `http://localhost:4200`. This is the live monitor. In the SwarmRelay checkout,
-start `pwsh ./demo/run-live.ps1`. Set `SWARM_RELAY_OPERATOR` in the environment
+start `pwsh ./demo/run-live.ps1` (relay only). Set `SWARM_RELAY_OPERATOR` in the environment
 of the terminal that starts Deck, using the operator credential issued on the
 relay host. The dev proxy forwards `/relay/*` to `127.0.0.1:5080` and adds the
 bearer server-side. Never copy it into browser code, URLs, logs or bundle files.
 **Never serve this dev server on the network; keep the localhost host setting.**
 
 No relay or no credential shows connection guidance, never a replay fallback.
-A connected empty relay shows the device enrollment hint. Simulator runtimes are
-labelled `(simulated)`; live simulated work is labelled separately from replay.
+A connected empty relay asks you to enroll a machine on the relay host and start
+Relay.Agent on it; see SwarmRelay `docs/demo/live.md`. Live CPU and RAM are real
+heartbeat measurements; absent values remain unknown. If simulation crosses the
+live boundary, one alert names its first event and Fleet keeps an error SIM mark.
+The data remains visible for diagnosis; replay retains its simulation labels.
 Choose a recorded run in the masthead, or open `?replay=fleet#/overview?at=116`.
 Old `?scenario=` links redirect to `?replay=` while retaining the hash and position.
 For a replay-only dev server, run `npx ng serve -c demo`.
