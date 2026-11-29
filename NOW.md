@@ -35,6 +35,10 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-29 (owner ask: a first-time tutorial with focused elements and overlay tooltips, with clear live/simulation bounds): DCK-027 on sol-b. The design comes from Impeccable's onboard playbook, which already names this pattern as the guided tour. It is in-house with no dependency: a spotlight rectangle with a scrim shadow and a band-material sign card, anchored on desktop and docked above the service dock below 768 px. There are two tours (replay, 6 steps; live, 5 steps), selected by deck.live() and remembered separately. Absent targets are skipped, never fabricated; live copy and targets are boundary-tested. Recorded in ADR 0004 and the surface brief.
+  - Rejected: Driver.js or Shepherd (a dependency, and a look that fights the band world), one shared tour with mode copy (blurs the boundary), a sandbox tutorial mode.
+  - Reversible.
+
 - 2026-11-29 (owner: "yes, make public both, then publish pages"): jggcabana/swarm-relay and jggcabana/swarm-deck are public. Pages publishes the replay-only demo build (`ng build -c demo --base-href /swarm-deck/`, gitleaks-clean dist, no LiveSource, relay fetch or bearer code in the bundle) to an orphan `gh-pages` branch, built locally from main 60a8cb5. Hash routing, `.nojekyll`, and a 404.html copy of index.
   - Rejected: a Pages deploy workflow. It would add a hosted workflow outside the scanning-only workflow authority; the branch publish needs no workflow change.
   - Republishing is manual: rebuild with the same command and commit to `gh-pages` (C:/src/.worktrees/deck-pages).
