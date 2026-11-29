@@ -1,0 +1,1688 @@
+{
+  "metadata": {
+    "label": "Synthetic Pantry story: recipe imports and three-machine recovery",
+    "synthetic": true
+  },
+  "events": [
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-001",
+      "sequence": 1,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "machineId": "den-tower",
+      "payload": {
+        "name": "den-tower",
+        "capabilities": [
+          "orchestrate",
+          "typescript",
+          "delivery"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-002",
+      "sequence": 2,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "role": "controller",
+        "runtime": "sol6.1 (simulated)",
+        "capabilities": [
+          "orchestrate"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-003",
+      "sequence": 3,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:00Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-004",
+      "sequence": 4,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "shelf-mini",
+      "payload": {
+        "name": "shelf-mini",
+        "capabilities": [
+          "data",
+          "delivery",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-005",
+      "sequence": 5,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "payload": {
+        "role": "recipe-importer",
+        "runtime": "sol6.1 (simulated)",
+        "capabilities": [
+          "data",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-006",
+      "sequence": 6,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-007",
+      "sequence": 7,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "payload": {
+        "role": "recipe-sync",
+        "runtime": "sol6.1 (simulated)",
+        "capabilities": [
+          "delivery",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-008",
+      "sequence": 8,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:01Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-009",
+      "sequence": 9,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "attic-laptop",
+      "payload": {
+        "name": "attic-laptop",
+        "capabilities": [
+          "review",
+          "qa",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-010",
+      "sequence": 10,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "role": "import-reviewer",
+        "runtime": "sol6.1 (simulated)",
+        "capabilities": [
+          "review",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-011",
+      "sequence": 11,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "role": "recipe-tester",
+        "runtime": "sol6.1 (simulated)",
+        "capabilities": [
+          "qa",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-012",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-013",
+      "sequence": 13,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-014",
+      "sequence": 14,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "role": "format-editor",
+        "runtime": "sol6.1 (simulated)",
+        "capabilities": [
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-015",
+      "sequence": 15,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "role": "sync-recovery",
+        "runtime": "sol6.1 (simulated)",
+        "capabilities": [
+          "delivery",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-016",
+      "sequence": 16,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-017",
+      "sequence": 17,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-018",
+      "sequence": 18,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:02Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "den-tower/format-editor",
+        "summary": "Pantry import work is ready. Define the recipe format before parsing ingredients and syncing recipes (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-019",
+      "sequence": 19,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-01-01T00:00:03Z",
+      "taskId": "pan-301",
+      "payload": {
+        "title": "PAN-301: Define the recipe import format",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-020",
+      "sequence": 20,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-01-01T00:00:03Z",
+      "taskId": "pan-302",
+      "payload": {
+        "title": "PAN-302: Parse ingredients from recipe CSV files",
+        "dependsOn": [
+          "pan-301"
+        ],
+        "requiredCapabilities": [
+          "data"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-021",
+      "sequence": 21,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-01-01T00:00:03Z",
+      "taskId": "pan-303",
+      "payload": {
+        "title": "PAN-303: Sync imported recipes to the meal planner",
+        "dependsOn": [
+          "pan-301",
+          "pan-302"
+        ],
+        "requiredCapabilities": [
+          "delivery",
+          "typescript"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-022",
+      "sequence": 22,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-01-01T00:00:03Z",
+      "taskId": "pan-304",
+      "payload": {
+        "title": "PAN-304: Review recipe import format compatibility",
+        "dependsOn": [
+          "pan-301",
+          "pan-302"
+        ],
+        "requiredCapabilities": [
+          "review"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-023",
+      "sequence": 23,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-01-01T00:00:03Z",
+      "taskId": "pan-305",
+      "payload": {
+        "title": "PAN-305: Write integration tests for recipe import recovery",
+        "dependsOn": [
+          "pan-303",
+          "pan-304"
+        ],
+        "requiredCapabilities": [
+          "qa"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-024",
+      "sequence": 24,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-01-01T00:00:03Z",
+      "taskId": "pan-306",
+      "payload": {
+        "title": "PAN-306: Prepare the recipe import release",
+        "dependsOn": [
+          "pan-305"
+        ],
+        "requiredCapabilities": [
+          "orchestrate"
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-025",
+      "sequence": 25,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:04Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "taskId": "pan-301",
+      "attemptId": "pan-301-1",
+      "payload": {
+        "leaseId": "pan-301-pan-301-1-lease",
+        "expiresAt": "2026-01-01T00:00:20Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-026",
+      "sequence": 26,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:04Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "taskId": "pan-301",
+      "attemptId": "pan-301-1",
+      "payload": {
+        "leaseId": "pan-301-pan-301-1-lease"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-027",
+      "sequence": 27,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-01-01T00:00:06Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "taskId": "pan-301",
+      "attemptId": "pan-301-1",
+      "payload": {
+        "summary": "Recipe import fields defined; checking serving quantities (simulated).",
+        "progressPercent": 50
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-028",
+      "sequence": 28,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-01-01T00:00:09Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "taskId": "pan-301",
+      "attemptId": "pan-301-1",
+      "payload": {
+        "summary": "Define the recipe import format: change ready; tests pass (simulated).",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-029",
+      "sequence": 29,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:09Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "shelf-mini/recipe-importer",
+        "summary": "PAN-301 format ready; start parsing the sample recipe CSV files (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-030",
+      "sequence": 30,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-031",
+      "sequence": 31,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-032",
+      "sequence": 32,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-033",
+      "sequence": 33,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-034",
+      "sequence": 34,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-035",
+      "sequence": 35,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-036",
+      "sequence": 36,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-037",
+      "sequence": 37,
+      "eventType": "UsageReported",
+      "timestamp": "2026-01-01T00:00:10Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "intervalStart": "2026-01-01T00:00:00Z",
+        "intervalEnd": "2026-01-01T00:00:10Z",
+        "source": "simulated",
+        "inputTokens": 1000,
+        "outputTokens": 250,
+        "windowPercent": 20,
+        "resetsAt": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-038",
+      "sequence": 38,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:11Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "taskId": "pan-302",
+      "attemptId": "pan-302-1",
+      "payload": {
+        "leaseId": "pan-302-pan-302-1-lease",
+        "expiresAt": "2026-01-01T00:00:30Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-039",
+      "sequence": 39,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:11Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "taskId": "pan-302",
+      "attemptId": "pan-302-1",
+      "payload": {
+        "leaseId": "pan-302-pan-302-1-lease"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-040",
+      "sequence": 40,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-01-01T00:00:13Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "taskId": "pan-302",
+      "attemptId": "pan-302-1",
+      "payload": {
+        "summary": "Parse ingredients from recipe CSV files: change ready; tests pass (simulated).",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-041",
+      "sequence": 41,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:13Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "shelf-mini/recipe-sync",
+        "summary": "PAN-302 ingredient parsing ready; recipe sync and format review can run in parallel (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-042",
+      "sequence": 42,
+      "eventType": "UsageReported",
+      "timestamp": "2026-01-01T00:00:14Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "payload": {
+        "intervalStart": "2026-01-01T00:00:00Z",
+        "intervalEnd": "2026-01-01T00:00:14Z",
+        "source": "simulated",
+        "inputTokens": 1000,
+        "outputTokens": 250,
+        "windowPercent": 35,
+        "resetsAt": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-043",
+      "sequence": 43,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:14Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "taskId": "pan-304",
+      "attemptId": "pan-304-1",
+      "payload": {
+        "leaseId": "pan-304-pan-304-1-lease",
+        "expiresAt": "2026-01-01T00:01:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-044",
+      "sequence": 44,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:14Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "taskId": "pan-304",
+      "attemptId": "pan-304-1",
+      "payload": {
+        "leaseId": "pan-304-pan-304-1-lease"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-045",
+      "sequence": 45,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:15Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "taskId": "pan-303",
+      "attemptId": "pan-303-1",
+      "payload": {
+        "leaseId": "pan-303-pan-303-1-lease",
+        "expiresAt": "2026-01-01T00:00:26Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-046",
+      "sequence": 46,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:16Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "taskId": "pan-303",
+      "attemptId": "pan-303-1",
+      "payload": {
+        "leaseId": "pan-303-pan-303-1-lease"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-047",
+      "sequence": 47,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-01-01T00:00:17Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "taskId": "pan-303",
+      "attemptId": "pan-303-1",
+      "payload": {
+        "summary": "Imported recipes staged for meal-plan sync; waiting for transfer (simulated).",
+        "progressPercent": 50
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-048",
+      "sequence": 48,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-049",
+      "sequence": 49,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-050",
+      "sequence": 50,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-051",
+      "sequence": 51,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-importer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-052",
+      "sequence": 52,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-053",
+      "sequence": 53,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-054",
+      "sequence": 54,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-055",
+      "sequence": 55,
+      "eventType": "UsageReported",
+      "timestamp": "2026-01-01T00:00:18Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "payload": {
+        "intervalStart": "2026-01-01T00:00:00Z",
+        "intervalEnd": "2026-01-01T00:00:18Z",
+        "source": "simulated",
+        "inputTokens": 1000,
+        "outputTokens": 250,
+        "windowPercent": 45,
+        "resetsAt": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-056",
+      "sequence": 56,
+      "eventType": "MachineDisconnected",
+      "timestamp": "2026-01-01T00:00:20Z",
+      "machineId": "shelf-mini",
+      "payload": {
+        "reason": "shelf-mini connection lost during recipe sync (simulated)"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-057",
+      "sequence": 57,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-01-01T00:00:20Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "payload": {
+        "state": "offline",
+        "reason": "shelf-mini disconnected (simulated)"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-058",
+      "sequence": 58,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:21Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "den-tower/sync-recovery",
+        "summary": "Wait for shelf-mini's recipe-sync lease to expire before recovering PAN-303 (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-059",
+      "sequence": 59,
+      "eventType": "ApprovalRequested",
+      "timestamp": "2026-01-01T00:00:22Z",
+      "taskId": "pan-304",
+      "payload": {
+        "approvalId": "recipe-import-format",
+        "category": "format-change",
+        "summary": "Approve changing the recipe import format to include serving quantities",
+        "impact": "Simulation only; older Pantry recipe files need a compatibility check. No external action is taken.",
+        "simulated": true
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-060",
+      "sequence": 60,
+      "eventType": "AgentStatusChanged",
+      "timestamp": "2026-01-01T00:00:22Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "status": "awaiting-approval",
+        "reason": "recipe import format approval pending (simulated)"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-061",
+      "sequence": 61,
+      "eventType": "TaskLeaseExpired",
+      "timestamp": "2026-01-01T00:00:26Z",
+      "machineId": "shelf-mini",
+      "agentId": "recipe-sync",
+      "taskId": "pan-303",
+      "attemptId": "pan-303-1",
+      "payload": {
+        "leaseId": "pan-303-pan-303-1-lease",
+        "willRetry": true
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-062",
+      "sequence": 62,
+      "eventType": "TaskRequeued",
+      "timestamp": "2026-01-01T00:00:26Z",
+      "taskId": "pan-303",
+      "payload": {
+        "reason": "recipe-sync lease expired; retry on den-tower (simulated)"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-063",
+      "sequence": 63,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:27Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "taskId": "pan-303",
+      "attemptId": "pan-303-2",
+      "payload": {
+        "leaseId": "pan-303-pan-303-2-lease",
+        "expiresAt": "2026-01-01T00:00:50Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-064",
+      "sequence": 64,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:27Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "taskId": "pan-303",
+      "attemptId": "pan-303-2",
+      "payload": {
+        "leaseId": "pan-303-pan-303-2-lease"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-065",
+      "sequence": 65,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:28Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-066",
+      "sequence": 66,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:28Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-067",
+      "sequence": 67,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:28Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-068",
+      "sequence": 68,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:28Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-069",
+      "sequence": 69,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:28Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-070",
+      "sequence": 70,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:28Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "attic-laptop/recipe-tester",
+        "summary": "PAN-303 replacement lease acquired on den-tower; integration tests follow sync and format review (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-071",
+      "sequence": 71,
+      "eventType": "ApprovalResolved",
+      "timestamp": "2026-01-01T00:00:30Z",
+      "taskId": "pan-304",
+      "payload": {
+        "approvalId": "recipe-import-format",
+        "decision": "approved",
+        "operatorId": "commander",
+        "simulated": true
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-072",
+      "sequence": 72,
+      "eventType": "AgentStatusChanged",
+      "timestamp": "2026-01-01T00:00:30Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "status": "busy",
+        "reason": "recipe import format approval resolved (simulated)"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-073",
+      "sequence": 73,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-01-01T00:00:30Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "taskId": "pan-304",
+      "attemptId": "pan-304-1",
+      "payload": {
+        "summary": "Approved serving-quantity format checked against older recipe files (simulated).",
+        "progressPercent": 50
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-074",
+      "sequence": 74,
+      "eventType": "UsageReported",
+      "timestamp": "2026-01-01T00:00:31Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "intervalStart": "2026-01-01T00:00:00Z",
+        "intervalEnd": "2026-01-01T00:00:31Z",
+        "source": "simulated",
+        "inputTokens": 1000,
+        "outputTokens": 250,
+        "windowPercent": 100,
+        "resetsAt": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-075",
+      "sequence": 75,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-01-01T00:00:31Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "state": "exhausted",
+        "reason": "usage window exhausted; finish this lease and take no new leases (simulated)"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-076",
+      "sequence": 76,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-01-01T00:00:32Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "taskId": "pan-304",
+      "attemptId": "pan-304-1",
+      "payload": {
+        "summary": "Review recipe import format compatibility: tests pass; reviewer usage exhausted (simulated).",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-077",
+      "sequence": 77,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-01-01T00:00:32Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "taskId": "pan-303",
+      "attemptId": "pan-303-2",
+      "payload": {
+        "summary": "Sync imported recipes to the meal planner: recovered on den-tower; tests pass (simulated).",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-078",
+      "sequence": 78,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:32Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "attic-laptop/recipe-tester",
+        "summary": "PAN-303 recovered sync and PAN-304 approved review are complete; begin import recovery tests (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-079",
+      "sequence": 79,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:33Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "taskId": "pan-305",
+      "attemptId": "pan-305-1",
+      "payload": {
+        "leaseId": "pan-305-pan-305-1-lease",
+        "expiresAt": "2026-01-01T00:00:58Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-080",
+      "sequence": 80,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:33Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "taskId": "pan-305",
+      "attemptId": "pan-305-1",
+      "payload": {
+        "leaseId": "pan-305-pan-305-1-lease"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-081",
+      "sequence": 81,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-01-01T00:00:34Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "taskId": "pan-305",
+      "attemptId": "pan-305-1",
+      "payload": {
+        "summary": "Import recovery tests started; checking interrupted recipe transfers (simulated).",
+        "progressPercent": 50
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-082",
+      "sequence": 82,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:40Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-083",
+      "sequence": 83,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:40Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-084",
+      "sequence": 84,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:40Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-085",
+      "sequence": 85,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:40Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-086",
+      "sequence": 86,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:40Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-087",
+      "sequence": 87,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:51Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-088",
+      "sequence": 88,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:51Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-089",
+      "sequence": 89,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:51Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-090",
+      "sequence": 90,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:51Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "qa-stall-heartbeat",
+      "sequence": 91,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:51Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-092",
+      "sequence": 92,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:52Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "attic-laptop/recipe-tester",
+        "summary": "PAN-305 tests have stalled while attic-laptop heartbeat stays healthy; resume the interrupted-transfer checks (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-093",
+      "sequence": 93,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-01-01T00:00:53Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "taskId": "pan-305",
+      "attemptId": "pan-305-1",
+      "payload": {
+        "summary": "Import recovery tests resumed after the interrupted-transfer check stalled (simulated).",
+        "progressPercent": 50
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-094",
+      "sequence": 94,
+      "eventType": "UsageReported",
+      "timestamp": "2026-01-01T00:00:54Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "intervalStart": "2026-01-01T00:00:00Z",
+        "intervalEnd": "2026-01-01T00:00:54Z",
+        "source": "simulated",
+        "inputTokens": 1000,
+        "outputTokens": 250,
+        "windowPercent": 60,
+        "resetsAt": "2026-01-01T01:00:00Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-095",
+      "sequence": 95,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-01-01T00:00:54Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "taskId": "pan-305",
+      "attemptId": "pan-305-1",
+      "payload": {
+        "summary": "Write integration tests for recipe import recovery: change ready; tests pass (simulated).",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-096",
+      "sequence": 96,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:54Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "den-tower/den-tower-controller",
+        "summary": "PAN-305 tests pass; prepare the recipe import release. Exhausted reviewer takes no new work (simulated)."
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-097",
+      "sequence": 97,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-01-01T00:00:55Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "taskId": "pan-306",
+      "attemptId": "pan-306-1",
+      "payload": {
+        "leaseId": "pan-306-pan-306-1-lease",
+        "expiresAt": "2026-01-01T00:01:10Z"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-098",
+      "sequence": 98,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-01-01T00:00:55Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "taskId": "pan-306",
+      "attemptId": "pan-306-1",
+      "payload": {
+        "leaseId": "pan-306-pan-306-1-lease"
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-099",
+      "sequence": 99,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-01-01T00:00:58Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "taskId": "pan-306",
+      "attemptId": "pan-306-1",
+      "payload": {
+        "summary": "Prepare the recipe import release: all six Pantry tasks complete; tests pass (simulated).",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-100",
+      "sequence": 100,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:59Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-101",
+      "sequence": 101,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:59Z",
+      "machineId": "den-tower",
+      "agentId": "format-editor",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-102",
+      "sequence": 102,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:59Z",
+      "machineId": "den-tower",
+      "agentId": "sync-recovery",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-103",
+      "sequence": 103,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:59Z",
+      "machineId": "attic-laptop",
+      "agentId": "import-reviewer",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-104",
+      "sequence": 104,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-01-01T00:00:59Z",
+      "machineId": "attic-laptop",
+      "agentId": "recipe-tester",
+      "payload": {
+        "simulated": true,
+        "cpuPercent": 18,
+        "ramPercent": 32
+      }
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "synthetic-fleet-controller-v1",
+      "eventId": "fleet-105",
+      "sequence": 105,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-01-01T00:00:59Z",
+      "machineId": "den-tower",
+      "agentId": "den-tower-controller",
+      "payload": {
+        "recipientType": "agent",
+        "recipientId": "attic-laptop/recipe-tester",
+        "summary": "Controller finished: six tasks complete, recipe sync recovered, Pantry import release ready (simulated)."
+      }
+    }
+  ]
+}

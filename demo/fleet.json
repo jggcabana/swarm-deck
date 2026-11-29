@@ -1,0 +1,3111 @@
+{
+  "metadata": {
+    "label": "Recorded Relay run @ 130ce7b (REL-018 fleet; simulated workers)",
+    "synthetic": false,
+    "source": {
+      "repository": "swarm-relay",
+      "assignment": "REL-018",
+      "commit": "130ce7bda217e18015a31b52f029b63636be8ad4",
+      "recordedAt": "2026-11-28T11:16:18.8658405Z",
+      "eventsSha256": "3dcfadf05ed02bcfa0d391294e55aca9a0047eb1d79bd289398c932dd5077941",
+      "eventCount": 146
+    }
+  },
+  "events": [
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "32d8e37a4cad4331a21e086e36ace46b",
+      "sequence": 1,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:15:40.7663311Z",
+      "payload": {
+        "title": "Add CSV export to the shopping list",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-101"
+      },
+      "taskId": "pan-101"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d34348dd273b4a53a9de5125efef821f",
+      "sequence": 2,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:15:40.8151286Z",
+      "payload": {
+        "title": "Fix rounding when converting grams to cups",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-102"
+      },
+      "taskId": "pan-102"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "15141d7d0997429c934d80572b56564c",
+      "sequence": 3,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:15:40.8278944Z",
+      "payload": {
+        "title": "Paginate the recipe list",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-103"
+      },
+      "taskId": "pan-103"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "62b1e88e446148aab4db39fc8d61fa54",
+      "sequence": 4,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:15:40.8416443Z",
+      "payload": {
+        "title": "Add a print layout for recipes",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-104"
+      },
+      "taskId": "pan-104"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "32105984d533474f8068843fd4b78034",
+      "sequence": 5,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:15:40.8532577Z",
+      "payload": {
+        "title": "Debounce ingredient search",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-105"
+      },
+      "taskId": "pan-105"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "caa2e2e9d0434d23912992bae40de9b6",
+      "sequence": 6,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:15:40.8663267Z",
+      "payload": {
+        "title": "Upgrade the date library",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-106"
+      },
+      "taskId": "pan-106"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "9950531fe69f4b34b6eeef64daa0a2b0",
+      "sequence": 7,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-11-28T11:15:41.4524511Z",
+      "payload": {
+        "name": "den-tower",
+        "capabilities": [
+          "mock"
+        ]
+      },
+      "machineId": "den-tower"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "1d3a8ebfb67f4851a8167891a34f2318",
+      "sequence": 8,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-28T11:15:41.4524511Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "opus-5.5 medium (simulated)",
+        "capabilities": [
+          "mock"
+        ],
+        "leaseCapacity": 3
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "fe426011a56f4b7097e90d5c7a0ae976",
+      "sequence": 9,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:41.5368093Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        },
+        "renewals": []
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "b87c59e8f0284667a8430fe9bf37638b",
+      "sequence": 10,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:41.5368093Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:41.4890617Z",
+        "intervalEnd": "2026-11-28T11:15:41.4926518Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "ea03100b77d147d3ad087dcbd1bf94d8",
+      "sequence": 11,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:41.5926324Z",
+      "payload": {
+        "leaseId": "6306cbe3c8d94f478a63b2e8f0635551",
+        "expiresAt": "2026-11-28T11:15:53.5926324Z"
+      },
+      "taskId": "pan-101",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "f565d6e6f8274de89c9d143df1c59420"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e559a93cbb4b4d6694d5a6a083220e41",
+      "sequence": 12,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:41.6125249Z",
+      "payload": {
+        "leaseId": "5bc881b4604e4b5485c2c0361ca27614",
+        "expiresAt": "2026-11-28T11:15:53.6125249Z"
+      },
+      "taskId": "pan-102",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "47b4f10e1a8f42ed82cf93a3269c0861"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "ade448d7d7d04e11b1fe5902d0b5face",
+      "sequence": 13,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:41.6208017Z",
+      "payload": {
+        "leaseId": "4e8c6ad1ed4046baa985b5031217e9e0",
+        "expiresAt": "2026-11-28T11:15:53.6208017Z"
+      },
+      "taskId": "pan-103",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "b8a080f8123b41bf9b26b93ac8d78956"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "46f53085125049cb97f0ed180efed35a",
+      "sequence": 14,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:42.6461892Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-f565d6e6f8274de89c9d143df1c59420",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-47b4f10e1a8f42ed82cf93a3269c0861",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-b8a080f8123b41bf9b26b93ac8d78956",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "stalled"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "6306cbe3c8d94f478a63b2e8f0635551",
+            "taskId": "pan-101",
+            "attemptId": "f565d6e6f8274de89c9d143df1c59420",
+            "expiresAt": "2026-11-28T11:15:54.6461892Z"
+          },
+          {
+            "leaseId": "5bc881b4604e4b5485c2c0361ca27614",
+            "taskId": "pan-102",
+            "attemptId": "47b4f10e1a8f42ed82cf93a3269c0861",
+            "expiresAt": "2026-11-28T11:15:54.6461892Z"
+          },
+          {
+            "leaseId": "4e8c6ad1ed4046baa985b5031217e9e0",
+            "taskId": "pan-103",
+            "attemptId": "b8a080f8123b41bf9b26b93ac8d78956",
+            "expiresAt": "2026-11-28T11:15:54.6461892Z"
+          }
+        ]
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "ac43e09a17674736915bc03906893cdc",
+      "sequence": 15,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:42.6461892Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:41.4926518Z",
+        "intervalEnd": "2026-11-28T11:15:42.6357571Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.072
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "bc1076e7bdfa42849e91afa450a3d5a0",
+      "sequence": 16,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:15:42.6675979Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-101 Add CSV export to the shopping list: the brief is ambiguous; needs a commander decision",
+        "messageId": "729a864d94f14904b4cc503a5cfbf219",
+        "senderId": "den-tower",
+        "type": "QUESTION",
+        "taskId": "pan-101",
+        "senderMachineId": "den-tower"
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "c26f6cffe0274a6bb4d2e034259c4f35",
+      "sequence": 17,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:15:42.6827131Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-102 Fix rounding when converting grams to cups: the brief is ambiguous; needs a commander decision",
+        "messageId": "b738b4e226434469a8cc813fb4d2fc26",
+        "senderId": "den-tower",
+        "type": "QUESTION",
+        "taskId": "pan-102",
+        "senderMachineId": "den-tower"
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "3f2ca0ac9d524ee895626793049858ad",
+      "sequence": 18,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:15:42.6921274Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-103 Paginate the recipe list: the brief is ambiguous; needs a commander decision",
+        "messageId": "ff0a0e53b63446dc94777574331e608e",
+        "senderId": "den-tower",
+        "type": "QUESTION",
+        "taskId": "pan-103",
+        "senderMachineId": "den-tower"
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "bd744629f61e48d180e6d69f650a5a0a",
+      "sequence": 19,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:15:42.7626249Z",
+      "payload": {
+        "messageId": "729a864d94f14904b4cc503a5cfbf219",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "2b93c296e8d44f2f9d6063c41dd4a610",
+      "sequence": 20,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:15:42.8287633Z",
+      "payload": {
+        "messageId": "b738b4e226434469a8cc813fb4d2fc26",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "7e40562ebc1144e38f1af2f7c3add65e",
+      "sequence": 21,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:15:42.8396258Z",
+      "payload": {
+        "messageId": "ff0a0e53b63446dc94777574331e608e",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "3eb0ac63f816436fa4ca7c3476f85c36",
+      "sequence": 22,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-11-28T11:15:42.9409146Z",
+      "payload": {
+        "name": "shelf-mini",
+        "capabilities": [
+          "mock"
+        ]
+      },
+      "machineId": "shelf-mini"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d29137b87196474e91f611b19c406a5b",
+      "sequence": 23,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-28T11:15:42.9409146Z",
+      "payload": {
+        "role": "controller",
+        "runtime": "opus-5.5 medium (simulated)",
+        "capabilities": [
+          "mock"
+        ],
+        "leaseCapacity": 3
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "41fe4b6d51b8433a93ed68501955a4b6",
+      "sequence": 24,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:42.9817791Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        },
+        "renewals": []
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "a256d25fa5a6472c89b5365b31c60d86",
+      "sequence": 25,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:42.9817791Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:42.9590373Z",
+        "intervalEnd": "2026-11-28T11:15:42.962294Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "92e6191122ff46eab5fad60266c22b10",
+      "sequence": 26,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:43.0092393Z",
+      "payload": {
+        "leaseId": "0d734612396347a1836cdf17102077de",
+        "expiresAt": "2026-11-28T11:15:55.0092393Z"
+      },
+      "taskId": "pan-104",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "3719960593b7423a85f5d3a96f2a8286"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "c2b561c8d5e547c69b68cca0c9942151",
+      "sequence": 27,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:43.0240056Z",
+      "payload": {
+        "leaseId": "7ebe2a4ce40447cfb9eba6a11812695c",
+        "expiresAt": "2026-11-28T11:15:55.0240056Z"
+      },
+      "taskId": "pan-105",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "754c1b155bda41408a082753f5443af8"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "6d0fdc7102c54036a0d6fa25d74ddc13",
+      "sequence": 28,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:43.0337262Z",
+      "payload": {
+        "leaseId": "72dbd320f5d046ef95fd6acec68475cf",
+        "expiresAt": "2026-11-28T11:15:55.0337262Z"
+      },
+      "taskId": "pan-106",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "07a753296afa46b292e34929802e757e",
+      "sequence": 29,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:43.7167161Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-f565d6e6f8274de89c9d143df1c59420",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-47b4f10e1a8f42ed82cf93a3269c0861",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-b8a080f8123b41bf9b26b93ac8d78956",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "stalled"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "6306cbe3c8d94f478a63b2e8f0635551",
+            "taskId": "pan-101",
+            "attemptId": "f565d6e6f8274de89c9d143df1c59420",
+            "expiresAt": "2026-11-28T11:15:55.7167161Z"
+          },
+          {
+            "leaseId": "5bc881b4604e4b5485c2c0361ca27614",
+            "taskId": "pan-102",
+            "attemptId": "47b4f10e1a8f42ed82cf93a3269c0861",
+            "expiresAt": "2026-11-28T11:15:55.7167161Z"
+          },
+          {
+            "leaseId": "4e8c6ad1ed4046baa985b5031217e9e0",
+            "taskId": "pan-103",
+            "attemptId": "b8a080f8123b41bf9b26b93ac8d78956",
+            "expiresAt": "2026-11-28T11:15:55.7167161Z"
+          }
+        ]
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "8811cf74126845f48bb14c57fa3730a6",
+      "sequence": 30,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:43.7167161Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:42.6357571Z",
+        "intervalEnd": "2026-11-28T11:15:43.7143996Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.144
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "7b5e813e9ff74c85a44548c3338c0d6d",
+      "sequence": 31,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:44.7440716Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-f565d6e6f8274de89c9d143df1c59420",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-47b4f10e1a8f42ed82cf93a3269c0861",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-b8a080f8123b41bf9b26b93ac8d78956",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "stalled"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "6306cbe3c8d94f478a63b2e8f0635551",
+            "taskId": "pan-101",
+            "attemptId": "f565d6e6f8274de89c9d143df1c59420",
+            "expiresAt": "2026-11-28T11:15:56.7440716Z"
+          },
+          {
+            "leaseId": "5bc881b4604e4b5485c2c0361ca27614",
+            "taskId": "pan-102",
+            "attemptId": "47b4f10e1a8f42ed82cf93a3269c0861",
+            "expiresAt": "2026-11-28T11:15:56.7440716Z"
+          },
+          {
+            "leaseId": "4e8c6ad1ed4046baa985b5031217e9e0",
+            "taskId": "pan-103",
+            "attemptId": "b8a080f8123b41bf9b26b93ac8d78956",
+            "expiresAt": "2026-11-28T11:15:56.7440716Z"
+          }
+        ]
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "b08dbc52477d480fabe994e3423cd94c",
+      "sequence": 32,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:44.7440716Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:43.7143996Z",
+        "intervalEnd": "2026-11-28T11:15:44.7418536Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.216
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "9600882a8c144465a82a31b1e696d5c0",
+      "sequence": 33,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:45.7614242Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-f565d6e6f8274de89c9d143df1c59420",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-47b4f10e1a8f42ed82cf93a3269c0861",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "stalled"
+            },
+            {
+              "subagentId": "subagent-b8a080f8123b41bf9b26b93ac8d78956",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "stalled"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "6306cbe3c8d94f478a63b2e8f0635551",
+            "taskId": "pan-101",
+            "attemptId": "f565d6e6f8274de89c9d143df1c59420",
+            "expiresAt": "2026-11-28T11:15:57.7614242Z"
+          },
+          {
+            "leaseId": "5bc881b4604e4b5485c2c0361ca27614",
+            "taskId": "pan-102",
+            "attemptId": "47b4f10e1a8f42ed82cf93a3269c0861",
+            "expiresAt": "2026-11-28T11:15:57.7614242Z"
+          },
+          {
+            "leaseId": "4e8c6ad1ed4046baa985b5031217e9e0",
+            "taskId": "pan-103",
+            "attemptId": "b8a080f8123b41bf9b26b93ac8d78956",
+            "expiresAt": "2026-11-28T11:15:57.7614242Z"
+          }
+        ]
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d7576b1b493d424a891053d47f446a75",
+      "sequence": 34,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:45.7614242Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:44.7418536Z",
+        "intervalEnd": "2026-11-28T11:15:45.75898Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.288
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "9ec8192398dc4fae9e8d8964ac25fbf4",
+      "sequence": 35,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:46.0484673Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-3719960593b7423a85f5d3a96f2a8286",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-104",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-754c1b155bda41408a082753f5443af8",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-105",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-ff3cba151c484dc6b5f8d56541b0f32c",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-106",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "0d734612396347a1836cdf17102077de",
+            "taskId": "pan-104",
+            "attemptId": "3719960593b7423a85f5d3a96f2a8286",
+            "expiresAt": "2026-11-28T11:15:58.0484673Z"
+          },
+          {
+            "leaseId": "7ebe2a4ce40447cfb9eba6a11812695c",
+            "taskId": "pan-105",
+            "attemptId": "754c1b155bda41408a082753f5443af8",
+            "expiresAt": "2026-11-28T11:15:58.0484673Z"
+          },
+          {
+            "leaseId": "72dbd320f5d046ef95fd6acec68475cf",
+            "taskId": "pan-106",
+            "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c",
+            "expiresAt": "2026-11-28T11:15:58.0484673Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "1c1273c5f51849169d5458f671460b0b",
+      "sequence": 36,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:46.0484673Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:42.962294Z",
+        "intervalEnd": "2026-11-28T11:15:46.0443456Z",
+        "source": "simulated",
+        "inputTokens": 60,
+        "outputTokens": 0,
+        "windowPercent": 0.06
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d1bd02d29e5c4e48a0358d5569e583a8",
+      "sequence": 37,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:15:46.0747304Z",
+      "payload": {
+        "leaseId": "0d734612396347a1836cdf17102077de"
+      },
+      "taskId": "pan-104",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "3719960593b7423a85f5d3a96f2a8286"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d6ba5533ae6642808602012c3d846117",
+      "sequence": 38,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:46.0747304Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25,
+        "subagentId": "subagent-3719960593b7423a85f5d3a96f2a8286"
+      },
+      "taskId": "pan-104",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "3719960593b7423a85f5d3a96f2a8286"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "5455cb362b42489d9e67242b5d27df35",
+      "sequence": 39,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:15:46.0892648Z",
+      "payload": {
+        "leaseId": "7ebe2a4ce40447cfb9eba6a11812695c"
+      },
+      "taskId": "pan-105",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "754c1b155bda41408a082753f5443af8"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "c97e0dc6894f454d93932a2b51ff76df",
+      "sequence": 40,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:46.0892648Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25,
+        "subagentId": "subagent-754c1b155bda41408a082753f5443af8"
+      },
+      "taskId": "pan-105",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "754c1b155bda41408a082753f5443af8"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "084672c53269431a966e8f0105c1d939",
+      "sequence": 41,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:15:46.0972064Z",
+      "payload": {
+        "leaseId": "72dbd320f5d046ef95fd6acec68475cf"
+      },
+      "taskId": "pan-106",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "19e066b5dc4243dcace83950abdaffb4",
+      "sequence": 42,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:46.0972064Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25,
+        "subagentId": "subagent-ff3cba151c484dc6b5f8d56541b0f32c"
+      },
+      "taskId": "pan-106",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e88a000076b54aa6811ea988bf84c6a7",
+      "sequence": 43,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:49.1161821Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-3719960593b7423a85f5d3a96f2a8286",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-104",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-754c1b155bda41408a082753f5443af8",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-105",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-ff3cba151c484dc6b5f8d56541b0f32c",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-106",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "0d734612396347a1836cdf17102077de",
+            "taskId": "pan-104",
+            "attemptId": "3719960593b7423a85f5d3a96f2a8286",
+            "expiresAt": "2026-11-28T11:16:01.1161821Z"
+          },
+          {
+            "leaseId": "7ebe2a4ce40447cfb9eba6a11812695c",
+            "taskId": "pan-105",
+            "attemptId": "754c1b155bda41408a082753f5443af8",
+            "expiresAt": "2026-11-28T11:16:01.1161821Z"
+          },
+          {
+            "leaseId": "72dbd320f5d046ef95fd6acec68475cf",
+            "taskId": "pan-106",
+            "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c",
+            "expiresAt": "2026-11-28T11:16:01.1161821Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d045d290b46d434e9501e48f12d7a58c",
+      "sequence": 44,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:49.1161821Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:46.0443456Z",
+        "intervalEnd": "2026-11-28T11:15:49.113561Z",
+        "source": "simulated",
+        "inputTokens": 60,
+        "outputTokens": 0,
+        "windowPercent": 0.12
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e3e345d1f62c4de7abfb61d0764f0d15",
+      "sequence": 45,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:49.1257978Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50,
+        "subagentId": "subagent-3719960593b7423a85f5d3a96f2a8286"
+      },
+      "taskId": "pan-104",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "3719960593b7423a85f5d3a96f2a8286"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "864f990f7e0f42f08115cb6a799ca064",
+      "sequence": 46,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:49.1335113Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50,
+        "subagentId": "subagent-754c1b155bda41408a082753f5443af8"
+      },
+      "taskId": "pan-105",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "754c1b155bda41408a082753f5443af8"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "39ced799a8ea4094a8cc3cd9be3bf745",
+      "sequence": 47,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:49.1409728Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50,
+        "subagentId": "subagent-ff3cba151c484dc6b5f8d56541b0f32c"
+      },
+      "taskId": "pan-106",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "171afe8369644e719a2e6fa084847107",
+      "sequence": 48,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:52.1644263Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-3719960593b7423a85f5d3a96f2a8286",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-104",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-754c1b155bda41408a082753f5443af8",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-105",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-ff3cba151c484dc6b5f8d56541b0f32c",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-106",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "0d734612396347a1836cdf17102077de",
+            "taskId": "pan-104",
+            "attemptId": "3719960593b7423a85f5d3a96f2a8286",
+            "expiresAt": "2026-11-28T11:16:04.1644263Z"
+          },
+          {
+            "leaseId": "7ebe2a4ce40447cfb9eba6a11812695c",
+            "taskId": "pan-105",
+            "attemptId": "754c1b155bda41408a082753f5443af8",
+            "expiresAt": "2026-11-28T11:16:04.1644263Z"
+          },
+          {
+            "leaseId": "72dbd320f5d046ef95fd6acec68475cf",
+            "taskId": "pan-106",
+            "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c",
+            "expiresAt": "2026-11-28T11:16:04.1644263Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "5df5c03e54a44518bb239426fe6b2b9a",
+      "sequence": 49,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:52.1644263Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:49.113561Z",
+        "intervalEnd": "2026-11-28T11:15:52.1598556Z",
+        "source": "simulated",
+        "inputTokens": 60,
+        "outputTokens": 0,
+        "windowPercent": 0.18
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "a7072354a222418dbf7c8e359a3d6b45",
+      "sequence": 50,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:52.1778341Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75,
+        "subagentId": "subagent-3719960593b7423a85f5d3a96f2a8286"
+      },
+      "taskId": "pan-104",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "3719960593b7423a85f5d3a96f2a8286"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "f4974c18076744ec8c4f6deb7df1837a",
+      "sequence": 51,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:52.1845786Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75,
+        "subagentId": "subagent-754c1b155bda41408a082753f5443af8"
+      },
+      "taskId": "pan-105",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "754c1b155bda41408a082753f5443af8"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "334f017014874fb484c428f7e792afcc",
+      "sequence": 52,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:15:52.1910227Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75,
+        "subagentId": "subagent-ff3cba151c484dc6b5f8d56541b0f32c"
+      },
+      "taskId": "pan-106",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "ccc6fcf0a3e14ef18e910aa07ea90db9",
+      "sequence": 53,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:55.2075618Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-3719960593b7423a85f5d3a96f2a8286",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-104",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-754c1b155bda41408a082753f5443af8",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-105",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-ff3cba151c484dc6b5f8d56541b0f32c",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-106",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "0d734612396347a1836cdf17102077de",
+            "taskId": "pan-104",
+            "attemptId": "3719960593b7423a85f5d3a96f2a8286",
+            "expiresAt": "2026-11-28T11:16:07.2075618Z"
+          },
+          {
+            "leaseId": "7ebe2a4ce40447cfb9eba6a11812695c",
+            "taskId": "pan-105",
+            "attemptId": "754c1b155bda41408a082753f5443af8",
+            "expiresAt": "2026-11-28T11:16:07.2075618Z"
+          },
+          {
+            "leaseId": "72dbd320f5d046ef95fd6acec68475cf",
+            "taskId": "pan-106",
+            "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c",
+            "expiresAt": "2026-11-28T11:16:07.2075618Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "65a08d6fc50c4055a5f80b35321d81fa",
+      "sequence": 54,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:55.2075618Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:52.1598556Z",
+        "intervalEnd": "2026-11-28T11:15:55.2054167Z",
+        "source": "simulated",
+        "inputTokens": 60,
+        "outputTokens": 0,
+        "windowPercent": 0.24
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d9f3d672605b466189c3c7d075a3ec55",
+      "sequence": 55,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:15:55.2298146Z",
+      "payload": {
+        "summary": "Add a print layout for recipes: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-104",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "3719960593b7423a85f5d3a96f2a8286"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "1899e61c5ecb450cbc21eaf0bff13da2",
+      "sequence": 56,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:15:55.245672Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-104 Add a print layout for recipes: finished; tests pass (simulated)",
+        "messageId": "8368d355def34310911d17a26b1cc73e",
+        "senderId": "shelf-mini",
+        "type": "STATUS",
+        "taskId": "pan-104",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "eac9b85d7d964ea9b2511246d5819aea",
+      "sequence": 57,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:15:55.2539275Z",
+      "payload": {
+        "summary": "Debounce ingredient search: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-105",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "754c1b155bda41408a082753f5443af8"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "b5f5215be14f4351a049ab83068d8db5",
+      "sequence": 58,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:15:55.2624454Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-105 Debounce ingredient search: finished; tests pass (simulated)",
+        "messageId": "9513560d6d0844e9862f6d343014a17b",
+        "senderId": "shelf-mini",
+        "type": "STATUS",
+        "taskId": "pan-105",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "bd4fdf19557d427a89a19d7b517e7497",
+      "sequence": 59,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:15:55.2702955Z",
+      "payload": {
+        "summary": "Upgrade the date library: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-106",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "ff3cba151c484dc6b5f8d56541b0f32c"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "24c6b03cc5e347b39038ae5158f2ae3c",
+      "sequence": 60,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:15:55.2779327Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-106 Upgrade the date library: finished; tests pass (simulated)",
+        "messageId": "80038bb2915643b3945d7a821590aac3",
+        "senderId": "shelf-mini",
+        "type": "STATUS",
+        "taskId": "pan-106",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "8cade5bbb6654f28934dac8fe9558df5",
+      "sequence": 61,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:15:55.6368475Z",
+      "payload": {
+        "messageId": "8368d355def34310911d17a26b1cc73e",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "0717e7fd53ff4aaaaca8ab7130da4229",
+      "sequence": 62,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:15:55.6450419Z",
+      "payload": {
+        "messageId": "9513560d6d0844e9862f6d343014a17b",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "0d21c2e5bc62465294b2987639412b63",
+      "sequence": 63,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:15:55.6536201Z",
+      "payload": {
+        "messageId": "80038bb2915643b3945d7a821590aac3",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "521db1ca7cf94be19ce8d9150b7fd924",
+      "sequence": 64,
+      "eventType": "TaskLeaseExpired",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "leaseId": "6306cbe3c8d94f478a63b2e8f0635551",
+        "willRetry": true
+      },
+      "taskId": "pan-101",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "f565d6e6f8274de89c9d143df1c59420"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "1424d1d8e8024194b6ad8da7e503fee7",
+      "sequence": 65,
+      "eventType": "TaskRequeued",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "reason": "lease-expired"
+      },
+      "taskId": "pan-101"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e1e934ad053d41dd8e5a430e71dd0fbe",
+      "sequence": 66,
+      "eventType": "TaskLeaseExpired",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "leaseId": "5bc881b4604e4b5485c2c0361ca27614",
+        "willRetry": true
+      },
+      "taskId": "pan-102",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "47b4f10e1a8f42ed82cf93a3269c0861"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e65b77e58cd749eeb9498be8755fff23",
+      "sequence": 67,
+      "eventType": "TaskRequeued",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "reason": "lease-expired"
+      },
+      "taskId": "pan-102"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "4a362d3dc3bd4dec9d85ca65e90cda52",
+      "sequence": 68,
+      "eventType": "TaskLeaseExpired",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "leaseId": "4e8c6ad1ed4046baa985b5031217e9e0",
+        "willRetry": true
+      },
+      "taskId": "pan-103",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "b8a080f8123b41bf9b26b93ac8d78956"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "3b740aaf903345fc91788215b7009dfc",
+      "sequence": 69,
+      "eventType": "TaskRequeued",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "reason": "lease-expired"
+      },
+      "taskId": "pan-103"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "f85843503ff94a96827a09e79fc50207",
+      "sequence": 70,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        },
+        "renewals": []
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "57508eb417dd4cdebbb4701fde20cc3f",
+      "sequence": 71,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:15:58.4502154Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:55.2054167Z",
+        "intervalEnd": "2026-11-28T11:15:58.4472344Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0.24
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "954f916d22a9488eb797e8c113e25ebb",
+      "sequence": 72,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:58.4681664Z",
+      "payload": {
+        "leaseId": "904cf39a57ad4587a13e0ce2f9af10b3",
+        "expiresAt": "2026-11-28T11:16:10.4681664Z"
+      },
+      "taskId": "pan-101",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "0dccacd04754409fb9593dc2452d72cf"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "a85fee7fcf38492dbeca99ddeecfc609",
+      "sequence": 73,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:58.4760824Z",
+      "payload": {
+        "leaseId": "4fe6e5328f1c46a2becf16a8b734e22d",
+        "expiresAt": "2026-11-28T11:16:10.4760824Z"
+      },
+      "taskId": "pan-102",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "318e853d36bd4d37af8de1f49023638b"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d29dfa170e9644f3bca639c1beaad166",
+      "sequence": 74,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:15:58.4848451Z",
+      "payload": {
+        "leaseId": "f6a2e80e8aae4a97948185282ea0e821",
+        "expiresAt": "2026-11-28T11:16:10.4848451Z"
+      },
+      "taskId": "pan-103",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "f4e667be78f24173b543982c6fb3dedd"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "cfd133d01a2e42038112597a8999df25",
+      "sequence": 75,
+      "eventType": "ResultRejected",
+      "timestamp": "2026-11-28T11:15:58.5045036Z",
+      "payload": {
+        "code": "stale-attempt",
+        "summary": "Completion rejected by the controller."
+      },
+      "taskId": "pan-101",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "f565d6e6f8274de89c9d143df1c59420"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "116c3430e8d947ee90dd9b177f47d77e",
+      "sequence": 76,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:01.4964739Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-0dccacd04754409fb9593dc2452d72cf",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-318e853d36bd4d37af8de1f49023638b",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-f4e667be78f24173b543982c6fb3dedd",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "904cf39a57ad4587a13e0ce2f9af10b3",
+            "taskId": "pan-101",
+            "attemptId": "0dccacd04754409fb9593dc2452d72cf",
+            "expiresAt": "2026-11-28T11:16:13.4964739Z"
+          },
+          {
+            "leaseId": "4fe6e5328f1c46a2becf16a8b734e22d",
+            "taskId": "pan-102",
+            "attemptId": "318e853d36bd4d37af8de1f49023638b",
+            "expiresAt": "2026-11-28T11:16:13.4964739Z"
+          },
+          {
+            "leaseId": "f6a2e80e8aae4a97948185282ea0e821",
+            "taskId": "pan-103",
+            "attemptId": "f4e667be78f24173b543982c6fb3dedd",
+            "expiresAt": "2026-11-28T11:16:13.4964739Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "6b13eb553eb348ec8cd80aeef2f08ff3",
+      "sequence": 77,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:01.4964739Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:15:58.4472344Z",
+        "intervalEnd": "2026-11-28T11:16:01.4940637Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.312
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d2170381345a4cb288c45615c2634c8f",
+      "sequence": 78,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:16:01.506479Z",
+      "payload": {
+        "leaseId": "904cf39a57ad4587a13e0ce2f9af10b3"
+      },
+      "taskId": "pan-101",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "0dccacd04754409fb9593dc2452d72cf"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "9d36ff2e63d14f76b27594bb293864ee",
+      "sequence": 79,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:01.506479Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25,
+        "subagentId": "subagent-0dccacd04754409fb9593dc2452d72cf"
+      },
+      "taskId": "pan-101",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "0dccacd04754409fb9593dc2452d72cf"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "24f963f65b76424d8d9423a534bb9908",
+      "sequence": 80,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:16:01.5145397Z",
+      "payload": {
+        "leaseId": "4fe6e5328f1c46a2becf16a8b734e22d"
+      },
+      "taskId": "pan-102",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "318e853d36bd4d37af8de1f49023638b"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "c1eaff6f4ac64d90b84c1ea8dc9adc6d",
+      "sequence": 81,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:01.5145397Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25,
+        "subagentId": "subagent-318e853d36bd4d37af8de1f49023638b"
+      },
+      "taskId": "pan-102",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "318e853d36bd4d37af8de1f49023638b"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "2d5734bfc9974fa0b270114602ad5c25",
+      "sequence": 82,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:16:01.5222712Z",
+      "payload": {
+        "leaseId": "f6a2e80e8aae4a97948185282ea0e821"
+      },
+      "taskId": "pan-103",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "f4e667be78f24173b543982c6fb3dedd"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e6696074dcdf4ddb8f275ee0071b1825",
+      "sequence": 83,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:01.5222712Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25,
+        "subagentId": "subagent-f4e667be78f24173b543982c6fb3dedd"
+      },
+      "taskId": "pan-103",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "f4e667be78f24173b543982c6fb3dedd"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "df5562cbf51d4eebafd2f506a97d8907",
+      "sequence": 84,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:04.5463358Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-0dccacd04754409fb9593dc2452d72cf",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-318e853d36bd4d37af8de1f49023638b",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-f4e667be78f24173b543982c6fb3dedd",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "904cf39a57ad4587a13e0ce2f9af10b3",
+            "taskId": "pan-101",
+            "attemptId": "0dccacd04754409fb9593dc2452d72cf",
+            "expiresAt": "2026-11-28T11:16:16.5463358Z"
+          },
+          {
+            "leaseId": "4fe6e5328f1c46a2becf16a8b734e22d",
+            "taskId": "pan-102",
+            "attemptId": "318e853d36bd4d37af8de1f49023638b",
+            "expiresAt": "2026-11-28T11:16:16.5463358Z"
+          },
+          {
+            "leaseId": "f6a2e80e8aae4a97948185282ea0e821",
+            "taskId": "pan-103",
+            "attemptId": "f4e667be78f24173b543982c6fb3dedd",
+            "expiresAt": "2026-11-28T11:16:16.5463358Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "925bd7c17ac84794a700a0d85ef3c449",
+      "sequence": 85,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:04.5463358Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:01.4940637Z",
+        "intervalEnd": "2026-11-28T11:16:04.5407089Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.384
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "968460faf218466aad60d2422d48c699",
+      "sequence": 86,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:04.5634398Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50,
+        "subagentId": "subagent-0dccacd04754409fb9593dc2452d72cf"
+      },
+      "taskId": "pan-101",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "0dccacd04754409fb9593dc2452d72cf"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "5c88794f5953477cadc0253f16015930",
+      "sequence": 87,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:04.5735155Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50,
+        "subagentId": "subagent-318e853d36bd4d37af8de1f49023638b"
+      },
+      "taskId": "pan-102",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "318e853d36bd4d37af8de1f49023638b"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "172689f5523c4363a0aa14301faa6c41",
+      "sequence": 88,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:04.582159Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50,
+        "subagentId": "subagent-f4e667be78f24173b543982c6fb3dedd"
+      },
+      "taskId": "pan-103",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "f4e667be78f24173b543982c6fb3dedd"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "f5b0c7b9b9214bc281cdd2ef4b0b4f18",
+      "sequence": 89,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:07.7604482Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-0dccacd04754409fb9593dc2452d72cf",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-318e853d36bd4d37af8de1f49023638b",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-f4e667be78f24173b543982c6fb3dedd",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "904cf39a57ad4587a13e0ce2f9af10b3",
+            "taskId": "pan-101",
+            "attemptId": "0dccacd04754409fb9593dc2452d72cf",
+            "expiresAt": "2026-11-28T11:16:19.7604482Z"
+          },
+          {
+            "leaseId": "4fe6e5328f1c46a2becf16a8b734e22d",
+            "taskId": "pan-102",
+            "attemptId": "318e853d36bd4d37af8de1f49023638b",
+            "expiresAt": "2026-11-28T11:16:19.7604482Z"
+          },
+          {
+            "leaseId": "f6a2e80e8aae4a97948185282ea0e821",
+            "taskId": "pan-103",
+            "attemptId": "f4e667be78f24173b543982c6fb3dedd",
+            "expiresAt": "2026-11-28T11:16:19.7604482Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "7a543eaf43094b43a54e094794fffe10",
+      "sequence": 90,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:07.7604482Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:04.5407089Z",
+        "intervalEnd": "2026-11-28T11:16:07.757435Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.456
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "518286d9ff5b40918823cdc578ca522b",
+      "sequence": 91,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:07.7730232Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75,
+        "subagentId": "subagent-0dccacd04754409fb9593dc2452d72cf"
+      },
+      "taskId": "pan-101",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "0dccacd04754409fb9593dc2452d72cf"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "f6e3a28283c54ff58a18133829914515",
+      "sequence": 92,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:07.780532Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75,
+        "subagentId": "subagent-318e853d36bd4d37af8de1f49023638b"
+      },
+      "taskId": "pan-102",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "318e853d36bd4d37af8de1f49023638b"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "97e7165d770a428faf86ebd50ef4a8fe",
+      "sequence": 93,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:07.7878327Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75,
+        "subagentId": "subagent-f4e667be78f24173b543982c6fb3dedd"
+      },
+      "taskId": "pan-103",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "f4e667be78f24173b543982c6fb3dedd"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "41797e4e83ef49f3be5fdc1dd5b11f00",
+      "sequence": 94,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:10.8082267Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-0dccacd04754409fb9593dc2452d72cf",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-101",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-318e853d36bd4d37af8de1f49023638b",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-102",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-f4e667be78f24173b543982c6fb3dedd",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-103",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "904cf39a57ad4587a13e0ce2f9af10b3",
+            "taskId": "pan-101",
+            "attemptId": "0dccacd04754409fb9593dc2452d72cf",
+            "expiresAt": "2026-11-28T11:16:22.8082267Z"
+          },
+          {
+            "leaseId": "4fe6e5328f1c46a2becf16a8b734e22d",
+            "taskId": "pan-102",
+            "attemptId": "318e853d36bd4d37af8de1f49023638b",
+            "expiresAt": "2026-11-28T11:16:22.8082267Z"
+          },
+          {
+            "leaseId": "f6a2e80e8aae4a97948185282ea0e821",
+            "taskId": "pan-103",
+            "attemptId": "f4e667be78f24173b543982c6fb3dedd",
+            "expiresAt": "2026-11-28T11:16:22.8082267Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "f6a5cc87cbd2495a854f158de3efcfcf",
+      "sequence": 95,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:10.8082267Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:07.757435Z",
+        "intervalEnd": "2026-11-28T11:16:10.8063298Z",
+        "source": "simulated",
+        "inputTokens": 72,
+        "outputTokens": 0,
+        "windowPercent": 0.528
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e844160de2d746e89540e672b87affe7",
+      "sequence": 96,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:16:10.8170528Z",
+      "payload": {
+        "summary": "Add CSV export to the shopping list: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-101",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "0dccacd04754409fb9593dc2452d72cf"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "159b1c4f47594fbdab04ff5474a26cc3",
+      "sequence": 97,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:10.8257185Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-101 Add CSV export to the shopping list: finished; tests pass (simulated)",
+        "messageId": "d9d1e78264214477942701918a4e5770",
+        "senderId": "shelf-mini",
+        "type": "STATUS",
+        "taskId": "pan-101",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "dc108a3029a049fdac5969c64bebb763",
+      "sequence": 98,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:16:10.8339087Z",
+      "payload": {
+        "summary": "Fix rounding when converting grams to cups: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-102",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "318e853d36bd4d37af8de1f49023638b"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "8913f0e228d845b1a41faeec867eb322",
+      "sequence": 99,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:10.8412885Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-102 Fix rounding when converting grams to cups: finished; tests pass (simulated)",
+        "messageId": "0d88268de68f4f1991e97acc534346d5",
+        "senderId": "shelf-mini",
+        "type": "STATUS",
+        "taskId": "pan-102",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "3d0df92f559342dbb6a0b99d0ce11863",
+      "sequence": 100,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:16:10.8487619Z",
+      "payload": {
+        "summary": "Paginate the recipe list: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-103",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "f4e667be78f24173b543982c6fb3dedd"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "dd0947b376524e49a3ac31ec8ed10a10",
+      "sequence": 101,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:10.8571177Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-103 Paginate the recipe list: finished; tests pass (simulated)",
+        "messageId": "674174e1d2bb404991f7ac52eaca3e98",
+        "senderId": "shelf-mini",
+        "type": "STATUS",
+        "taskId": "pan-103",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "fd4a844c2a1149d3a87d5be38b983343",
+      "sequence": 102,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:10.9868318Z",
+      "payload": {
+        "messageId": "d9d1e78264214477942701918a4e5770",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "3cad3a749cab4217b8e85781d552441c",
+      "sequence": 103,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:10.9959392Z",
+      "payload": {
+        "messageId": "0d88268de68f4f1991e97acc534346d5",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "5f3fe09842e240f4924c46d9c7512b2d",
+      "sequence": 104,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:11.0057204Z",
+      "payload": {
+        "messageId": "674174e1d2bb404991f7ac52eaca3e98",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "3d434eadb01741e7b6a7b5b4cbab9780",
+      "sequence": 105,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:11.8533733Z",
+      "payload": {
+        "title": "Migrate meal-plan charts to the new chart component",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-107"
+      },
+      "taskId": "pan-107"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "8476ae0f9a3a4e3b808eb903e06b7567",
+      "sequence": 106,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:11.8687913Z",
+      "payload": {
+        "title": "Write integration tests for recipe sync",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-108"
+      },
+      "taskId": "pan-108"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "6e7193ace9bc4fefa1dd264d6ef5665f",
+      "sequence": 107,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:11.881543Z",
+      "payload": {
+        "title": "Refactor the recipe import pipeline",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-109"
+      },
+      "taskId": "pan-109"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "7d67d04c34df46f6a4e7d63685e83c49",
+      "sequence": 108,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:12.1664267Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        },
+        "renewals": []
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "4e134a8ada804c8086279ed4300df993",
+      "sequence": 109,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:12.1664267Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:12.1349513Z",
+        "intervalEnd": "2026-11-28T11:16:12.1401786Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "5f6a6ecdae1c46b995ad752c98862115",
+      "sequence": 110,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:12.1975885Z",
+      "payload": {
+        "leaseId": "42d7afae84cb4137a03587452233436b",
+        "expiresAt": "2026-11-28T11:16:24.1975885Z"
+      },
+      "taskId": "pan-107",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "6e7ed219afbb491d93587a5aba948684"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e792a5b2dfdb4e91abdc83e087d94414",
+      "sequence": 111,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:12.2087359Z",
+      "payload": {
+        "leaseId": "3fdca9f37b2f462581d704b245866fb6",
+        "expiresAt": "2026-11-28T11:16:24.2087359Z"
+      },
+      "taskId": "pan-108",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "c7bb4c73869b4099a26a7637af1a7cc0"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "6c9967f82c0748578a595b380943db40",
+      "sequence": 112,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:12.2169527Z",
+      "payload": {
+        "leaseId": "899d334b8b144e89ae9bb56bb73be3eb",
+        "expiresAt": "2026-11-28T11:16:24.2169527Z"
+      },
+      "taskId": "pan-109",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "93ff5d9576ff4f94b2d6469df0a25557"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "2bd75b4fc4e2404eabb6e82bee8cd46d",
+      "sequence": 113,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:13.2365932Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": true,
+        "cpuPercent": 15,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 3,
+          "assignedTasks": 3,
+          "subagents": [
+            {
+              "subagentId": "subagent-6e7ed219afbb491d93587a5aba948684",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-107",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-c7bb4c73869b4099a26a7637af1a7cc0",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-108",
+              "state": "running"
+            },
+            {
+              "subagentId": "subagent-93ff5d9576ff4f94b2d6469df0a25557",
+              "runtime": "sol6.1 (simulated)",
+              "taskId": "pan-109",
+              "state": "running"
+            }
+          ]
+        },
+        "renewals": [
+          {
+            "leaseId": "42d7afae84cb4137a03587452233436b",
+            "taskId": "pan-107",
+            "attemptId": "6e7ed219afbb491d93587a5aba948684",
+            "expiresAt": "2026-11-28T11:16:25.2365932Z"
+          },
+          {
+            "leaseId": "3fdca9f37b2f462581d704b245866fb6",
+            "taskId": "pan-108",
+            "attemptId": "c7bb4c73869b4099a26a7637af1a7cc0",
+            "expiresAt": "2026-11-28T11:16:25.2365932Z"
+          },
+          {
+            "leaseId": "899d334b8b144e89ae9bb56bb73be3eb",
+            "taskId": "pan-109",
+            "attemptId": "93ff5d9576ff4f94b2d6469df0a25557",
+            "expiresAt": "2026-11-28T11:16:25.2365932Z"
+          }
+        ]
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d3b214b591524455a4410d9769640899",
+      "sequence": 114,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:13.2365932Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:12.1401786Z",
+        "intervalEnd": "2026-11-28T11:16:13.2299485Z",
+        "source": "simulated",
+        "inputTokens": 55,
+        "outputTokens": 0,
+        "windowPercent": 0.055
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "da9dd7e1f3fc4d088fe403b33a567931",
+      "sequence": 115,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T11:16:13.2365932Z",
+      "payload": {
+        "state": "exhausted"
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "409d72081070416da0f4d174fce1020a",
+      "sequence": 116,
+      "eventType": "TaskFailed",
+      "timestamp": "2026-11-28T11:16:13.2582081Z",
+      "payload": {
+        "reason": "usage window exhausted",
+        "retryable": false
+      },
+      "taskId": "pan-107",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "6e7ed219afbb491d93587a5aba948684"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d4265a35ab9747f58d8ae52e273c1615",
+      "sequence": 117,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:13.2720605Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-107 Migrate meal-plan charts to the new chart component: stopped; usage window exhausted",
+        "messageId": "a629e089923544e5b1d499502c44c70d",
+        "senderId": "den-tower",
+        "type": "STATUS",
+        "taskId": "pan-107",
+        "senderMachineId": "den-tower"
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d0f68ec5bfb3453da314b9f87f4683a8",
+      "sequence": 118,
+      "eventType": "TaskFailed",
+      "timestamp": "2026-11-28T11:16:13.2808281Z",
+      "payload": {
+        "reason": "usage window exhausted",
+        "retryable": false
+      },
+      "taskId": "pan-108",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "c7bb4c73869b4099a26a7637af1a7cc0"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "f42692026b5b40e391ffeffa8e3ccf08",
+      "sequence": 119,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:13.2895729Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-108 Write integration tests for recipe sync: stopped; usage window exhausted",
+        "messageId": "1f9d9e3b6cfa4266997e2da186919571",
+        "senderId": "den-tower",
+        "type": "STATUS",
+        "taskId": "pan-108",
+        "senderMachineId": "den-tower"
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "e42424e9be104a5587a363a1dc3e43da",
+      "sequence": 120,
+      "eventType": "TaskFailed",
+      "timestamp": "2026-11-28T11:16:13.2973435Z",
+      "payload": {
+        "reason": "usage window exhausted",
+        "retryable": false
+      },
+      "taskId": "pan-109",
+      "machineId": "den-tower",
+      "agentId": "den-controller",
+      "attemptId": "93ff5d9576ff4f94b2d6469df0a25557"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "4ee68e598a64477dadd7028b098dbf4b",
+      "sequence": 121,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:13.3060756Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-109 Refactor the recipe import pipeline: stopped; usage window exhausted",
+        "messageId": "0f183f3364794b5da869cd9cded056fb",
+        "senderId": "den-tower",
+        "type": "STATUS",
+        "taskId": "pan-109",
+        "senderMachineId": "den-tower"
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "a0dba244465b461ab2f5696647d7da1d",
+      "sequence": 122,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:13.4412925Z",
+      "payload": {
+        "messageId": "a629e089923544e5b1d499502c44c70d",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "81257dda8c8e46eeb799d5c765eb0bb0",
+      "sequence": 123,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:13.4492117Z",
+      "payload": {
+        "messageId": "1f9d9e3b6cfa4266997e2da186919571",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "cb36e9514a9d4cfe83195318ce7c5108",
+      "sequence": 124,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:13.4578356Z",
+      "payload": {
+        "messageId": "0f183f3364794b5da869cd9cded056fb",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "0ec4555ee2994ad99c3fad56a15d58f0",
+      "sequence": 125,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:13.6691133Z",
+      "payload": {
+        "title": "Refresh README screenshots",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-110"
+      },
+      "taskId": "pan-110"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "b83fe98d3e5241129aee7c752814a610",
+      "sequence": 126,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:13.6810513Z",
+      "payload": {
+        "title": "Localise ingredient quantity formatting",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-111"
+      },
+      "taskId": "pan-111"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "ae4c036b262e448db5d2410f959e01e6",
+      "sequence": 127,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:13.6924211Z",
+      "payload": {
+        "title": "Fix lint warnings in the API client",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-112"
+      },
+      "taskId": "pan-112"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "9c57957f057d46b49a9d41303d30a02f",
+      "sequence": 128,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:14.4800498Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": true,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        },
+        "renewals": []
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "8fbc7c46203b4446b1eadc2e522cf993",
+      "sequence": 129,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:14.4800498Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:13.2299485Z",
+        "intervalEnd": "2026-11-28T11:16:14.3204568Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0.055
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "310a85d6105447a293c92a6a2888baa4",
+      "sequence": 130,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:15.4947535Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": true,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        },
+        "renewals": []
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "85017949294e48b98b4873e0f4316b32",
+      "sequence": 131,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:15.4947535Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:14.3204568Z",
+        "intervalEnd": "2026-11-28T11:16:15.4927427Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0.055
+      },
+      "machineId": "den-tower",
+      "agentId": "den-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "bc1306e80bee42e9a9711a989184c6fa",
+      "sequence": 132,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:16.1732869Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 0,
+          "subagents": []
+        },
+        "renewals": []
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "690c0109600849e4bb310747760f68fa",
+      "sequence": 133,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:16.1732869Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:16.1526121Z",
+        "intervalEnd": "2026-11-28T11:16:16.1563882Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "9627ee8221374aec9a1d7ba245adf7a8",
+      "sequence": 134,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:16.201834Z",
+      "payload": {
+        "leaseId": "15c47b5f6a0541b693d5b01b3091b73d",
+        "expiresAt": "2026-11-28T11:16:28.201834Z"
+      },
+      "taskId": "pan-110",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "61ea977d481b41e78f9e43c33e1def6a"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "98df8e572fc9486f837cdeeaf8ffa2ef",
+      "sequence": 135,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:16.21422Z",
+      "payload": {
+        "leaseId": "a49c9228935f4771b79e19cbd4db53e5",
+        "expiresAt": "2026-11-28T11:16:28.21422Z"
+      },
+      "taskId": "pan-111",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "6ef67534b3cb49eab490ad2a1c32b60a"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "82ddfc85afd1417fb4f27f9b8960aa88",
+      "sequence": 136,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:16.2226734Z",
+      "payload": {
+        "leaseId": "a83f5c5550454ad698a258ac1f1b0dcc",
+        "expiresAt": "2026-11-28T11:16:28.2226734Z"
+      },
+      "taskId": "pan-112",
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller",
+      "attemptId": "861b3bf284c947759cda5930c6813450"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "099d158b110b41e3affacd06d4ed8644",
+      "sequence": 137,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:17.2323073Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12,
+        "load": {
+          "activeSubagents": 0,
+          "assignedTasks": 3,
+          "subagents": []
+        },
+        "renewals": [
+          {
+            "leaseId": "15c47b5f6a0541b693d5b01b3091b73d",
+            "taskId": "pan-110",
+            "attemptId": "61ea977d481b41e78f9e43c33e1def6a",
+            "expiresAt": "2026-11-28T11:16:29.2323073Z"
+          },
+          {
+            "leaseId": "a49c9228935f4771b79e19cbd4db53e5",
+            "taskId": "pan-111",
+            "attemptId": "6ef67534b3cb49eab490ad2a1c32b60a",
+            "expiresAt": "2026-11-28T11:16:29.2323073Z"
+          },
+          {
+            "leaseId": "a83f5c5550454ad698a258ac1f1b0dcc",
+            "taskId": "pan-112",
+            "attemptId": "861b3bf284c947759cda5930c6813450",
+            "expiresAt": "2026-11-28T11:16:29.2323073Z"
+          }
+        ]
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "2c531dc075c1472284d6dd41a2c89770",
+      "sequence": 138,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:17.2323073Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:16.1563882Z",
+        "intervalEnd": "2026-11-28T11:16:17.2282438Z",
+        "source": "simulated",
+        "inputTokens": 58,
+        "outputTokens": 0,
+        "windowPercent": 0.058
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "2a5fbcee50e44d3c8131ed2d1ab065e1",
+      "sequence": 139,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:17.4372433Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-110 Refresh README screenshots: the brief is ambiguous; needs a commander decision",
+        "messageId": "c1ea57d25675439aa9bdb657bbf9e6ce",
+        "senderId": "shelf-mini",
+        "type": "QUESTION",
+        "taskId": "pan-110",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "1f7f889bf9ba4dd198a7272b58de04e0",
+      "sequence": 140,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:17.452804Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-111 Localise ingredient quantity formatting: the brief is ambiguous; needs a commander decision",
+        "messageId": "2701d41237c94122a3827b7072a688a5",
+        "senderId": "shelf-mini",
+        "type": "QUESTION",
+        "taskId": "pan-111",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "7c7b2ec99f634be5b623ad540fc35f40",
+      "sequence": 141,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:17.4642359Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "PAN-112 Fix lint warnings in the API client: the brief is ambiguous; needs a commander decision",
+        "messageId": "e6cd90d3e5a14059b0a634cce8de3a10",
+        "senderId": "shelf-mini",
+        "type": "QUESTION",
+        "taskId": "pan-112",
+        "senderMachineId": "shelf-mini"
+      },
+      "machineId": "shelf-mini",
+      "agentId": "shelf-controller"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "ee5db59770e44099b1fc4377e0107456",
+      "sequence": 142,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:17.6162548Z",
+      "payload": {
+        "messageId": "c1ea57d25675439aa9bdb657bbf9e6ce",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "d05078ee0ee141ff8fb849bb0196c8ab",
+      "sequence": 143,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:17.6244123Z",
+      "payload": {
+        "messageId": "2701d41237c94122a3827b7072a688a5",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "089e25249ce3454683b74ba0e001cad4",
+      "sequence": 144,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:17.6317011Z",
+      "payload": {
+        "messageId": "e6cd90d3e5a14059b0a634cce8de3a10",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "dc1fe475f4934830867b1114695ad6d6",
+      "sequence": 145,
+      "eventType": "AgentMessageSent",
+      "timestamp": "2026-11-28T11:16:17.9055279Z",
+      "payload": {
+        "recipientType": "commander",
+        "recipientId": "commander",
+        "summary": "Relay restart check: this question should still be here after the restart",
+        "messageId": "6cff87f8767949b9a70c29d2f85260a9",
+        "senderId": "commander",
+        "type": "QUESTION",
+        "senderMachineId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "77a29e110f194ae8a62eb2a2090a318f",
+      "eventId": "8c66fbdec4894604998a062ef30c8435",
+      "sequence": 146,
+      "eventType": "MessageAcknowledged",
+      "timestamp": "2026-11-28T11:16:18.7880612Z",
+      "payload": {
+        "messageId": "6cff87f8767949b9a70c29d2f85260a9",
+        "recipientId": "commander"
+      },
+      "machineId": "commander",
+      "agentId": "commander"
+    }
+  ]
+}

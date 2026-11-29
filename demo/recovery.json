@@ -1,0 +1,1704 @@
+{
+  "metadata": {
+    "label": "Recorded Relay run @ ad00f18 (REL-009 recovery; simulated workers)",
+    "synthetic": false,
+    "source": {
+      "repository": "swarm-relay",
+      "assignment": "REL-009",
+      "commit": "ad00f1870b2dbd885fb7d833b3d352133ba9d1b4",
+      "recordedAt": "2026-11-28T11:17:03.4702211Z",
+      "eventsSha256": "4814aa331f34aa8d2266cc9824634de0a864898af74ff7ee06ece01d9c43415b",
+      "eventCount": 97
+    }
+  },
+  "events": [
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "8fe42955e14c42aa9a64cde59d74efbc",
+      "sequence": 1,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:41.9052672Z",
+      "payload": {
+        "title": "Add a servings scaler to recipes",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-201"
+      },
+      "taskId": "pan-201"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "94989a3c1f7a4f318fa28d6ab9ab0b2a",
+      "sequence": 2,
+      "eventType": "MachineRegistered",
+      "timestamp": "2026-11-28T11:16:42.0908886Z",
+      "payload": {
+        "name": "attic-laptop",
+        "capabilities": [
+          "mock"
+        ]
+      },
+      "machineId": "attic-laptop"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "1b5baa5598024019a759de2b248b616e",
+      "sequence": 3,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-28T11:16:42.0908886Z",
+      "payload": {
+        "role": "mock",
+        "runtime": "deterministic-mock-v1 (simulated)",
+        "capabilities": [
+          "mock"
+        ],
+        "leaseCapacity": 1
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "e0d6865a66ba4d7d8de4b031277cd242",
+      "sequence": 4,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:42.1426363Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "3b44f6e93a73463b99a6250ae2b33c26",
+      "sequence": 5,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:42.1426363Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:42.1199898Z",
+        "intervalEnd": "2026-11-28T11:16:42.1224506Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "c49028e5ba0441df9900a69a8f6f5c12",
+      "sequence": 6,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:42.1934678Z",
+      "payload": {
+        "leaseId": "5eb2b8775d3949f88ac61bd6dbd6d714",
+        "expiresAt": "2026-11-28T11:16:48.1934678Z"
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "19ab2ffd31f64f8194db217a04d2c4ea"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "2dee21cf48fd43d18c4fc46e807c739f",
+      "sequence": 7,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:42.3996479Z",
+      "payload": {
+        "title": "Fix the broken link in the footer",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-202"
+      },
+      "taskId": "pan-202"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "650cb820d5e049ce9d0cab0595d1724b",
+      "sequence": 8,
+      "eventType": "AgentRegistered",
+      "timestamp": "2026-11-28T11:16:42.5724095Z",
+      "payload": {
+        "role": "mock",
+        "runtime": "deterministic-mock-v1 (simulated)",
+        "capabilities": [
+          "mock"
+        ],
+        "leaseCapacity": 1
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "bd3c75db4a764ad483b76c8b2a7e290f",
+      "sequence": 9,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:42.6145689Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "8a903d08a02f4678b74167cde2cfd659",
+      "sequence": 10,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:42.6145689Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:42.5967259Z",
+        "intervalEnd": "2026-11-28T11:16:42.5992235Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "f6b863a36e3a4b5a80f238cd9a6bc35f",
+      "sequence": 11,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:42.6399394Z",
+      "payload": {
+        "leaseId": "c7e200a586714590904d3dbcc61e2c23",
+        "expiresAt": "2026-11-28T11:16:48.6399394Z"
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "4396e0ee8bab4028a5fd8c1c94b91a4c",
+      "sequence": 12,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:43.2213863Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "5eb2b8775d3949f88ac61bd6dbd6d714",
+          "expiresAt": "2026-11-28T11:16:49.2213863Z"
+        }
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "19ab2ffd31f64f8194db217a04d2c4ea"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "dad546a3d00e4fb080aff148f871054c",
+      "sequence": 13,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:43.2213863Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:42.1224506Z",
+        "intervalEnd": "2026-11-28T11:16:43.212753Z",
+        "source": "simulated",
+        "inputTokens": 25,
+        "outputTokens": 0,
+        "windowPercent": 2.5
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "85b4026c453646fdaf0c261d27dc4c73",
+      "sequence": 14,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:43.8180313Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "c7e200a586714590904d3dbcc61e2c23",
+          "expiresAt": "2026-11-28T11:16:49.8180313Z"
+        }
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "00379413ea1544b595a928ee8c3e65fb",
+      "sequence": 15,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:43.8180313Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:42.5992235Z",
+        "intervalEnd": "2026-11-28T11:16:43.8117387Z",
+        "source": "simulated",
+        "inputTokens": 31,
+        "outputTokens": 0,
+        "windowPercent": 3.1
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "9ecb0bb5759a429f949b80e670334ccb",
+      "sequence": 16,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:16:43.8498351Z",
+      "payload": {
+        "leaseId": "c7e200a586714590904d3dbcc61e2c23"
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "87f9ae69e2854967ada67ca86aa99dff",
+      "sequence": 17,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:43.8498351Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "d6ef57f556304926a29153fbe7f6cf78",
+      "sequence": 18,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:44.8760767Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "c7e200a586714590904d3dbcc61e2c23",
+          "expiresAt": "2026-11-28T11:16:50.8760767Z"
+        }
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "e27490e587c145eabeb8164d08ebfe31",
+      "sequence": 19,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:44.8760767Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:43.8117387Z",
+        "intervalEnd": "2026-11-28T11:16:44.8730259Z",
+        "source": "simulated",
+        "inputTokens": 31,
+        "outputTokens": 0,
+        "windowPercent": 6.2
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "f391e18d7d5e44249ad756cd6d53c19e",
+      "sequence": 20,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:44.8878948Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "a5be9349460041de8686f9ed6e38fdfc",
+      "sequence": 21,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:45.9053547Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "c7e200a586714590904d3dbcc61e2c23",
+          "expiresAt": "2026-11-28T11:16:51.9053547Z"
+        }
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "c0d3debf194e4e56ab29d463ce605a8a",
+      "sequence": 22,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:45.9053547Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:44.8730259Z",
+        "intervalEnd": "2026-11-28T11:16:45.9032843Z",
+        "source": "simulated",
+        "inputTokens": 31,
+        "outputTokens": 0,
+        "windowPercent": 9.3
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "a59acd0894bb453d995ca3e274a5e5f3",
+      "sequence": 23,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:45.9177613Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "dd2ed21ecc90431086e1492653f033ce",
+      "sequence": 24,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:46.9379753Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "c7e200a586714590904d3dbcc61e2c23",
+          "expiresAt": "2026-11-28T11:16:52.9379753Z"
+        }
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "8ce3feb6f2f941a483d876d0b2c4d3aa",
+      "sequence": 25,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:46.9379753Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:45.9032843Z",
+        "intervalEnd": "2026-11-28T11:16:46.9362618Z",
+        "source": "simulated",
+        "inputTokens": 31,
+        "outputTokens": 0,
+        "windowPercent": 12.4
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "805480d1372e43dbb7c5e0af1ebdcac8",
+      "sequence": 26,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:16:46.959128Z",
+      "payload": {
+        "summary": "Fix the broken link in the footer: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-202",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "afc7956b31f9466a83b9407dd1dc69ca"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "748f12018a424a27bbb43448e982b239",
+      "sequence": 27,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:47.9732406Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "b17b422b75e347dcb2397a18c9f9045e",
+      "sequence": 28,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:47.9732406Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:46.9362618Z",
+        "intervalEnd": "2026-11-28T11:16:47.9701412Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 12.4
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "7a3cd5b6194f493c85f0018d2f9a2f9b",
+      "sequence": 29,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:48.9927278Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "e92cef16c81e455ca308d1f7e6f9a73a",
+      "sequence": 30,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:48.9927278Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:47.9701412Z",
+        "intervalEnd": "2026-11-28T11:16:48.9903098Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 12.4
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "471d86eb947e4737b9dcd1fb7ee551d8",
+      "sequence": 31,
+      "eventType": "TaskLeaseExpired",
+      "timestamp": "2026-11-28T11:16:50.0079051Z",
+      "payload": {
+        "leaseId": "5eb2b8775d3949f88ac61bd6dbd6d714",
+        "willRetry": true
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "19ab2ffd31f64f8194db217a04d2c4ea"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "947e213986c5459992b3d968dd86286c",
+      "sequence": 32,
+      "eventType": "TaskRequeued",
+      "timestamp": "2026-11-28T11:16:50.0079051Z",
+      "payload": {
+        "reason": "lease-expired"
+      },
+      "taskId": "pan-201"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "e80bcc34c7ef4021855d7dbaf03ceebd",
+      "sequence": 33,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:50.0079051Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "51fe6f901d4f4eb6a20cbc4f94743199",
+      "sequence": 34,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:50.0079051Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:48.9903098Z",
+        "intervalEnd": "2026-11-28T11:16:50.0051859Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 12.4
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "c6a12e306c1243ea9f8bbeec1f8983db",
+      "sequence": 35,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:50.0262588Z",
+      "payload": {
+        "leaseId": "175d49769d9c450fbccda088492470ac",
+        "expiresAt": "2026-11-28T11:16:56.0262588Z"
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "ad728c893fed4cdcb6856ac85e0c88d3",
+      "sequence": 36,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:51.0445832Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "175d49769d9c450fbccda088492470ac",
+          "expiresAt": "2026-11-28T11:16:57.0445832Z"
+        }
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "52eda9108680472a93d5b58a3cd7a823",
+      "sequence": 37,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:51.0445832Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:50.0051859Z",
+        "intervalEnd": "2026-11-28T11:16:51.0404439Z",
+        "source": "simulated",
+        "inputTokens": 25,
+        "outputTokens": 0,
+        "windowPercent": 14.9
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "3343dbc8102d4dd49d6bc3d2364b09c7",
+      "sequence": 38,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:16:51.0567264Z",
+      "payload": {
+        "leaseId": "175d49769d9c450fbccda088492470ac"
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "4eb5ad06141e40cabb192ab13db2b486",
+      "sequence": 39,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:51.0567264Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "0c3645a5adb34f8599383a12987475b6",
+      "sequence": 40,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:52.0679594Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "175d49769d9c450fbccda088492470ac",
+          "expiresAt": "2026-11-28T11:16:58.0679594Z"
+        }
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "881369ecbf4c476da6a9ca96689affef",
+      "sequence": 41,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:52.0679594Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:51.0404439Z",
+        "intervalEnd": "2026-11-28T11:16:52.0627651Z",
+        "source": "simulated",
+        "inputTokens": 25,
+        "outputTokens": 0,
+        "windowPercent": 17.4
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "b0a5d91e63e541e6976ba4df54175614",
+      "sequence": 42,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:52.0858677Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "92fa7204962c480ea1b75643bd3694db",
+      "sequence": 43,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:53.0977111Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "175d49769d9c450fbccda088492470ac",
+          "expiresAt": "2026-11-28T11:16:59.0977111Z"
+        }
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "721fbd5bc2eb492281bb5e7696a52884",
+      "sequence": 44,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:53.0977111Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:52.0627651Z",
+        "intervalEnd": "2026-11-28T11:16:53.0935052Z",
+        "source": "simulated",
+        "inputTokens": 25,
+        "outputTokens": 0,
+        "windowPercent": 19.9
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "031e9a06321f4d3d9f341f426561044e",
+      "sequence": 45,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:16:53.1123401Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "3f914e08c20b4aee88c3b025329c0065",
+      "sequence": 46,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:54.1215474Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "175d49769d9c450fbccda088492470ac",
+          "expiresAt": "2026-11-28T11:17:00.1215474Z"
+        }
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "f591a014b3094cbca40bd67b0f3dd5a8",
+      "sequence": 47,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:54.1215474Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:53.0935052Z",
+        "intervalEnd": "2026-11-28T11:16:54.1158335Z",
+        "source": "simulated",
+        "inputTokens": 25,
+        "outputTokens": 0,
+        "windowPercent": 22.4
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "213fbdacddd5457eae887d61d2aacdce",
+      "sequence": 48,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:16:54.1376045Z",
+      "payload": {
+        "summary": "Add a servings scaler to recipes: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2",
+      "attemptId": "896bf209bbb449d987d5aab31024fd98"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "704a025aaac8460292695245e500c177",
+      "sequence": 49,
+      "eventType": "ControlIssued",
+      "timestamp": "2026-11-28T11:16:54.2060855Z",
+      "payload": {
+        "action": "pause",
+        "operatorId": "demo"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "2158608378a541eaba24e3ce3516bbb5",
+      "sequence": 50,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T11:16:54.2060855Z",
+      "payload": {
+        "state": "paused"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-2"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "08bafb77daa9411e927827f3f0db0dab",
+      "sequence": 51,
+      "eventType": "ResultRejected",
+      "timestamp": "2026-11-28T11:16:54.2500115Z",
+      "payload": {
+        "code": "stale-attempt",
+        "summary": "Completion rejected by the controller."
+      },
+      "taskId": "pan-201",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "19ab2ffd31f64f8194db217a04d2c4ea"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "53c3daccbb3b47bf8f9178c9977c0c8c",
+      "sequence": 52,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:54.263996Z",
+      "payload": {
+        "title": "Cache nutrition lookups",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-203"
+      },
+      "taskId": "pan-203"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "2c837ff554674a2689c1bb65d6e1ca91",
+      "sequence": 53,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:54.2729753Z",
+      "payload": {
+        "leaseId": "37dfc531376846ff8f672d8bcd68695d",
+        "expiresAt": "2026-11-28T11:17:00.2729753Z"
+      },
+      "taskId": "pan-203",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81e719d5850f445facc9b0248671ed92"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "b92dff8ce5fa4368aa489da807910e74",
+      "sequence": 54,
+      "eventType": "ResultRejected",
+      "timestamp": "2026-11-28T11:16:54.2864042Z",
+      "payload": {
+        "code": "stale-base",
+        "summary": "Completion rejected by the controller."
+      },
+      "taskId": "pan-203",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81e719d5850f445facc9b0248671ed92"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "9427ba611d164ea4a5fab13735378696",
+      "sequence": 55,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:16:54.2946248Z",
+      "payload": {
+        "summary": "Cache nutrition lookups: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-203",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81e719d5850f445facc9b0248671ed92"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "3ba33c915cd04d19a6a2bd8e9ea99d09",
+      "sequence": 56,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:54.3231698Z",
+      "payload": {
+        "title": "Speed up the recipe search index",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-204"
+      },
+      "taskId": "pan-204"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "7b5ad37242c94aa2b6d46c3c6ae8b50d",
+      "sequence": 57,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:54.5173963Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "9590768a4ab34a5a8ba06423b4156a29",
+      "sequence": 58,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:54.5173963Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:54.5009561Z",
+        "intervalEnd": "2026-11-28T11:16:54.502975Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "ea1fb8b9fda7419fae60ed4ee825c8d3",
+      "sequence": 59,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:54.548548Z",
+      "payload": {
+        "leaseId": "f2c8c1acfde34c63ae8e00c6e0777cc0",
+        "expiresAt": "2026-11-28T11:17:00.548548Z"
+      },
+      "taskId": "pan-204",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "4a736771507e469d8a81da61779d6ebb"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "fabe2f9e4394432ba7a44cb300fdd91e",
+      "sequence": 60,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:55.5776836Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": true,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "f2c8c1acfde34c63ae8e00c6e0777cc0",
+          "expiresAt": "2026-11-28T11:17:01.5776836Z"
+        }
+      },
+      "taskId": "pan-204",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "4a736771507e469d8a81da61779d6ebb"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "ae2debcacb83452d966f447379c9b67f",
+      "sequence": 61,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:55.5776836Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:54.502975Z",
+        "intervalEnd": "2026-11-28T11:16:55.5734323Z",
+        "source": "simulated",
+        "inputTokens": 22,
+        "outputTokens": 0,
+        "windowPercent": 2.2
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "529d2fd87970442080a78d54a999844c",
+      "sequence": 62,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T11:16:55.5776836Z",
+      "payload": {
+        "state": "exhausted"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "631b3ad9f43b4961abbbd3ddf0d1e8ad",
+      "sequence": 63,
+      "eventType": "TaskFailed",
+      "timestamp": "2026-11-28T11:16:55.5950761Z",
+      "payload": {
+        "reason": "usage window exhausted",
+        "retryable": false
+      },
+      "taskId": "pan-204",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "4a736771507e469d8a81da61779d6ebb"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "91561988f9224a53b656cca3f10de197",
+      "sequence": 64,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:55.8075751Z",
+      "payload": {
+        "title": "Add alt text to recipe photos",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-205"
+      },
+      "taskId": "pan-205"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "912652325ca74e098085e0815abf21d7",
+      "sequence": 65,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:56.6213284Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": true,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "05be15e079b74bbe978d55915ba40283",
+      "sequence": 66,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:56.6213284Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:55.5734323Z",
+        "intervalEnd": "2026-11-28T11:16:56.6192468Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 2.2
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "76178d79c8b14e13ba8198d2c8a55a76",
+      "sequence": 67,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:57.6378015Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": true,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "ed559df7c57e4511a91a162c01477f91",
+      "sequence": 68,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:57.6378015Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:56.6192468Z",
+        "intervalEnd": "2026-11-28T11:16:57.6357307Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 2.2
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "ff136a696cdc40ac86c4a26ca9492e7f",
+      "sequence": 69,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:57.9375271Z",
+      "payload": {
+        "simulated": false,
+        "exhausted": false
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "4bbb3900feea4e93995d3fe4a216449c",
+      "sequence": 70,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T11:16:57.9375271Z",
+      "payload": {
+        "state": "online"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "f86034c463774a41a3664cd1976c72ce",
+      "sequence": 71,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:57.9460129Z",
+      "payload": {
+        "leaseId": "fce2b08fe3ae4dc5b181f6b332640358",
+        "expiresAt": "2026-11-28T11:17:03.9460129Z"
+      },
+      "taskId": "pan-205",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "0368096ea94b4693925197c88821c58a"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "b5dc96ef461f49f2aa98201fdbd03913",
+      "sequence": 72,
+      "eventType": "ControlIssued",
+      "timestamp": "2026-11-28T11:16:57.9576586Z",
+      "payload": {
+        "action": "drain",
+        "operatorId": "demo"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "b6776e41e940425abb1c457d7fa92270",
+      "sequence": 73,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T11:16:57.9576586Z",
+      "payload": {
+        "state": "draining"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "58918a6669a74fddbb0b7ccd583440f5",
+      "sequence": 74,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:57.9658352Z",
+      "payload": {
+        "simulated": false,
+        "exhausted": false,
+        "renewal": {
+          "leaseId": "fce2b08fe3ae4dc5b181f6b332640358",
+          "expiresAt": "2026-11-28T11:17:03.9658352Z"
+        }
+      },
+      "taskId": "pan-205",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "0368096ea94b4693925197c88821c58a"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "bfcad44613a34825bc421809c1307ddf",
+      "sequence": 75,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:16:57.9774077Z",
+      "payload": {
+        "summary": "Add alt text to recipe photos: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-205",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "0368096ea94b4693925197c88821c58a"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "e53656d1650b49529fc7df05444a027e",
+      "sequence": 76,
+      "eventType": "TaskCreated",
+      "timestamp": "2026-11-28T11:16:57.9879479Z",
+      "payload": {
+        "title": "Remove the unused legacy theme",
+        "dependsOn": [],
+        "requiredCapabilities": [
+          "mock"
+        ],
+        "boardRef": "PAN-206"
+      },
+      "taskId": "pan-206"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "b674c119b48c4b8a9ce569dab8d21e2a",
+      "sequence": 77,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:58.0003123Z",
+      "payload": {
+        "simulated": false,
+        "exhausted": true
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "0328c94704ba4416976dba9158e2828f",
+      "sequence": 78,
+      "eventType": "ControlIssued",
+      "timestamp": "2026-11-28T11:16:58.0096076Z",
+      "payload": {
+        "action": "resume",
+        "operatorId": "demo"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "ee440bf1b6c84ed89f4f1baacb26c694",
+      "sequence": 79,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T11:16:58.0096076Z",
+      "payload": {
+        "state": "exhausted"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "05c5776625d14c86af3cf4df3edce39f",
+      "sequence": 80,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:58.8360437Z",
+      "payload": {
+        "simulated": false,
+        "exhausted": false
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "bd5a606ec8ea4155ae5f5ff3468a195d",
+      "sequence": 81,
+      "eventType": "WorkerStateChanged",
+      "timestamp": "2026-11-28T11:16:58.8360437Z",
+      "payload": {
+        "state": "online"
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "82d017b0ea0c414abee6f49b26c35b8f",
+      "sequence": 82,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:16:59.1033957Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 0,
+        "ramPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "cfabf6e721404c29823ebcef70756da6",
+      "sequence": 83,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:16:59.1033957Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:59.0844351Z",
+        "intervalEnd": "2026-11-28T11:16:59.0868465Z",
+        "source": "simulated",
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "windowPercent": 0
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "932521b66b0e4ff980755936a72d3004",
+      "sequence": 84,
+      "eventType": "TaskAssigned",
+      "timestamp": "2026-11-28T11:16:59.1313409Z",
+      "payload": {
+        "leaseId": "03f86a20f328435c922e02aad8194266",
+        "expiresAt": "2026-11-28T11:17:05.1313409Z"
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "2d13768b28174c419dd074d3d151b8ff",
+      "sequence": 85,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:17:00.1591896Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "03f86a20f328435c922e02aad8194266",
+          "expiresAt": "2026-11-28T11:17:06.1591896Z"
+        }
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "07efe5ab9cbf4292988f728b757f5429",
+      "sequence": 86,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:17:00.1591896Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:16:59.0868465Z",
+        "intervalEnd": "2026-11-28T11:17:00.1513607Z",
+        "source": "simulated",
+        "inputTokens": 30,
+        "outputTokens": 0,
+        "windowPercent": 3
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "db5e4e15851c4440a9b237720699170a",
+      "sequence": 87,
+      "eventType": "TaskStarted",
+      "timestamp": "2026-11-28T11:17:00.1874836Z",
+      "payload": {
+        "leaseId": "03f86a20f328435c922e02aad8194266"
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "12c4611420964818be4dd0e452c90b3a",
+      "sequence": 88,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:17:00.1874836Z",
+      "payload": {
+        "summary": "Reading the code (simulated)",
+        "progressPercent": 25
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "d7e6e910b3804d519234dfd2df6bc310",
+      "sequence": 89,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:17:01.2126685Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "03f86a20f328435c922e02aad8194266",
+          "expiresAt": "2026-11-28T11:17:07.2126685Z"
+        }
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "f1c14980f7ed4961899e34e7bd617d6c",
+      "sequence": 90,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:17:01.2126685Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:17:00.1513607Z",
+        "intervalEnd": "2026-11-28T11:17:01.2093133Z",
+        "source": "simulated",
+        "inputTokens": 30,
+        "outputTokens": 0,
+        "windowPercent": 6
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "5d77cfed428e422f8ddc2d7c4e824e0b",
+      "sequence": 91,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:17:01.2242808Z",
+      "payload": {
+        "summary": "Making the change (simulated)",
+        "progressPercent": 50
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "80a92d29ca014b90a6941a9e2086c543",
+      "sequence": 92,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:17:02.2332295Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "03f86a20f328435c922e02aad8194266",
+          "expiresAt": "2026-11-28T11:17:08.2332295Z"
+        }
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "6328d30d71984e91a227efda0c383158",
+      "sequence": 93,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:17:02.2332295Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:17:01.2093133Z",
+        "intervalEnd": "2026-11-28T11:17:02.2313074Z",
+        "source": "simulated",
+        "inputTokens": 30,
+        "outputTokens": 0,
+        "windowPercent": 9
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "d31398f7f5c14809a85117681737d02b",
+      "sequence": 94,
+      "eventType": "TaskProgressReported",
+      "timestamp": "2026-11-28T11:17:02.2453988Z",
+      "payload": {
+        "summary": "Running the tests (simulated)",
+        "progressPercent": 75
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "57aa33c594b440cd86d070afa032544f",
+      "sequence": 95,
+      "eventType": "HeartbeatReceived",
+      "timestamp": "2026-11-28T11:17:03.2673515Z",
+      "payload": {
+        "simulated": true,
+        "exhausted": false,
+        "cpuPercent": 25,
+        "ramPercent": 12,
+        "renewal": {
+          "leaseId": "03f86a20f328435c922e02aad8194266",
+          "expiresAt": "2026-11-28T11:17:09.2673515Z"
+        }
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "8f866e0c073a405d9a64bf34b17c4cf3",
+      "sequence": 96,
+      "eventType": "UsageReported",
+      "timestamp": "2026-11-28T11:17:03.2673515Z",
+      "payload": {
+        "intervalStart": "2026-11-28T11:17:02.2313074Z",
+        "intervalEnd": "2026-11-28T11:17:03.2630756Z",
+        "source": "simulated",
+        "inputTokens": 30,
+        "outputTokens": 0,
+        "windowPercent": 12
+      },
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1"
+    },
+    {
+      "schemaVersion": 1,
+      "streamId": "703cdf8d2dd24abe819653ea201ce16b",
+      "eventId": "7158181f898d4c23857f6ecc32166b86",
+      "sequence": 97,
+      "eventType": "TaskCompleted",
+      "timestamp": "2026-11-28T11:17:03.2929556Z",
+      "payload": {
+        "summary": "Remove the unused legacy theme: change ready; tests pass (simulated)",
+        "headCommit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "verification": [
+          {
+            "command": "test suite (simulated)",
+            "status": "PASS"
+          }
+        ]
+      },
+      "taskId": "pan-206",
+      "machineId": "attic-laptop",
+      "agentId": "attic-worker-1",
+      "attemptId": "81705442f4604fc48fa698bc6a10cb4f"
+    }
+  ]
+}
