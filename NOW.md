@@ -40,6 +40,7 @@ Open questions / decisions (recommended default in brackets)
   - The UI motion keys on heartbeat freshness and timestamps, never on pulse counts or timers, so C later changes only the relay.
   - Briefs: DCK-023 (alive marks, events flash in, live freshness; amends ADR 0002 and DESIGN.md motion rules per the owner's override) on sol-b; DCK-024 (fluid replay seek, replay files only) on sol-a; DCK-025 (topology, stretch) on sol-b after DCK-023; DCK-026 (owner ask tonight: no `#scenario` picker in the live deck, plus a boundary spec) on sol-a after REL-027.
   - Write paths are disjoint across concurrent briefs (DCK-026 owns the app shell, DCK-024 owns replay-controls/route-strip, DCK-023 owns features and the dock).
+  - Scope expansion (delegated): DCK-023 gains src/app/app.live.spec.ts, limited to the live offline-timeout expectations (35/65 s) that the 90 s live freshness invalidates. sol-b reported it BLOCKED, correctly. DCK-026 also edits that file; the orchestrator resolves the overlap at merge. Rejected: keeping a 30 s live timeout, which would mark 30 s agents offline between beats.
   - Reversible.
 
 - 2026-11-29: DCK-022 (sol-b) merged at 4bdc70f. T-022F at a173708: live heartbeat and progress ages use the wall clock (Fleet, inspector, Overview, Tasks).
