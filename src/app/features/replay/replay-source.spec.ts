@@ -5,7 +5,10 @@ import { selectViews } from '../../shared/ui/view-selectors';
 import { validateEvent } from '../../core/events/validate-event';
 import { agentKey, attemptKey } from '../../core/projections/state';
 import { ReplayClock, TransportSnapshot } from '../../core/transports/event-transport';
-import { ReplayControls } from './replay-controls';
+import { PlatformLocation } from '@angular/common';
+import { MockPlatformLocation } from '@angular/common/testing';
+import { DeckState } from '../../app.state';
+import { DOCK_CHOICE, ServiceDock } from './service-dock';
 import { ReplayPosition, ReplaySource } from './replay-source';
 import { loadScenario, parseScenario } from './scenario';
 import { selectIncidents } from './incidents';
@@ -428,15 +431,20 @@ describe('replay seek', () => {
   });
 });
 
-describe('replay bar and route strip', () => {
+describe('dock replay controls and route strip', () => {
+  beforeEach(() => localStorage.removeItem(DOCK_CHOICE));
+  afterEach(() => localStorage.removeItem(DOCK_CHOICE));
   async function bar(file = 'scenario.json') {
-    await TestBed.configureTestingModule({ imports: [ReplayControls] }).compileComponents();
-    const fixture = TestBed.createComponent(ReplayControls);
     const clock = new FakeClock();
     const data = parseScenario(JSON.parse(readFileSync(`public/demo/${file}`, 'utf8')));
     const source = new ReplaySource(data, clock);
-    fixture.componentRef.setInput('source', source);
-    fixture.componentRef.setInput('incidents', selectIncidents(data.events));
+    await TestBed.configureTestingModule({ imports: [ServiceDock], providers: [
+      { provide: PlatformLocation, useClass: MockPlatformLocation },
+      { provide: DeckState, useValue: { replay: () => source, live: () => null,
+        incidents: () => selectIncidents(data.events), error: () => false, scenario: { name: file } } },
+    ] }).compileComponents();
+    const fixture = TestBed.createComponent(ServiceDock);
+    if (!fixture.componentInstance.expanded()) fixture.componentInstance.toggle();
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const q = <T extends HTMLElement = HTMLElement>(selector: string) => element.querySelector<T>(selector)!;
@@ -478,7 +486,7 @@ describe('replay bar and route strip', () => {
     expect(q<HTMLButtonElement>('[data-action=back]').disabled).toBe(true);
     click('[data-action=step]'); click('[data-action=step]');
     expect(source.cursor()).toBe(2);
-    expect(q('[data-position]').textContent).toContain('Event 2 / 105');
+    expect(q('[data-position]').textContent).toContain('#2 / 105');
     const seek = vi.spyOn(source, 'seek');
     click('[data-action=back]');
     expect(seek).toHaveBeenCalledWith(1);

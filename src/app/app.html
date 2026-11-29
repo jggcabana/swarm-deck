@@ -1,11 +1,12 @@
 <a class="skip" href="#main" (click)="skip($event)">Skip to content</a>
-<div class="masthead" #masthead [attr.data-open]="menuOpen()" (keydown.escape)="closeMenu()">
+<a class="skip dock-skip" href="#service-dock" (click)="skipDock($event)">Skip to replay controls</a>
+<div class="masthead" [attr.data-open]="menuOpen()" (keydown.escape)="closeMenu()">
   <header class="band">
     <button type="button" class="menu" #menuButton aria-controls="rail scenario" [attr.aria-expanded]="menuOpen()" (click)="menuOpen.set(!menuOpen())">
       <app-icon name="menu" /><span class="visually-hidden">Menu, current view </span><span data-view>{{ view() }}</span>
       @if (alerting()) { <span class="alert-mark" data-alert-mark></span><span class="visually-hidden">, needs attention</span> }
     </button>
-    <h1 class="wordmark">SwarmDeck</h1><app-glossary />
+    <h1 class="wordmark">SwarmDeck</h1>
     <form id="scenario" class="scenario" (submit)="load($event)">
       <label for="scenario-pick">Recorded runs</label>
       <select id="scenario-pick" #pick (change)="choice.set(pick.value)">
@@ -15,9 +16,11 @@
       </select>
       <button type="submit" class="load" [disabled]="choice() === deck.selection">Load</button>
     </form>
+    <app-glossary />
     <p class="plate" data-mode-plate><strong>{{ deck.live() ? 'LIVE' : 'SIMULATION / REPLAY' }}</strong><span><span class="visually-hidden">, </span>{{ provenance() }}</span></p>
   </header>
-  <nav id="rail" class="rail" aria-label="Views">
+</div>
+  <nav id="rail" class="rail" aria-label="Views" [attr.data-open]="menuOpen()" (keydown.escape)="closeMenu()">
     <ul>
       @for (item of rail; track item.path) {
         @let n = count(item);
@@ -31,25 +34,7 @@
       }
     </ul>
   </nav>
-  @if (deck.replay(); as replay) {
-    <app-replay-controls [source]="replay" [incidents]="deck.incidents()" />
-  } @else if (deck.live(); as live) {
-    <div class="notice live-pill" aria-label="Live relay status" tabindex="0" [attr.data-state]="live.connection()">
-      <strong>Live · {{ live.connection() }}</strong>
-      <span>{{ lastEventAge() }} · {{ live.eventCount() }} events</span>
-      @if (live.skippedEvents()) { <span>{{ live.skippedEvents() }} invalid events skipped</span> }
-    </div>
-  } @else if (deck.error()) {
-    <div class="notice" role="alert"><p>Replay unavailable. The scenario file did not load.</p>
-      <button type="button" class="button" (click)="reload()">Reload</button></div>
-  } @else {
-    <p class="notice" role="status">Loading {{ deck.scenario.name }}…</p>
-  }
-</div>
 <main id="main" #main tabindex="-1">
-  @if (deck.connectionNotice(); as notice) {
-    <div class="notice" role="alert" data-connection-alert><p>{{ notice }}</p></div>
-  }
   @let diagnostics = deck.live()?.projection()?.diagnostics ?? [];
   @if (diagnostics.length) {
     <details class="notice live-state" data-stream-diagnostics>
@@ -70,3 +55,5 @@
     </section>
   } @else { <router-outlet /> }
 </main>
+
+<app-service-dock />

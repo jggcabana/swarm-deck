@@ -53,8 +53,6 @@
   --duration-fast: 150ms;
   --duration: 200ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  /* The shell measures the sticky masthead and overwrites this on the root. */
-  --masthead: 9.5rem;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -86,9 +84,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-/* The masthead is sticky, so focus and anchor scrolling stop below it. */
-html { background: var(--ground); scrollbar-color: var(--edge) var(--ground); scroll-padding-block-start: var(--masthead); }
-@media (max-height: 500px) { html { scroll-padding-block-start: 0; } }
+/* --dock-height is a measured layout value, not a design token. */
+html { background: var(--ground); scrollbar-color: var(--edge) var(--ground);
+  scroll-padding-block-end: calc(var(--dock-height, 3rem) + var(--space-4)); }
 
 body {
   margin: 0;

@@ -1,6 +1,6 @@
 /* The black band: wordmark, scenario form, mode plate, and the narrow-screen menu button. */
 .band { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5);
-  min-block-size: var(--band-height); padding: var(--space-2) var(--space-4);
+  min-block-size: var(--band-height); padding: var(--space-1) var(--space-4);
   border-block-end: 1px solid var(--band-edge); background: var(--band); color: var(--band-ink); }
 .band :focus-visible { outline-color: var(--band-focus); }
 .wordmark { margin: 0; font-size: var(--text-lg); font-weight: var(--weight-bold); }
@@ -30,7 +30,11 @@
 }
 
 @media (max-width: 767.98px) {
-  .band { padding-inline: var(--space-3); column-gap: var(--space-3); }
+  .band { padding-inline: var(--space-3); column-gap: var(--space-2); }
+  .band app-glossary { display: none; order: 2; }
+  .masthead[data-open=true] .band app-glossary { display: inline-flex; }
+  .plate { flex: 1; min-inline-size: 0; overflow: hidden; }
+  .plate strong, .plate > span { max-inline-size: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .wordmark { font-size: var(--text-md); }
   .menu { display: inline-flex; align-items: center; gap: var(--space-1); block-size: 2rem; padding: 0 var(--space-2);
     border: 1px solid var(--band-ink-2); border-radius: var(--radius-control); background: none; color: var(--band-ink);
@@ -38,5 +42,6 @@
   .menu[aria-expanded=true] { background: var(--band-ink); color: var(--band); }
   .menu[aria-expanded=true] .alert-mark { background: var(--band); }
   .scenario { display: none; order: 1; flex-basis: 100%; }
+  .masthead[data-open=true] .scenario { display: flex; }
   .scenario select { flex: 1; }
 }

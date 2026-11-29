@@ -4,11 +4,12 @@
   padding: var(--space-2) var(--space-3); background: var(--panel); color: var(--ink); font-weight: var(--weight-semibold);
   translate: 0 -200%; }
 .skip:focus { translate: none; }
+.dock-skip { inset-inline-start: auto; inset-inline-end: var(--space-4); }
 
-/* Band and replay bar are one sticky masthead, so provenance and position never scroll away. */
-.masthead { position: sticky; top: 0; z-index: 3; }
+/* The band scrolls away. The service dock is the only pinned shell surface. */
+.masthead { position: static; }
 
-.rail { position: fixed; inset-block: var(--masthead) 0; inset-inline-start: 0; inline-size: var(--rail); overflow-y: auto;
+.rail { position: absolute; inset-block: var(--band-height) 0; inset-inline-start: 0; inline-size: var(--rail); overflow-y: auto;
   padding: var(--space-3) var(--space-2); border-inline-end: 1px solid var(--hairline); background: var(--ground); }
 .rail ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .rail a { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--space-2);
@@ -28,25 +29,15 @@
 .notice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin: 0; padding: var(--space-3) var(--space-4);
   border-block-end: 1px solid var(--hairline); background: var(--panel); }
 .notice p { margin: 0; color: var(--state-error); font-weight: var(--weight-semibold); }
-main { margin-inline-start: var(--rail); padding: var(--space-5); scroll-margin-block-start: var(--masthead); }
+main { margin-inline-start: var(--rail); padding: var(--space-5); padding-block-end: calc(var(--dock-height, 3rem) + var(--space-4)); }
 main:focus-visible { outline-offset: -2px; }
-
-/* Short screens (and high zoom): the masthead scrolls with the page so content and the open menu stay reachable. */
-@media (max-height: 500px) {
-  .masthead { position: static; }
-  .rail { position: absolute; inset-block-end: auto; }
-  main { scroll-margin-block-start: 0; }
-}
 
 @media (max-width: 767.98px) {
   .rail { display: none; position: static; inline-size: auto; overflow: visible; border-inline-end: 0;
     border-block-end: 1px solid var(--hairline); background: var(--panel); }
-  .masthead[data-open=true] .rail { display: block; }
-  main { margin-inline-start: 0; padding: var(--space-3); }
+  .rail[data-open=true] { display: block; }
+  main { margin-inline-start: 0; padding: var(--space-3); padding-block-end: calc(var(--dock-height, 3rem) + var(--space-4)); }
 }
 
-.live-pill { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); color: var(--ink-2); }
-.live-pill strong { border: 1px solid currentColor; border-radius: var(--radius-round); padding: var(--space-1) var(--space-3); }
-.live-pill[data-state=lagging] strong, .live-pill[data-state=closed] strong { color: var(--state-warning); }
 .live-state { display: block; }
 .live-state p { margin-block: var(--space-3); color: var(--ink-2); font-weight: var(--weight-regular); }

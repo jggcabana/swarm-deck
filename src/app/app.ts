@@ -1,9 +1,9 @@
 import { Location, PlatformLocation } from '@angular/common';
-import { afterNextRender, Component, computed, DestroyRef, DOCUMENT, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DeckState, scenarioHref } from './app.state';
-import { ReplayControls } from './features/replay/replay-controls';
+import { ServiceDock } from './features/replay/service-dock';
 import { Icon } from './shared/ui/icon';
 import { Glossary } from './shared/ui/glossary';
 
@@ -13,7 +13,7 @@ interface RailItem { path: string; label: string; count?: Count; unit?: readonly
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, ReplayControls, Icon, Glossary],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, ServiceDock, Icon, Glossary],
   providers: [DeckState],
   styleUrls: ['./app.css', './app.band.css'],
   templateUrl: './app.html',
@@ -43,7 +43,7 @@ export class App {
     return `${origin} · ${source.total} events`;
   });
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
-  private readonly masthead = viewChild.required<ElementRef<HTMLElement>>('masthead');
+  private readonly dock = viewChild.required(ServiceDock, { read: ElementRef<HTMLElement> });
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
   private readonly location = inject(Location);
   private readonly platform = inject(PlatformLocation);
@@ -66,24 +66,12 @@ export class App {
       }
       path = next;
     });
-    // The sticky masthead's height places the rail and, as the root's scroll padding, keeps focused and
-    // scrolled-to controls clear of it. It is written on the document root, which is the scrolling element.
-    const root = inject(DOCUMENT).documentElement;
-    const destroy = inject(DestroyRef);
-    afterNextRender(() => {
-      if (typeof ResizeObserver === 'undefined') return;
-      const observer = new ResizeObserver(() =>
-        root.style.setProperty('--masthead', `${this.masthead().nativeElement.offsetHeight}px`));
-      observer.observe(this.masthead().nativeElement);
-      destroy.onDestroy(() => { observer.disconnect(); root.style.removeProperty('--masthead'); });
-    });
   }
 
-  readonly lastEventAge = computed(() => {
-    const live = this.deck.live();
-    const last = live?.lastEvent();
-    return last == null ? 'No events received yet' : `last event ${Math.max(0, Math.floor((live!.now() - last) / 1000))}s ago`;
-  });
+  skipDock(event: Event): void {
+    event.preventDefault();
+    this.dock().nativeElement.focus();
+  }
   recordedHref(): string { return scenarioHref('fleet', this.platform.pathname, this.location.path()); }
   unit(item: RailItem, n: number): string { return item.unit ? item.unit[n === 1 ? 0 : 1] : ''; }
   count(item: RailItem): number | null {

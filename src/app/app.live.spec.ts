@@ -10,6 +10,7 @@ import { environment } from '../environments/environment';
 import { environment as demo } from '../environments/environment.demo';
 import { LiveSource } from './core/transports/live-source';
 import { ReplayClock } from './core/transports/event-transport';
+import { DOCK_CHOICE } from './features/replay/service-dock';
 import { DEFAULT_FRESHNESS } from './shared/ui/view-config';
 
 class LiveClock implements ReplayClock {
@@ -44,6 +45,7 @@ async function mount() {
 }
 describe('Live-first shell', () => {
   beforeEach(() => {
+    localStorage.removeItem(DOCK_CHOICE);
     TestBed.configureTestingModule({ providers: [...deckRouting, { provide: DECK_BUILD, useValue: environment }] });
   });
   afterEach(() => { TestBed.resetTestingModule(); vi.restoreAllMocks(); });
@@ -84,7 +86,8 @@ describe('Live-first shell', () => {
       .toContain('Relay not connected — showing the last state received 1s ago');
     await clock.advance(4000); await fixture.whenStable();
     expect(host.querySelector('app-overview')).toBe(view);
-    expect(host.querySelector('.live-pill')?.textContent).toContain('lagging');
+    expect(host.querySelector('app-service-dock .live-pill')?.getAttribute('data-state')).toBe('lagging');
+    expect(host.querySelector('.live-pill')?.textContent).toContain('Not connected');
     expect(host.querySelector('[data-connection-alert]')?.textContent).toContain('5s ago');
     await clock.advance(DEFAULT_FRESHNESS.heartbeatTimeoutMs); await fixture.whenStable();
     expect(host.querySelector('app-overview')).toBe(view);
@@ -119,7 +122,7 @@ describe('Live-first shell', () => {
     events.push({ ...events[0], eventId: 'invalid', sequence: 3, schemaVersion: 99 });
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 3 })));
     const { host } = await mount();
-    expect(host.querySelector('.live-pill')?.textContent).toContain('1 invalid events skipped');
+    expect(host.querySelector('app-service-dock')?.textContent).toContain('1 invalid events skipped');
     expect(host.querySelector('[data-stream-diagnostics]')?.textContent).toContain('invalid-live-event');
     expect(host.querySelector('app-overview')).not.toBeNull();
   });
@@ -132,7 +135,10 @@ describe('Live-first shell', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 2 })));
     const { host, deck } = await mount();
     expect(host.textContent).toContain('Live relay · simulated work');
+    expect(host.querySelector('app-service-dock')?.getAttribute('aria-label')).toBe('Live connection');
     expect(host.querySelector('[aria-label="Live relay status"]')?.getAttribute('tabindex')).toBe('0');
+    expect(host.querySelector('.masthead .live-pill')).toBeNull();
+    expect(host.querySelector('main [data-connection-alert]')).toBeNull();
     expect(host.querySelector('app-replay-controls, app-route-strip')).toBeNull();
     expect(deck.at()).toBeNull();
   });
