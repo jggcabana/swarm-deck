@@ -134,6 +134,13 @@ export class Tour {
     this.index.set(0); this.focused = null; this.current.set(this.steps()[0] ?? null); this.queue();
   }
   protected move(direction: number) {
+    // Re-resolve against the DOM now: a target that appeared since the start (a first device in live) joins the
+    // tour, and one that left drops out, so "n of m" always counts what can actually be shown.
+    const current = this.current();
+    if (this.mode && current) {
+      const steps = tourSteps(this.mode).filter(step => step === current || this.target(step));
+      this.steps.set(steps); this.index.set(steps.indexOf(current));
+    }
     let next = this.index() + direction;
     while (next >= 0 && next < this.steps().length && !this.target(this.steps()[next])) next += direction;
     if (next >= this.steps().length) { this.finish(); return; }

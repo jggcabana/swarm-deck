@@ -37,6 +37,16 @@ Open questions / decisions (recommended default in brackets)
 
 - 2026-11-29 (owner ask: a first-time tutorial with focused elements and overlay tooltips, with clear live/simulation bounds): DCK-027 on sol-b. The design comes from Impeccable's onboard playbook, which already names this pattern as the guided tour. It is in-house with no dependency: a spotlight rectangle with a scrim shadow and a band-material sign card, anchored on desktop and docked above the service dock below 768 px. There are two tours (replay, 6 steps; live, 5 steps), selected by deck.live() and remembered separately. Absent targets are skipped, never fabricated; live copy and targets are boundary-tested. Recorded in ADR 0004 and the surface brief.
   - Rejected: Driver.js or Shepherd (a dependency, and a look that fights the band world), one shared tour with mode copy (blurs the boundary), a sandbox tutorial mode.
+  - Shipped: sol-b at 49d91a1. Orchestrator fixes (e82b470 and after):
+    - Escape and Tab are scoped to the card. The non-modal card took Escape from an open menu.
+    - The tour is idle once offered, and its target check is cheaper. Its per-mutation computed-style walk pushed App specs past their timeouts on a slow machine.
+    - The step list re-resolves on each move. A live tour started at "No devices registered yet" kept only 3 of 5 steps after a device joined.
+    - Shell specs mark both tours done; the tour has its own spec.
+  - Verification: 517/517; both builds, smoke and the detector (0 primary) pass. Browser checks:
+    - Live, against a real local agent: 5 of 5 steps on target; completion stored under the live key only.
+    - Replay: auto-starts separately; 6 of 6 steps; Play works through the spotlight.
+    - Phone 375: the card docks above the dock; 4 steps, because the rail and picker are hidden behind the menu; no horizontal scroll; Escape returns focus to the Tour trigger. Both themes.
+  - Not verified: real-pointer clicks through the spotlight (scripted clicks only); a screen-reader pass.
   - Reversible.
 
 - 2026-11-29 (owner: "yes, make public both, then publish pages"): jggcabana/swarm-relay and jggcabana/swarm-deck are public. Pages publishes the replay-only demo build (`ng build -c demo --base-href /swarm-deck/`, gitleaks-clean dist, no LiveSource, relay fetch or bearer code in the bundle) to an orphan `gh-pages` branch, built locally from main 60a8cb5. Hash routing, `.nojekyll`, and a 404.html copy of index.
