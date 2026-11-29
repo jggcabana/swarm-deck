@@ -24,7 +24,7 @@ describe('Usage surface', () => {
   });
   it('makes each chart one tab stop whose arrow keys rove between points with a visible mark, and seeks on Enter, Space and click', () => {
     const source = recorded(), seek = vi.spyOn(source, 'seek');
-    TestBed.configureTestingModule({ providers: [{ provide: DeckState, useValue: { source: () => source } }] });
+    TestBed.configureTestingModule({ providers: [{ provide: DeckState, useValue: { source: () => source, now: () => Date.parse(source.projection().asOf!), seek: (n: number) => source.seekToSequence(n) } }] });
     const fixture = TestBed.createComponent(UsagePage); fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const chart = element.querySelector<SVGSVGElement>('.multiple svg')!, points = [...chart.querySelectorAll<SVGGElement>('[role=button]')];

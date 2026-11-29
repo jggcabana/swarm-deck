@@ -1,5 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { DECK_BUILD, sourceSelection } from './app.state';
+import { PlatformLocation } from '@angular/common';
 import { DeckState } from './app.state';
 import { InboxPage } from './features/inbox/inbox';
 import { EventsPage } from './features/events/events';
@@ -19,7 +21,11 @@ class OverviewPage { protected readonly deck = inject(DeckState); }
   template: `<app-tasks [tasks]="deck.views().tasks" />` })
 class TasksPage { protected readonly deck = inject(DeckState); }
 
-const title = (view: string) => `${view} · SwarmDeck · SIMULATION / REPLAY`;
+const title = (view: string) => () => {
+  const platform = inject(PlatformLocation);
+  const live = sourceSelection(platform.search, platform.hash, inject(DECK_BUILD).live) === null;
+  return `${view} · SwarmDeck · ${live ? 'LIVE' : 'SIMULATION / REPLAY'}`;
+};
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'overview' },
   { path: 'overview', component: OverviewPage, title: title('Overview') },

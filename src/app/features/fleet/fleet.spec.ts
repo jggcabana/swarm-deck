@@ -148,7 +148,7 @@ describe('Fleet surface', () => {
     source.seek(source.total);
     const views = () => selectViews(source.projection());
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'fleet', component: FleetPage }]),
-      { provide: DeckState, useValue: { source: signal(source), views } }] });
+      { provide: DeckState, useValue: { source: signal(source), seek: (n: number) => source.seekToSequence(n), views } }] });
     const machine = views().machines[0];
     const node = `${machine.id}/${machine.agents[0].id}`;
     const harness = await RouterTestingHarness.create(`/fleet?node=${encodeURIComponent(node)}`);

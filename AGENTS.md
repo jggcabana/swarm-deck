@@ -1,6 +1,8 @@
 # SwarmDeck
 
-A browser-only control plane that replays SwarmRelay events. An Angular app derives every status, count and chart from the ordered event stream through a pure reducer. The demo runs without a backend, credentials or network access and is labeled as a simulation or replay.
+SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. An Angular app derives every status, count and chart from the ordered event stream through a pure reducer. Deck is read-only.
+
+Start Relay with `pwsh ./demo/run-live.ps1` in its checkout. Set `SWARM_RELAY_OPERATOR` in the Deck dev-server environment; the localhost proxy adds it server-side. Never put it in source, client configuration, logs or a bundle. Never serve Deck on the network: keep `ng serve` bound to localhost. Use `npx ng build -c demo` for the credential-free replay build.
 
 Requires PowerShell 7 and the Node version pinned in `.nvmrc`. Run `npm ci`, `npm test` and `npx ng build`. Run `pwsh ./scripts/sync-skills.ps1 -Check` to verify the runner mirrors. Follow the active brief for project-specific verification.
 

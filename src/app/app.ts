@@ -22,7 +22,7 @@ export class App {
   readonly deck = inject(DeckState);
   readonly menuOpen = signal(false);
   /** The scenario picked in the select; nothing loads until Load is pressed (no change of context on input). */
-  readonly choice = signal(this.deck.scenario.id);
+  readonly choice = signal(this.deck.selection);
   readonly rail: readonly RailItem[] = [
     { path: '/overview', label: 'Overview' },
     { path: '/fleet', label: 'Fleet', count: 'fleet', unit: ['machine', 'machines'] },
@@ -38,6 +38,7 @@ export class App {
   readonly provenance = computed(() => {
     const source = this.deck.source();
     if (!source) return this.deck.scenario.name;
+    if (source.kind === 'live') return this.deck.liveLabel();
     const origin = source.synthetic ? 'Synthetic' : source.commit ? `Relay ${source.commit.slice(0, 7)}` : 'Recorded';
     return `${origin} · ${source.total} events`;
   });
@@ -60,7 +61,7 @@ export class App {
       // and drops a scenario choice that was never loaded.
       if (path !== null && next !== path) {
         this.menuOpen.set(false);
-        this.choice.set(this.deck.scenario.id);
+        this.choice.set(this.deck.selection);
         this.main().nativeElement.focus({ preventScroll: true });
       }
       path = next;
@@ -78,6 +79,12 @@ export class App {
     });
   }
 
+  readonly lastEventAge = computed(() => {
+    const live = this.deck.live();
+    const last = live?.lastEvent();
+    return last == null ? 'No events received yet' : `last event ${Math.max(0, Math.floor((live!.now() - last) / 1000))}s ago`;
+  });
+  recordedHref(): string { return scenarioHref('fleet', this.platform.pathname, this.location.path()); }
   unit(item: RailItem, n: number): string { return item.unit ? item.unit[n === 1 ? 0 : 1] : ''; }
   count(item: RailItem): number | null {
     const value = item.count ? this.deck.counts()[item.count] : null;
@@ -85,7 +92,7 @@ export class App {
   }
   load(event: Event): void {
     event.preventDefault();
-    if (this.choice() !== this.deck.scenario.id) {
+    if (this.choice() !== this.deck.selection) {
       this.navigate(scenarioHref(this.choice(), this.platform.pathname, this.location.path()));
     }
   }

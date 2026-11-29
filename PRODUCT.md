@@ -1,5 +1,7 @@
 # Product
 
+SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. Start Relay with `demo/run-live.ps1`; the localhost-only Deck proxy reads `SWARM_RELAY_OPERATOR` server-side. Never serve the dev server on the network.
+
 <!-- impeccable:product-schema 1 -->
 
 > Interview substitution: the owner's standing instructions delegate product decisions to the orchestrator, so the init interview did not run. Facts below come from the repository, `C:/src/portfolio-plans/05-swarm-deck.md` and `11-fleet-model.md`, and the owner's 2026-11-28 request. Facts marked *(inferred)* have no direct owner statement behind them.
@@ -10,7 +12,7 @@ web
 
 ## Users
 
-- **Primary: the operator (commander role).** A person running a SwarmRelay fleet: spare machines, each with one controller that leases a slate of tasks from a board and fans them out to sub-agents. They check in periodically during long runs, often on a second screen beside their editor or terminal *(inferred)*. Their job, in order: is the fleet healthy, what needs me now, where is each piece of work, what happened, and (in live mode, later) intervene.
+- **Primary: the operator (commander role).** A person running a SwarmRelay fleet: spare machines, each with one controller that leases a slate of tasks from a board and fans them out to sub-agents. They check in periodically during long runs, often on a second screen beside their editor or terminal *(inferred)*. Their job, in order: is the fleet healthy, what needs me now, where is each piece of work, what happened, and trace incidents through the read-only live monitor.
 - **Secondary: a portfolio reviewer.** A hiring manager or engineer opening the static demo with no backend or credentials. Plan 05 calls the deck "the only thing a non-technical reviewer will open". They need to grasp what the swarm is doing within a minute without knowing the event contract.
 
 ## Product Purpose

@@ -1,5 +1,5 @@
 <h2>Overview</h2>
-@if (state().lastSequence === 0) {
+@if (state().lastSequence === 0 && !deck.live()) {
   <p data-orientation>This run replays a fleet leasing tasks to agents. Press Play to see work move and disruptions appear.</p>
 }
 <div class="board">
@@ -15,14 +15,14 @@
               @if (item.tasks; as tasks) {
                 {{ item.sentence.slice(0, item.sentence.indexOf(' (')) }} (@for (task of tasks; track task.id) {<a [routerLink]="link(task.route)">{{ task.id }}</a>@if (!$last) {, }}).
               } @else { <a [routerLink]="link(item.route)">{{ entity(item) }}</a>{{ item.sentence.slice(entity(item).length) }} }
-              <div class="address">since <app-replay-address [sequence]="item.sequence" [disabled]="deck.source()?.connection() === 'closed'"
+              <div class="address">since <app-replay-address [sequence]="item.sequence" [disabled]="!deck.replay() || deck.source()?.connection() === 'closed'"
                 (replay)="show(item.sequence)" /> <span class="data">{{ offset(item.sequence) }}</span></div>
             </div>
           </li>
         }
       </ol>
     } @else {
-      @if (state().lastSequence > 0) { <p data-health="clear">All clear as of #{{ state().lastSequence }}</p> }
+      @if (state().lastSequence > 0 && totalMachines() > 0) { <p data-health="clear">All clear as of #{{ state().lastSequence }}</p> }
       <app-empty-state [message]="state().lastSequence === 0
         ? 'Disruptions, failed tasks, approvals and unanswered questions will appear here as the replay advances.'
         : 'New disruptions and requests will appear here with a link and the event where they began.'" />
@@ -61,9 +61,9 @@
         }
       }
     </div>
-  } @else { <app-empty-state message="Task states will form one strip as tasks enter the board. Press Play to begin." /> }
+  } @else { <app-empty-state [message]="deck.live() ? 'Task states will appear as work enters the relay.' : 'Task states will form one strip as tasks enter the board. Press Play to begin.'" /> }
 </section>
-@if (deck.source()?.playback() === 'ended') {
+@if (deck.replay()?.playback() === 'ended') {
   <section aria-labelledby="summary-heading" data-run-summary>
     <h3 id="summary-heading">Run summary</h3>
     <p><a routerLink="/tasks" [queryParams]="{ status: 'completed', at: deck.at() }">{{ summary().completed }} completed</a> ·

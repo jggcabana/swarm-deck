@@ -3,9 +3,16 @@
 param()
 
 $ErrorActionPreference = 'Stop'
+& npx ng build -c demo
+if ($LASTEXITCODE -ne 0) { throw 'Demo build failed.' }
 $dist = Join-Path (Split-Path -Parent $PSScriptRoot) 'dist/swarm-deck/browser'
 if (-not (Test-Path -LiteralPath (Join-Path $dist 'index.html'))) {
-    throw 'Static bundle missing. Run npx ng build first.'
+    throw 'Static bundle missing. Run npx ng build -c demo first.'
+}
+foreach ($bundle in Get-ChildItem -LiteralPath $dist -Filter '*.js' -Recurse) {
+    if ([IO.File]::ReadAllText($bundle.FullName) -match 'relay/events|LiveSource') {
+        throw "Live transport leaked into demo bundle: $($bundle.Name)"
+    }
 }
 $node = (Get-Command node -CommandType Application -ErrorAction Stop).Source
 $scratch = Join-Path ([IO.Path]::GetTempPath()) ('swarm-deck-smoke-' + [guid]::NewGuid())
