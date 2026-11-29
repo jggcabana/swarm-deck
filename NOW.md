@@ -10,6 +10,8 @@ state: DCK-019 Impeccable gate fixes shipped. Critique 30/40 (baseline 19, pre-f
 
 ## Next (in order)
 
+0. Tonight (owner, 2026-11-29): dashboard polish before going public. Read C:/src/.orchestrator/handoff-2026-11-29-dashboard-polish.md. Live LAN execution is deferred.
+
 0. Owner's last activity: the second-laptop LAN check (Relay docs/demo/live-lan.md). DCK-020 and DCK-021 have shipped.
 0b. DCK-021 follow-ups:
    - P2: the live pill is a focusable div with no role (add role="status" or make it non-focusable).
