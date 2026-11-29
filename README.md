@@ -2,7 +2,7 @@
 
 SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. Its six views derive status, counts and charts from the ordered event stream through a pure reducer. Deck is read-only.
 
-Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. A simulated event on a live stream raises a boundary alert; it is never quietly relabelled as live work.
+Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. A simulated event on a live stream raises a boundary alert; it is never quietly relabelled as live work. The recorded-run picker and the replay transport exist only in replay; live reaches recordings only through a full page load of `?replay=<id>`, so a page is always wholly live or wholly replay.
 
 **What you are looking at.** An operator console replaying the fictional Pantry
 fleet story in the static demo. Every replay view is labelled **SIMULATION / REPLAY**: workers, work and
