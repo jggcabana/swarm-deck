@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { DeckState } from '../../app.state';
 import { emptyProjection } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
-import { replayOffset } from '../../shared/ui/format';
+import { relativeTime, replayOffset } from '../../shared/ui/format';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { Meter } from '../../shared/ui/meter';
 import { ReplayAddress } from '../../shared/ui/replay-address';
@@ -50,7 +50,8 @@ export class Overview {
   protected readonly flow = computed(() => Object.entries(this.kpis().tasks).map(([status, count]) => ({ status, count })));
   protected readonly totalTasks = computed(() => this.flow().reduce((n, segment) => n + segment.count, 0));
   protected offset(sequence: number): string {
-    return replayOffset(this.state().timeline?.find(e => e.sequence === sequence)?.timestamp, this.deck.source()?.origin);
+    const timestamp = this.state().timeline?.find(e => e.sequence === sequence)?.timestamp;
+    return this.deck.live() ? relativeTime(timestamp, this.deck.now()) : replayOffset(timestamp, this.deck.source()?.origin);
   }
   protected link(route: string) {
     const tree = this.router.parseUrl(route);

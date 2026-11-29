@@ -122,10 +122,26 @@ describe('Tasks board', () => {
     expect(host.querySelector('app-inspector')).toBeNull(); expect(document.activeElement).toBe(opener);
   });
 
+  it('ticks live lease expiry, urgency and inspector ages while retaining replay formatting', () => {
+    const { fixture, host, q, source } = render(56, 'pan-303');
+    const now = Date.parse(source.projection().asOf!) + 65000;
+    fixture.componentRef.setInput('live', true); fixture.componentRef.setInput('now', now); fixture.detectChanges();
+    expect(q('[data-task=pan-303] .expiry').textContent).toContain('expired 59 s ago');
+    expect(host.querySelector('[data-task=pan-303] [data-soon]')).toBeNull();
+    expect(q('app-inspector .fields').textContent).toContain('Lease expiresexpired 59 s ago');
+    expect(q('.attempt').textContent).toMatch(/Acquired .* ago/);
+    fixture.componentRef.setInput('now', now + 1000); fixture.detectChanges();
+    expect(q('[data-task=pan-303] .expiry').textContent).toContain('expired 1 min ago');
+    fixture.componentRef.setInput('live', false); fixture.componentRef.setInput('now', source.projection().asOf); fixture.detectChanges();
+    expect(q('[data-task=pan-303] .expiry').textContent).toContain('expires in 6 s');
+    expect(host.querySelector('app-replay-time')).not.toBeNull();
+    source.close();
+  });
+
   it('binds ?task= and Replay to here through the page adapter and removes selection on Close', async () => {
     const source = sourceAt();
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'tasks', component: TaskBoardPage }]),
-      { provide: DeckState, useValue: { source: signal(source), seek: (n: number) => source.seekToSequence(n), views: () => selectViews(source.projection()) } }] });
+      { provide: DeckState, useValue: { now: () => Date.parse(source.projection().asOf!), source: signal(source), seek: (n: number) => source.seekToSequence(n), views: () => selectViews(source.projection()) } }] });
     const harness = await RouterTestingHarness.create('/tasks?task=pan-303');
     const inspector = () => harness.routeNativeElement!.querySelector('app-inspector')!;
     expect(inspector()).not.toBeNull();

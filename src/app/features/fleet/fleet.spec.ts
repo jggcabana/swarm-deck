@@ -5,6 +5,7 @@ import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { DeckState } from '../../app.state';
 import { agentKey, emptyProjection } from '../../core/projections/state';
+import { DEFAULT_FRESHNESS } from '../../shared/ui/view-config';
 import { selectViews } from '../../shared/ui/view-selectors';
 import { ReplaySource } from '../replay/replay-source';
 import { parseScenario } from '../replay/scenario';
@@ -156,12 +157,28 @@ describe('Fleet surface', () => {
     expect(element.querySelector('.sim')).toBeNull();
   });
 
+  it('shows Offline and a ticking live heartbeat/progress age while replay keeps its original time', () => {
+    const state = fleetFixture(), now = Date.parse(state.asOf!) + 65000;
+    const { fixture, element, text } = render(state, 'm/c');
+    fixture.componentRef.setInput('live', true); fixture.componentRef.setInput('now', now);
+    fixture.componentRef.setInput('machines', selectViews(state, DEFAULT_FRESHNESS, now).machines); fixture.detectChanges();
+    expect(element.querySelector('header app-status-label')?.getAttribute('data-state')).toBe('offline');
+    expect(text()).toContain('Last heartbeat 1 min 5 s ago');
+    expect(element.querySelector('app-inspector')?.textContent).toContain('Last progress1 min 5 s ago');
+    fixture.componentRef.setInput('now', now + 1000); fixture.detectChanges();
+    expect(text()).toContain('Last heartbeat 1 min 6 s ago');
+    expect(element.querySelector('app-inspector')?.textContent).toContain('Last progress1 min 6 s ago');
+    fixture.componentRef.setInput('live', false); fixture.componentRef.setInput('origin', '2026-01-01T00:00:00Z'); fixture.detectChanges();
+    expect(text()).toContain('Last heartbeat 0 s ago');
+    expect(element.querySelector('app-inspector')?.textContent).toContain('Last progress+00:10.0');
+  });
+
   it('binds ?node= deep links, selection and Replay to here to the shared replay', async () => {
     const source = new ReplaySource(parseScenario(JSON.parse(readFileSync('public/demo/scenario.json', 'utf8'))));
     source.seek(source.total);
     const views = () => selectViews(source.projection());
     TestBed.configureTestingModule({ providers: [provideRouter([{ path: 'fleet', component: FleetPage }]),
-      { provide: DeckState, useValue: { liveSimulation: () => [], source: signal(source), seek: (n: number) => source.seekToSequence(n), views } }] });
+      { provide: DeckState, useValue: { liveSimulation: () => [], now: () => Date.parse(source.projection().asOf!), source: signal(source), seek: (n: number) => source.seekToSequence(n), views } }] });
     const machine = views().machines[0];
     const node = `${machine.id}/${machine.agents[0].id}`;
     const harness = await RouterTestingHarness.create(`/fleet?node=${encodeURIComponent(node)}`);

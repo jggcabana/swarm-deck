@@ -1,4 +1,4 @@
-import { attemptField } from './fleet-selectors';
+import { inspectorFields, attemptField } from './fleet-selectors';
 import { agentKey, emptyProjection } from '../../core/projections/state';
 import { selectViews } from '../../shared/ui/view-selectors';
 import { fleetFixture } from './fleet-fixtures';
@@ -43,6 +43,16 @@ describe('Fleet selectors', () => {
     state.machines.get('m')!.status = 'offline';
     expect(fleet(state)[0].attention).toBe(true);
     expect(fleet(emptyProjection())).toEqual([]);
+  });
+
+  it('uses wall time for live inspector heartbeat/progress and future times while preserving replay offsets', () => {
+    const state = fleetFixture(), machine = fleet(state)[0], controller = machine.controllers[0];
+    const now = Date.parse(state.asOf!) + 65000;
+    const fields = inspectorFields(machine, controller, '2026-01-01T00:00:00Z', now);
+    expect(fields.find(field => field.label === 'Last heartbeat')?.value).toBe('1 min 5 s ago');
+    expect(fields.find(field => field.label === 'Last progress')?.value).toBe('1 min 5 s ago');
+    expect(fields.find(field => field.label === 'Usage resets')?.value).toMatch(/^in /);
+    expect(inspectorFields(machine, controller, '2026-01-01T00:00:00Z').find(field => field.label === 'Last heartbeat')?.value).toBe('+00:10.0');
   });
 
   it('uses replay time for heartbeat age and the documented machine/controller address', () => {

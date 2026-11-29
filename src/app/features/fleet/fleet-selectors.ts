@@ -1,7 +1,7 @@
 import { agentFleet } from '../../core/projections/selectors';
 import { ProjectionState } from '../../core/projections/state';
 import { effectiveStatus } from '../../shared/ui/effective-status';
-import { orUnknown, replayOffset, shortId, usagePercent } from '../../shared/ui/format';
+import { orUnknown, relativeTime, replayOffset, shortId, usagePercent } from '../../shared/ui/format';
 import { describeStatus } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
 
@@ -27,7 +27,8 @@ export function nodeAddress(machineId: string, controllerId?: string): string {
   return controllerId === undefined ? machineId : `${machineId}/${controllerId}`;
 }
 
-export function heartbeatAge(timestamp: string | undefined, now: string | null): string {
+export function heartbeatAge(timestamp: string | undefined, now: string | number | null): string {
+  if (typeof now === 'number') return relativeTime(timestamp, now);
   if (!timestamp || !now) return 'unknown';
   return `${Math.max(0, Math.floor((Date.parse(now) - Date.parse(timestamp)) / 1000))} s ago`;
 }
@@ -46,9 +47,9 @@ export interface InspectorField { readonly label: string; readonly value: string
 type FleetMachine = ReturnType<typeof selectFleet>[number];
 type FleetController = FleetMachine['controllers'][number];
 
-/** The explicit, ordered inspector fields for a machine or one of its controllers. Times are replay-relative. */
-export function inspectorFields(machine: FleetMachine, agent: FleetController | undefined, origin: string | null): InspectorField[] {
-  const at = (time: string | null | undefined): string => time ? replayOffset(time, origin) : 'unknown';
+/** The explicit, ordered inspector fields for a machine or one of its controllers. Replay keeps origin offsets; live uses the supplied wall clock. */
+export function inspectorFields(machine: FleetMachine, agent: FleetController | undefined, origin: string | null, now?: number): InspectorField[] {
+  const at = (time: string | null | undefined): string => time ? now === undefined ? replayOffset(time, origin) : relativeTime(time, now) : 'unknown';
   const id = (label: string, value: string | null | undefined): InspectorField =>
     ({ label, value: shortId(value), ...(value && shortId(value) !== value ? { title: value } : {}) });
   if (!agent) {

@@ -171,6 +171,22 @@ describe('Live-first shell', () => {
     expect(host.querySelector('app-fleet')?.textContent).toContain('CPU 31 %');
     expect(deck.live()?.eventCount()).toBe(4);
   });
+  it('ticks Fleet page heartbeat and inspector ages from the same wall clock as Offline without new stream events', async () => {
+    const events = JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')).events.slice(0, 3);
+    events[1].payload.runtime = 'Relay.Agent'; events[2].payload.simulated = false;
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(JSON.stringify({ streamId: events[0].streamId, events, nextAfter: 3 })))
+      .mockImplementation(async () => new Response(JSON.stringify({ streamId: events[0].streamId, events: [], nextAfter: 3 })));
+    const clock = timedLive();
+    const { host, deck, fixture } = await mount();
+    await TestBed.inject(Router).navigateByUrl('/fleet?node=den-tower/den-tower-controller'); await fixture.whenStable();
+    await clock.advance(65000); await fixture.whenStable();
+    expect(host.querySelector('[data-machine=den-tower] header')?.textContent).toContain('Last heartbeat 1 min 5 s ago');
+    expect(deck.views().machines[0].status).toBe('offline');
+    expect(host.querySelector('app-inspector')?.textContent).toContain('Last heartbeat1 min 5 s ago');
+    await clock.advance(1000); await fixture.whenStable();
+    expect(host.querySelector('[data-machine=den-tower] header')?.textContent).toContain('Last heartbeat 1 min 6 s ago');
+    expect(deck.live()?.eventCount()).toBe(3);
+  });
   it('redirects a legacy search selection while retaining the hash and at', async () => {
     TestBed.configureTestingModule({ providers: [{ provide: MOCK_PLATFORM_LOCATION_CONFIG,
       useValue: { startUrl: 'http://localhost/?scenario=recovery#/overview?at=50' } }] });

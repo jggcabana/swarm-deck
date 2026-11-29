@@ -35,7 +35,14 @@ export function replayOffset(at: Instant, origin: Instant): string {
   return `${ms < 0 ? '-' : '+'}${hours ? `${hours}:` : ''}${minutes}:${seconds}`;
 }
 
-/** Lease expiry relative to the replay clock, never the browser wall clock. */
+/** Wall-relative age/countdown for live timestamps; the caller supplies its ticking clock. */
+export function relativeTime(at: Instant, now: Instant): string {
+  const ms = toMs(now) - toMs(at);
+  if (!Number.isFinite(ms)) return UNKNOWN;
+  return ms >= 0 ? `${duration(Math.floor(ms / 1000))} ago` : `in ${duration(Math.ceil(-ms / 1000))}`;
+}
+
+/** Lease expiry relative to the selected source clock: replay time or the ticking live wall clock. */
 export function leaseExpiry(expiresAt: Instant, now: Instant): string {
   const ms = toMs(expiresAt) - toMs(now);
   if (!Number.isFinite(ms)) return UNKNOWN;

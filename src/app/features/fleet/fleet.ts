@@ -6,7 +6,7 @@ import { SimulationFinding } from '../../core/transports/simulation-guard';
 import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { eventWord } from '../../shared/ui/event-words';
-import { replayOffset, shortId, usagePercent } from '../../shared/ui/format';
+import { relativeTime, replayOffset, shortId, usagePercent } from '../../shared/ui/format';
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { ReplayAddress } from '../../shared/ui/replay-address';
@@ -41,7 +41,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
               <app-machine-bullet [name]="machine.name ?? machine.id" />
               <h3 [id]="headingId(machine.id)"><button class="button button-quiet identity" (click)="open($event, address(machine.id))">{{ machine.name ?? machine.id }} @if (machine.name && machine.name !== machine.id) { <span class="data">{{ machine.id }}</span> }</button></h3>
               <app-status-label [state]="machine.status" />
-              <span [class.warning]="machine.status === 'offline'">Last heartbeat {{ age(machine.lastHeartbeat, controller().asOf) }}</span>
+              <span [class.warning]="machine.status === 'offline'">Last heartbeat {{ age(machine.lastHeartbeat, live() ? now() ?? null : controller().asOf) }}</span>
               <span>CPU {{ percent(machine.resources?.cpuPercent) }} · RAM {{ percent(machine.resources?.ramPercent) }} @if (live() ? simulationOn(machine.id) : machine.resources?.simulated) { <strong class="sim" [attr.data-tone]="live() ? 'error' : null">SIM</strong> }</span>
             </header>
             @if (machine.status === 'offline') { <p>{{ machine.reason ?? 'Heartbeat timed out.' }}</p> }
@@ -67,7 +67,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
                 <div class="usage">
                   <div class="usage-meter"><app-meter [value]="agent.usage.windowPercent" [window]="true" [label]="agent.id + ' usage window percent'" />
                     <span> · {{ agent.usage.source }} · {{ agent.usage.freshness }}</span></div>
-                  <span>Resets <time [attr.title]="agent.usage.resetsAt">{{ offset(agent.usage.resetsAt, origin()) }}</time> · New leases {{ agent.newLeases }}</span>
+                  <span>Resets <time [attr.title]="agent.usage.resetsAt">{{ at(agent.usage.resetsAt) }}</time> · New leases {{ agent.newLeases }}</span>
                 </div>
                 @if (agent.effective.conflict) { <p class="warning notice">{{ agent.effective.conflict }}</p> }
                 @if (agent.fleet.idleWithWork.value) { <p class="warning notice">Holds {{ plural(agent.slots.length, 'lease', 'leases') }}, 0 sub-agents running</p> }
@@ -90,7 +90,7 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
           <h3>Last 10 events</h3>
           <ol class="events">@for (event of selection.events; track event.sequence) {
             <li><app-replay-address [sequence]="event.sequence" (replay)="replayed.emit($event)" /> {{ word(event.type) }}
-              <span class="data">{{ offset(event.timestamp, origin()) }}</span><p>{{ event.summary }}</p></li>
+              <span class="data">{{ at(event.timestamp) }}</span><p>{{ event.summary }}</p></li>
           } @empty { <li>No events recorded.</li> }</ol>
         </app-inspector>
       }
@@ -106,6 +106,7 @@ export class Fleet {
   readonly origin = input<string | null>(null);
   readonly picked = output<string | null>();
   readonly live = input(false);
+  readonly now = input<number>();
   readonly simulation = input<readonly SimulationFinding[]>([]);
   protected simulationOn(machineId: string): boolean { return this.simulation().some(finding => finding.machineId === machineId); }
   readonly replayed = output<number>();
@@ -121,7 +122,7 @@ export class Fleet {
       if (!agent && machine.id !== this.node()) continue;
       const entity = agent ?? machine;
       const events = this.events().filter(e => e.machineId === machine.id && (!agent || e.agentId === agent.id || (e.type === 'ControlIssued' && !e.agentId)));
-      return { entity, fields: inspectorFields(machine, agent, this.origin()), controls: events.filter(e => e.type === 'ControlIssued'),
+      return { entity, fields: inspectorFields(machine, agent, this.origin(), this.live() ? this.now() : undefined), controls: events.filter(e => e.type === 'ControlIssued'),
         events: events.slice(-10).reverse() };
     }
     return null;
@@ -136,14 +137,16 @@ export class Fleet {
   protected open(event: Event, node: string): void { this.opener.set(event.currentTarget as HTMLElement); this.picked.emit(node); }
   /** Machine IDs are opaque; the heading id keeps only characters that are safe in an id and a selector. */
   protected headingId(id: string): string { return `machine-${[...id].map(c => /[\w-]/.test(c) ? c : `_${c.codePointAt(0)!.toString(16)}`).join('')}`; }
-  protected readonly offset = replayOffset;
+  protected at(timestamp: string | null | undefined): string {
+    return this.live() ? relativeTime(timestamp, this.now()) : replayOffset(timestamp, this.origin());
+  }
   protected plural(n: number, one: string, many: string): string { return `${n} ${n === 1 ? one : many}`; }
 }
 
 @Component({
   selector: 'app-fleet-page',
   imports: [Fleet],
-  template: `<app-fleet [simulation]="deck.liveSimulation()" [live]="deck.source()?.kind === 'live'" [machines]="deck.views().machines" [controller]="deck.views().controller"
+  template: `<app-fleet [now]="deck.now()" [simulation]="deck.liveSimulation()" [live]="deck.source()?.kind === 'live'" [machines]="deck.views().machines" [controller]="deck.views().controller"
     [projection]="deck.source()?.projection() ?? empty" [events]="deck.views().communications"
     [node]="params()?.get('node') ?? null" [origin]="deck.source()?.origin ?? null" (picked)="select($event)" (replayed)="deck.seek($event)" />`,
 })

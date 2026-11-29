@@ -69,7 +69,8 @@
               <app-status-label [state]="attempt.status" />
               <p>Lease <span class="data" [title]="attempt.leaseId">{{ short(attempt.leaseId) }}</span></p>
               <p [title]="identity(attempt.machineId, attempt.agentId)">{{ ownerName(attempt.machineId, attempt.agentId) }}</p>
-              <p>Acquired <app-replay-time [at]="attempt.acquiredAt" [origin]="origin()" /> · Finished <app-replay-time [at]="attempt.finishedAt" [origin]="origin()" /></p>
+              <p>Acquired @if (live()) { {{ age(attempt.acquiredAt, now()) }} } @else { <app-replay-time [at]="attempt.acquiredAt" [origin]="origin()" /> }
+                · Finished @if (live()) { {{ age(attempt.finishedAt, now()) }} } @else { <app-replay-time [at]="attempt.finishedAt" [origin]="origin()" /> }</p>
               @for (entry of attempt.events; track entry.event.eventId) {
                 <div class="event" [attr.data-late]="entry.late">
                   <app-replay-address [sequence]="entry.event.sequence" [disabled]="closed()" (replay)="replayed.emit($event)" />

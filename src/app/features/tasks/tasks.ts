@@ -7,7 +7,7 @@ import { ProjectionState } from '../../core/projections/state';
 import { ReplayTime } from '../../shared/ui/data-text';
 import { EmptyState } from '../../shared/ui/empty-state';
 import { eventWord } from '../../shared/ui/event-words';
-import { identity, leaseExpiry, replayOffset, shortId } from '../../shared/ui/format';
+import { identity, leaseExpiry, relativeTime, replayOffset, shortId } from '../../shared/ui/format';
 import { Inspector } from '../../shared/ui/inspector';
 import { MachineBullet } from '../../shared/ui/machine-bullet';
 import { ReplayAddress } from '../../shared/ui/replay-address';
@@ -23,7 +23,9 @@ export class Tasks {
   readonly machines = input<DeckViews['machines']>([]);
   readonly rejections = input<ProjectionState['rejectedResults']>([]);
   readonly history = input<readonly RelayEvent[]>([]);
-  readonly now = input<string | null>(null);
+  readonly now = input<string | number | null>(null);
+  readonly live = input(false);
+  protected readonly age = relativeTime;
   readonly origin = input<string | null>(null);
   readonly task = input<string | null>(null);
   readonly filter = input('all');
@@ -58,7 +60,7 @@ export class Tasks {
       { label: 'Lease holder', value: holder ? `${identity(holder.machineId, holder.agentId)} · ${describeStatus(row?.effective?.state).word}` : row?.unheld ?? 'No lease',
         ...(holder ? { title: identity(holder.machineId, holder.agentId) } : {}) },
       ...(holder ? [{ label: 'Lease expires', value: this.expiry(holder.expiresAt) }] : []),
-      ...(work.deadline ? [{ label: 'Deadline', value: replayOffset(work.deadline, this.origin()) }] : []),
+      ...(work.deadline ? [{ label: 'Deadline', value: this.live() ? relativeTime(work.deadline, this.now()) : replayOffset(work.deadline, this.origin()) }] : []),
       { label: 'Fence', value: 'not carried by the v0.1 event stream' },
     ];
   }
@@ -92,12 +94,12 @@ export class Tasks {
   }
   protected sort(key: TaskSort): void { this.update({ sort: key, descending: this.query().sort === key && !this.query().descending }); }
   protected expiry(at: string): string { return leaseExpiry(at, this.now()); }
-  protected soon(at: string): boolean { const ms = Date.parse(at) - Date.parse(this.now() ?? ''); return ms >= 0 && ms < 30000; }
+  protected soon(at: string): boolean { const now = this.now(); const ms = Date.parse(at) - (typeof now === 'number' ? now : Date.parse(now ?? '')); return ms >= 0 && ms < 30000; }
   protected dependency(id: string): string | null { return this.tasks().find(t => t.id === id)?.status ?? null; }
 }
 
 @Component({ selector: 'app-task-board-page', imports: [Tasks],
-  template: `<app-tasks [tasks]="deck.views().tasks" [machines]="deck.views().machines" [now]="deck.source()?.projection()?.asOf ?? null"
+  template: `<app-tasks [tasks]="deck.views().tasks" [machines]="deck.views().machines" [now]="deck.now()" [live]="deck.source()?.kind === 'live'"
     [origin]="deck.source()?.origin ?? null" [task]="params()?.get('task') ?? null" [filter]="params()?.get('status') ?? 'all'"
     [rejections]="deck.source()?.projection()?.rejectedResults ?? []"
     [history]="deck.source()?.projection()?.timeline ?? []"

@@ -9,13 +9,14 @@ import { ReplaySource } from '../replay/replay-source';
 import { parseScenario } from '../replay/scenario';
 import { Overview } from './overview';
 
-function render(cursor = 0, file = 'fleet') {
+function render(cursor = 0, file = 'fleet', wallNow?: number) {
   const scenario = parseScenario(JSON.parse(readFileSync(`public/demo/${file}.json`, 'utf8')));
   const source = new ReplaySource(scenario);
   source.seek(cursor);
   const views = computed(() => selectViews(source.projection()));
-  const deck = { source: signal(source), replay: () => source, live: () => null,
-    now: () => source.projection().asOf ? Date.parse(source.projection().asOf!) : 0,
+  const now = signal(wallNow ?? 0);
+  const deck = { source: signal(source), replay: () => source, live: () => wallNow === undefined ? null : {},
+    now: () => wallNow === undefined ? source.projection().asOf ? Date.parse(source.projection().asOf!) : 0 : now(),
     seek: (sequence: number) => source.seekToSequence(sequence), views, incidents: signal(selectIncidents(scenario.events)),
     at: computed(() => source.cursor() || null) };
   TestBed.configureTestingModule({ imports: [Overview], providers: [provideRouter([]), { provide: DeckState, useValue: deck }] });
@@ -25,7 +26,7 @@ function render(cursor = 0, file = 'fleet') {
   const host = fixture.nativeElement as HTMLElement;
   const q = <T extends HTMLElement = HTMLElement>(selector: string) => host.querySelector<T>(selector)!;
   const text = () => host.textContent!.replace(/\s+/g, ' ').trim();
-  return { source, host, q, text, refresh, fixture };
+  return { source, host, q, text, refresh, fixture, now };
 }
 
 describe('Overview operator board', () => {
@@ -57,6 +58,15 @@ describe('Overview operator board', () => {
     const { host } = render(1);
     expect(host.querySelector('[data-health=clear]')).toBeNull();
     expect(host.querySelector('[data-kpi=machines]')?.textContent).toBe('0 of 0 machines online');
+  });
+
+  it('ticks live attention onset ages against wall time without moving the replay-relative origin', () => {
+    const events = JSON.parse(readFileSync('public/demo/fleet.json', 'utf8')).events as { sequence: number; timestamp: string }[];
+    const onset = events.find(event => event.sequence === 116)!;
+    const { q, now, refresh } = render(116, 'fleet', Date.parse(onset.timestamp) + 65000);
+    expect(q('[data-attention=failed] .address').textContent).toContain('1 min 5 s ago');
+    now.update(value => value + 1000); refresh();
+    expect(q('[data-attention=failed] .address').textContent).toContain('1 min 6 s ago');
   });
 
   it('shows severity, sentence, entity and onset; Show seeks to the onset and a closed replay disables it', () => {
