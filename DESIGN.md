@@ -162,6 +162,14 @@ A band trigger opens the existing labelled native dialog with Relay terms, Close
 ### Controls and navigation
 Buttons, fields and filter chips share the control radius, ink focus ring and state transitions. Hover strengthens the boundary; selection reverses ink and panel. Disabled controls lose active contrast. Message selection populates detail by default, and Events filters disclose on narrow screens.
 
+### Fleet connections
+
+Overview places a compact inline SVG after Needs attention and Line status. The relay sits at the centre; machine IDs sort into an evenly spaced ring with the shared machine bullets. Small satellites represent controllers only. Both machine and satellite nodes have keyboard links to their machine in Fleet; the adjacent list supplies full names and state words.
+
+Solid edges mean In service. A dashed edge labelled Stale (Offline) means a machine's effective heartbeat status has expired while its recorded status remains online; Unknown also uses dashes and its own word. An explicitly offline machine has a broken edge. This distinction preserves the status selectors' freshness clock in live and replay. The fixed viewBox scales to the work column without a minimum width; text wraps outside the diagram.
+
+The existing HeartbeatMark's native animation-start event triggers one edge report toward the relay, using the heartbeat duration and ease-out tokens. Initial load, seeks, stale/offline status and reduced motion do not produce edge reports. No timer or independent event interpretation drives the map. Empty fleets render no section. This adds no task or lease graph.
+
 ## Do's and Don'ts
 
 ### Do:
