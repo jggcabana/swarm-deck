@@ -68,4 +68,4 @@
 </main>
 
 <app-service-dock />
-<app-tour #tour [live]="!!deck.live()" [ready]="tourReady()" [prepare]="prepareTour" />
+<app-tour #tour [live]="!!deck.live()" [ready]="tourReady()" [autoStart]="view() === 'Overview'" [prepare]="prepareTour" />

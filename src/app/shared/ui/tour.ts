@@ -55,6 +55,8 @@ export function tourPosition(target: Box | null, width: number, height: number, 
 export class Tour {
   readonly live = input.required<boolean>();
   readonly ready = input.required<boolean>();
+  /** First-run auto start waits until this is true (the viewer is on Overview); it never navigates a deep link away. */
+  readonly autoStart = input(true);
   /** The shell navigates and waits for the destination to render before the first card opens. */
   readonly prepare = input<() => Promise<boolean>>(async () => true);
   protected readonly steps = signal<readonly TourStep[]>([]);
@@ -86,7 +88,7 @@ export class Tour {
   }
   constructor() {
     const destroy = inject(DestroyRef);
-    effect(() => { this.live(); this.ready(); untracked(() => this.queue()); });
+    effect(() => { this.live(); this.ready(); this.autoStart(); untracked(() => this.queue()); });
     destroy.onDestroy(() => { this.destroyed = true; });
     afterNextRender(() => {
       this.mounted = true;
@@ -115,11 +117,11 @@ export class Tour {
     const mode = this.live() ? 'live' : 'replay';
     if (this.mode && this.mode !== mode) { this.current.set(null); this.focused = null; }
     if (this.root.querySelector('dialog[open]')) return;
-    if (!this.current() && !this.starting && this.ready() && !this.attempted.has(mode)) {
+    if (!this.current() && !this.starting && this.ready() && this.autoStart() && !this.attempted.has(mode)) {
       this.attempted.add(mode);
       let done = false;
       try { done = this.window.localStorage.getItem(TOUR_KEYS[mode]) === 'done'; } catch { /* Viewer storage is optional. */ }
-      if (!done) this.start();
+      if (!done) void this.start(false);
     }
     const step = this.current();
     if (!step) return;
@@ -141,7 +143,7 @@ export class Tour {
     if (JSON.stringify(plate) !== JSON.stringify(this.plate())) this.plate.set(plate);
     if (card && this.focused !== step) { card.focus({ preventScroll: true }); this.focused = step; }
   }
-  async start() {
+  async start(navigate = true) {
     if (this.starting || !this.ready() || this.root.querySelector('dialog[open]')) return;
     const mode = this.live() ? 'live' : 'replay';
     this.attempted.add(mode);
@@ -149,7 +151,7 @@ export class Tour {
     this.starting = true;
     this.current.set(null);
     try {
-      if (!await this.prepare()() || this.destroyed || !this.ready() || mode !== (this.live() ? 'live' : 'replay')) return;
+      if ((navigate && !await this.prepare()()) || this.destroyed || !this.ready() || mode !== (this.live() ? 'live' : 'replay')) return;
       this.mode = mode;
       this.steps.set(tourSteps(mode));
       this.index.set(0); this.focused = null; this.hasTarget.set(false); this.current.set(this.steps()[0]); this.queue();

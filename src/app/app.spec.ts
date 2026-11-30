@@ -42,7 +42,15 @@ describe('SwarmDeck shell', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
-  it.each([['button', '/fleet'], ['first run', '/fleet'], ['button', '/overview'], ['first run', '/overview']])('starts the tour on rendered Overview from %s on %s, preserving query params', async (entry, route) => {
+  it('keeps a first-run deep link on its page and offers the tour on Overview instead', async () => {
+    localStorage.removeItem(TOUR_KEYS.replay);
+    const { fixture, q, location } = await shell('/fleet?at=4');
+    await fixture.whenStable();
+    expect(location.path()).toBe('/fleet?at=4');
+    expect(q('.coach')).toBeNull();
+  });
+
+  it.each([['button', '/fleet'], ['button', '/overview'], ['first run', '/overview']])('starts the tour on rendered Overview from %s on %s, preserving query params', async (entry, route) => {
     if (entry === 'first run') localStorage.removeItem(TOUR_KEYS.replay);
     const { fixture, q, location } = await shell(`${route}?at=4&filter=kept`);
     if (entry === 'button') {

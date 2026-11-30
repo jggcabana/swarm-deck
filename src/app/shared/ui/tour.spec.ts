@@ -84,7 +84,9 @@ describe('First-run tour', () => {
     const prepare = vi.fn(() => new Promise<boolean>(resolve => { complete = resolve; }));
     r.fixture.componentRef.setInput('prepare', prepare);
     r.fixture.componentRef.setInput('ready', true); await r.flush();
-    expect(prepare).toHaveBeenCalledOnce();
+    expect(prepare).not.toHaveBeenCalled();
+    r.root.querySelector('.coach') && await r.click('Skip tour');
+    r.trigger.click(); await r.flush(); expect(prepare).toHaveBeenCalledOnce();
     expect(r.root.querySelector('.coach')).toBeNull();
     r.trigger.click(); await r.flush(); expect(prepare).toHaveBeenCalledOnce();
     complete(true); await r.flush();
