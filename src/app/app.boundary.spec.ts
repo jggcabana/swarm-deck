@@ -30,7 +30,7 @@ describe('Live and replay shell boundary', () => {
       expect(step.title + ' ' + step.body).not.toMatch(/replay|record|simulat|scenario|play/i);
       for (const selector of REPLAY_ONLY) expect(step.target).not.toContain(selector);
     }
-    expect(REPLAY_TOUR[0].body).toMatch(/recorded.*simulated/);
+    expect(REPLAY_TOUR[0].body).toMatch(/recording, not live work/);
   });
 
   it.each(SHELLS)('renders only the controls for $name with closed and open menus', async ({ build, replay, startUrl }) => {

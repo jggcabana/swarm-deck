@@ -1,5 +1,5 @@
 import { Location, PlatformLocation } from '@angular/common';
-import { Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { DeckState, scenarioHref } from './app.state';
@@ -51,6 +51,15 @@ export class App {
   private readonly main = viewChild.required<ElementRef<HTMLElement>>('main');
   private readonly dock = viewChild.required(ServiceDock, { read: ElementRef<HTMLElement> });
   private readonly menuButton = viewChild.required<ElementRef<HTMLButtonElement>>('menuButton');
+  private readonly router = inject(Router);
+  private readonly injector = inject(Injector);
+  readonly prepareTour = async (): Promise<boolean> => {
+    const overview = this.router.createUrlTree(['/overview'], { queryParamsHandling: 'preserve' });
+    if (this.router.url !== this.router.serializeUrl(overview) && !await this.router.navigateByUrl(overview)) return false;
+    this.menuOpen.set(false);
+    await new Promise<void>(resolve => afterNextRender(() => resolve(), { injector: this.injector }));
+    return true;
+  };
   private readonly location = inject(Location);
   private readonly platform = inject(PlatformLocation);
 

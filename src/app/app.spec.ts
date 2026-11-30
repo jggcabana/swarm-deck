@@ -42,6 +42,22 @@ describe('SwarmDeck shell', () => {
   });
   afterEach(() => vi.restoreAllMocks());
 
+  it.each([['button', '/fleet'], ['first run', '/fleet'], ['button', '/overview'], ['first run', '/overview']])('starts the tour on rendered Overview from %s on %s, preserving query params', async (entry, route) => {
+    if (entry === 'first run') localStorage.removeItem(TOUR_KEYS.replay);
+    const { fixture, q, location } = await shell(`${route}?at=4&filter=kept`);
+    if (entry === 'button') {
+      expect(location.path()).toBe(`${route}?at=4&filter=kept`);
+      q<HTMLButtonElement>('[data-tour-trigger]').click();
+    }
+    await fixture.whenStable();
+    await vi.waitFor(() => {
+      expect(location.path()).toBe('/overview?at=4&filter=kept');
+      expect(q('app-overview [data-tour="attention"]')).not.toBeNull();
+      expect(q('app-overview [data-tour="lines"]')).not.toBeNull();
+      expect(q('.counter')?.textContent).toContain('1 of 6');
+    });
+  });
+
   it('loads the recorded fleet run by default in the demo build; the scenario select changes nothing until Load, which keeps the route', async () => {
     const { fixture, element, q, go, location } = await shell('/fleet?at=4');
     expect(vi.mocked(fetch)).toHaveBeenCalledWith('demo/fleet.json');

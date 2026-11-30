@@ -4,8 +4,11 @@ import { tourSteps, TOUR_KEYS, TourMode, TourStep } from './tour-steps';
 
 interface Box { left: number; top: number; width: number; height: number }
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, Math.max(min, max)));
-export function tourPosition(target: Box, width: number, height: number, cardHeight: number, dockHeight: number) {
+export function tourPosition(target: Box | null, width: number, height: number, cardHeight: number, dockHeight: number) {
   const cardWidth = width < 768 ? width - 16 : Math.min(336, width - 32);
+  if (!target) return { left: width < 768 ? 8 : (width - cardWidth) / 2,
+    top: clamp(width < 768 ? height - dockHeight - cardHeight - 8 : (height - cardHeight) / 2, 8, height - cardHeight - 8),
+    width: cardWidth, side: width < 768 ? 'docked' : 'centered', pointerLeft: 0, pointerTop: 0 };
   let left = clamp(target.left, 8, width - cardWidth - 8), top = target.top + target.height + 16;
   let side = 'below';
   if (width < 768) { top = height - dockHeight - cardHeight - 8; left = 8; side = 'docked'; }
@@ -24,6 +27,7 @@ export function tourPosition(target: Box, width: number, height: number, cardHei
 
 @Component({ selector: 'app-tour', styleUrl: './tour.css', template: `
   @if (current(); as step) {
+    @if (hasTarget()) {
     <div class="spotlight" aria-hidden="true" [style.left.px]="box().left" [style.top.px]="box().top"
       [style.width.px]="box().width" [style.height.px]="box().height"></div>
     <div class="shield" [style.height.px]="box().top" style="inset: 0 0 auto"></div>
@@ -31,6 +35,9 @@ export function tourPosition(target: Box, width: number, height: number, cardHei
     <div class="shield" [style.top.px]="box().top" [style.height.px]="box().height" [style.width.px]="box().left" style="left: 0"></div>
     <div class="shield" [style.top.px]="box().top" [style.height.px]="box().height" [style.left.px]="box().left + box().width" style="right: 0"></div>
     <span class="pointer" aria-hidden="true" [attr.data-side]="plate().side" [style.left.px]="plate().pointerLeft" [style.top.px]="plate().pointerTop"></span>
+    } @else {
+      <div class="shield scrim" aria-hidden="true"></div>
+    }
     <section class="coach" role="dialog" aria-modal="false" aria-labelledby="tour-title" aria-describedby="tour-body" tabindex="-1"
       [attr.data-side]="plate().side" [style.left.px]="plate().left" [style.top.px]="plate().side === 'docked' ? null : plate().top" [style.width.px]="plate().width">
       <p class="counter">{{ index() + 1 }} of {{ steps().length }}</p>
@@ -48,9 +55,12 @@ export function tourPosition(target: Box, width: number, height: number, cardHei
 export class Tour {
   readonly live = input.required<boolean>();
   readonly ready = input.required<boolean>();
+  /** The shell navigates and waits for the destination to render before the first card opens. */
+  readonly prepare = input<() => Promise<boolean>>(async () => true);
   protected readonly steps = signal<readonly TourStep[]>([]);
   protected readonly index = signal(0);
   protected readonly current = signal<TourStep | null>(null);
+  protected readonly hasTarget = signal(false);
   protected readonly box = signal<Box>({ left: 0, top: 0, width: 0, height: 0 });
   protected readonly plate = signal({ left: 8, top: 8, width: 336, side: 'below', pointerLeft: 32, pointerTop: 4 });
   private readonly document = inject(DOCUMENT);
@@ -61,26 +71,29 @@ export class Tour {
   private focused: TourStep | null = null;
   private frame: number | null = null;
   private mounted = false;
+  private starting = false;
+  private destroyed = false;
   private get root(): ParentNode { return this.host.closest('app-root') ?? this.document; }
   private get window() { return this.document.defaultView!; }
   private target(step: TourStep): HTMLElement | null {
     const target = this.root.querySelector<HTMLElement>(step.target);
     if (!target || target.closest('[inert],[hidden]')) return null;
-    // The target and its parent cover the shell's hiding patterns (the narrow-layout picker, a closed menu)
-    // without a computed-style walk to the root on every DOM change.
-    for (const element of [target, target.parentElement]) {
-      const style = element && this.window.getComputedStyle(element);
-      if (style && (style.display === 'none' || style.visibility === 'hidden')) return null;
+    for (let element: HTMLElement | null = target; element; element = element.parentElement) {
+      const style = this.window.getComputedStyle(element);
+      if (style.display === 'none' || style.visibility === 'hidden' || style.visibility === 'collapse') return null;
     }
     return target;
   }
   constructor() {
     const destroy = inject(DestroyRef);
     effect(() => { this.live(); this.ready(); untracked(() => this.queue()); });
+    destroy.onDestroy(() => { this.destroyed = true; });
     afterNextRender(() => {
       this.mounted = true;
-      const observer = new MutationObserver(() => this.queue());
-      observer.observe(this.root, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'inert', 'data-open'] });
+      const observer = new MutationObserver(records => {
+        if (records.some(record => record.type === 'childList' || !this.host.contains(record.target))) this.queue();
+      });
+      observer.observe(this.root, { childList: true, subtree: true, attributes: true, attributeFilter: ['open', 'inert', 'hidden', 'class', 'style', 'data-open'] });
       this.window.addEventListener('resize', this.queue);
       this.document.addEventListener('scroll', this.queue, true);
       this.document.addEventListener('keydown', this.key, true);
@@ -102,7 +115,7 @@ export class Tour {
     const mode = this.live() ? 'live' : 'replay';
     if (this.mode && this.mode !== mode) { this.current.set(null); this.focused = null; }
     if (this.root.querySelector('dialog[open]')) return;
-    if (!this.current() && this.ready() && !this.attempted.has(mode)) {
+    if (!this.current() && !this.starting && this.ready() && !this.attempted.has(mode)) {
       this.attempted.add(mode);
       let done = false;
       try { done = this.window.localStorage.getItem(TOUR_KEYS[mode]) === 'done'; } catch { /* Viewer storage is optional. */ }
@@ -111,38 +124,39 @@ export class Tour {
     const step = this.current();
     if (!step) return;
     const target = this.target(step);
-    if (!target) { this.move(1); return; }
-    if (this.focused !== step) target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
-    const bounds = target.getBoundingClientRect();
-    const padding = parseFloat(this.window.getComputedStyle(this.document.documentElement).getPropertyValue('--space-2')) *
-      parseFloat(this.window.getComputedStyle(this.document.documentElement).fontSize) || 8;
-    const box = { left: Math.max(0, bounds.left - padding), top: Math.max(0, bounds.top - padding),
-      width: Math.min(this.window.innerWidth, bounds.right + padding) - Math.max(0, bounds.left - padding),
-      height: Math.min(this.window.innerHeight, bounds.bottom + padding) - Math.max(0, bounds.top - padding) };
-    if (JSON.stringify(box) !== JSON.stringify(this.box())) this.box.set(box);
+    this.hasTarget.set(!!target);
+    if (target) {
+      if (this.focused !== step) target.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+      const bounds = target.getBoundingClientRect();
+      const padding = parseFloat(this.window.getComputedStyle(this.document.documentElement).getPropertyValue('--space-2')) *
+        parseFloat(this.window.getComputedStyle(this.document.documentElement).fontSize) || 8;
+      const box = { left: Math.max(0, bounds.left - padding), top: Math.max(0, bounds.top - padding),
+        width: Math.min(this.window.innerWidth, bounds.right + padding) - Math.max(0, bounds.left - padding),
+        height: Math.min(this.window.innerHeight, bounds.bottom + padding) - Math.max(0, bounds.top - padding) };
+      if (JSON.stringify(box) !== JSON.stringify(this.box())) this.box.set(box);
+    }
     const card = this.host.querySelector<HTMLElement>('.coach');
     const dockHeight = this.root.querySelector('app-service-dock')?.getBoundingClientRect().height ?? 48;
-    const plate = tourPosition(box, this.window.innerWidth, this.window.innerHeight, card?.getBoundingClientRect().height || 220, dockHeight);
+    const plate = tourPosition(target ? this.box() : null, this.window.innerWidth, this.window.innerHeight, card?.getBoundingClientRect().height || 220, dockHeight);
     if (JSON.stringify(plate) !== JSON.stringify(this.plate())) this.plate.set(plate);
     if (card && this.focused !== step) { card.focus({ preventScroll: true }); this.focused = step; }
   }
-  start() {
-    if (!this.ready() || this.root.querySelector('dialog[open]')) return;
-    this.mode = this.live() ? 'live' : 'replay'; this.attempted.add(this.mode);
+  async start() {
+    if (this.starting || !this.ready() || this.root.querySelector('dialog[open]')) return;
+    const mode = this.live() ? 'live' : 'replay';
+    this.attempted.add(mode);
     this.opener = this.document.activeElement instanceof HTMLElement ? this.document.activeElement : null;
-    this.steps.set(tourSteps(this.mode).filter(step => this.target(step)));
-    this.index.set(0); this.focused = null; this.current.set(this.steps()[0] ?? null); this.queue();
+    this.starting = true;
+    this.current.set(null);
+    try {
+      if (!await this.prepare()() || this.destroyed || !this.ready() || mode !== (this.live() ? 'live' : 'replay')) return;
+      this.mode = mode;
+      this.steps.set(tourSteps(mode));
+      this.index.set(0); this.focused = null; this.hasTarget.set(false); this.current.set(this.steps()[0]); this.queue();
+    } finally { this.starting = false; this.queue(); }
   }
   protected move(direction: number) {
-    // Re-resolve against the DOM now: a target that appeared since the start (a first device in live) joins the
-    // tour, and one that left drops out, so "n of m" always counts what can actually be shown.
-    const current = this.current();
-    if (this.mode && current) {
-      const steps = tourSteps(this.mode).filter(step => step === current || this.target(step));
-      this.steps.set(steps); this.index.set(steps.indexOf(current));
-    }
-    let next = this.index() + direction;
-    while (next >= 0 && next < this.steps().length && !this.target(this.steps()[next])) next += direction;
+    const next = this.index() + direction;
     if (next >= this.steps().length) { this.finish(); return; }
     if (next < 0) return;
     this.index.set(next); this.current.set(this.steps()[next]); this.queue();

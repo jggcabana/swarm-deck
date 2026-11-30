@@ -3,6 +3,7 @@
 .spotlight { border-radius: var(--radius-control); box-shadow: 0 0 0 200vmax color-mix(in srgb, var(--band) 65%, transparent);
   transition: left var(--duration) var(--ease-out), top var(--duration) var(--ease-out), width var(--duration) var(--ease-out), height var(--duration) var(--ease-out); }
 .shield, .coach { pointer-events: auto; }
+.scrim { inset: 0; background: color-mix(in srgb, var(--band) 65%, transparent); }
 .coach { padding: var(--space-4); border: 1px solid var(--band-ink-2); border-radius: var(--radius-control);
   background: var(--band); color: var(--band-ink); box-shadow: var(--shadow-overlay); max-block-size: calc(100dvh - var(--space-4)); overflow: auto; }
 .pointer { position: fixed; inline-size: var(--space-2); block-size: var(--space-2); background: var(--band); rotate: 45deg; }
