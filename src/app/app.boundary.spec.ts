@@ -25,12 +25,13 @@ describe('Live and replay shell boundary', () => {
 
   it('keeps live tour copy and targets outside the replay boundary', () => {
     expect(tourSteps('live')).toBe(LIVE_TOUR); expect(tourSteps('replay')).toBe(REPLAY_TOUR);
-    expect(LIVE_TOUR).toHaveLength(5); expect(REPLAY_TOUR).toHaveLength(6);
+    expect(LIVE_TOUR).toHaveLength(6); expect(REPLAY_TOUR).toHaveLength(7);
     for (const step of LIVE_TOUR) {
       expect(step.title + ' ' + step.body).not.toMatch(/replay|record|simulat|scenario|play/i);
-      for (const selector of REPLAY_ONLY) expect(step.target).not.toContain(selector);
+      if (step.target) for (const selector of REPLAY_ONLY) expect(step.target).not.toContain(selector);
     }
-    expect(REPLAY_TOUR[0].body).toMatch(/recording, not live work/);
+    expect(REPLAY_TOUR[0].body).toMatch(/simulated workers, so nothing here is live/);
+    expect(REPLAY_TOUR[1].body).toMatch(/recording, not live work/);
   });
 
   it.each(SHELLS)('renders only the controls for $name with closed and open menus', async ({ build, replay, startUrl }) => {
@@ -60,6 +61,7 @@ describe('Live and replay shell boundary', () => {
     const band = host.querySelector('.band')!;
     expect(band.querySelector('[data-tour-trigger]')?.textContent).toBe('Tour');
     if (!replay) for (const step of LIVE_TOUR) {
+      if (!step.target) continue;
       const target = host.querySelector(step.target);
       if (target) for (const selector of REPLAY_ONLY) {
         expect(target.matches(selector) || target.closest(selector) !== null).toBe(false);

@@ -43,11 +43,39 @@ describe('First-run tour', () => {
     TestBed.resetTestingModule(); document.querySelectorAll('app-root').forEach(root => root.remove());
     vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.removeItem(TOUR_KEYS.live); localStorage.removeItem(TOUR_KEYS.replay);
   });
+  it.each([
+    { live: false, width: 1440, side: 'centered', count: 7 },
+    { live: true, width: 1440, side: 'centered', count: 6 },
+    { live: false, width: 390, side: 'docked', count: 7 },
+    { live: true, width: 390, side: 'docked', count: 6 },
+  ])('opens the targetless intro for live=$live at $width px', async ({ live, width, side, count }) => {
+    vi.stubGlobal('innerWidth', width);
+    const r = await render(live);
+    const query = vi.spyOn(r.root, 'querySelector');
+    window.dispatchEvent(new Event('resize')); await r.flush();
+    expect(query).not.toHaveBeenCalledWith(undefined);
+    expect(r.root.querySelector('#tour-title')?.textContent).toBe('Welcome to SwarmDeck');
+    expect(r.root.querySelector('#tour-body')?.textContent).toBe((live ? LIVE_TOUR : REPLAY_TOUR)[0].body);
+    expect(r.root.querySelector('.counter')?.textContent).toContain(`1 of ${count}`);
+    expect(r.root.querySelector('.coach')?.getAttribute('data-side')).toBe(side);
+    expect(r.root.querySelector('.scrim')).not.toBeNull();
+    expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
+    const back = r.root.querySelector<HTMLButtonElement>('.coach button')!;
+    expect(back.disabled).toBe(true);
+    const link = r.root.querySelector<HTMLAnchorElement>('.coach a')!;
+    expect(link.textContent).toBe('About this project');
+    expect(link.getAttribute('href')).toBe('https://github.com/jggcabana/swarm-deck');
+    expect(link.target).toBe('_blank'); expect(link.rel).toBe('noopener');
+    await r.click('Start tour');
+    expect(r.root.querySelector('.counter')?.textContent).toContain(`2 of ${count}`);
+    expect(r.root.querySelector('.coach a, .scrim')).toBeNull();
+    expect(r.root.querySelector('.spotlight')).not.toBeNull();
+  });
   it('waits for a ready source, auto-starts once, remembers dismissal and allows the trigger to start again', async () => {
     const r = await render(false, false);
     expect(r.root.querySelector('.coach')).toBeNull();
     r.fixture.componentRef.setInput('ready', true); await r.flush();
-    expect(r.root.querySelector('#tour-title')?.textContent).toBe('Reading the board');
+    expect(r.root.querySelector('#tour-title')?.textContent).toBe('Welcome to SwarmDeck');
     await r.click('Skip tour'); expect(localStorage.getItem(TOUR_KEYS.replay)).toBe('done');
     r.fixture.componentRef.setInput('ready', false); await r.flush();
     r.fixture.componentRef.setInput('ready', true); await r.flush();
@@ -58,7 +86,7 @@ describe('First-run tour', () => {
     localStorage.setItem(TOUR_KEYS.replay, 'done');
     const r = await render(); expect(r.root.querySelector('.coach')).toBeNull();
     r.fixture.componentRef.setInput('live', true); await r.flush();
-    expect(r.root.querySelector('#tour-title')?.textContent).toBe('Watching your fleet');
+    expect(r.root.querySelector('#tour-title')?.textContent).toBe('Welcome to SwarmDeck');
     await r.click('Skip tour'); expect(localStorage.getItem(TOUR_KEYS.live)).toBe('done');
     expect(localStorage.getItem(TOUR_KEYS.replay)).toBe('done');
   });
@@ -66,16 +94,17 @@ describe('First-run tour', () => {
     const r = await render(true, true, ['[data-tour="lines"]', '[data-tour="attention"]', '#rail'], true);
     expect(r.root.querySelector('.coach')).toBeNull();
     r.root.querySelector('dialog')!.removeAttribute('open'); await r.flush();
-    expect(r.root.querySelector('.counter')?.textContent).toContain('1 of 5');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('1 of 6');
+    await r.click('Start tour'); expect(r.root.querySelector('#tour-title')?.textContent).toBe('Watching your fleet');
     await r.click('Next'); expect(r.root.querySelector('#tour-title')?.textContent).toBe('Check the connection');
-    for (const [index, step] of LIVE_TOUR.slice(2).entries()) {
+    for (const [index, step] of LIVE_TOUR.slice(3).entries()) {
       await r.click('Next');
       expect(r.root.querySelector('#tour-title')?.textContent).toBe(step.title);
-      expect(r.root.querySelector('.counter')?.textContent).toContain(`${index + 3} of 5`);
+      expect(r.root.querySelector('.counter')?.textContent).toContain(`${index + 4} of 6`);
       expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
       expect(r.root.querySelector('.coach')?.getAttribute('data-side')).toBe('centered');
     }
-    await r.click('Back'); expect(r.root.querySelector('.counter')?.textContent).toContain('4 of 5');
+    await r.click('Back'); expect(r.root.querySelector('.counter')?.textContent).toContain('5 of 6');
     await r.click('Next'); await r.click('Done');
     expect(r.root.querySelector('.coach')).toBeNull();
     expect(r.root.querySelector('[data-tour="lines"]')).toBeNull();
@@ -92,43 +121,47 @@ describe('First-run tour', () => {
     expect(r.root.querySelector('.coach')).toBeNull();
     r.trigger.click(); await r.flush(); expect(prepare).toHaveBeenCalledOnce();
     complete(true); await r.flush();
-    expect(r.root.querySelector('.counter')?.textContent).toContain('1 of 6');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('1 of 7');
   });
   it('keeps a hidden target on its step and restores its spotlight when revealed', async () => {
     const r = await render();
     const rail = r.root.querySelector<HTMLElement>('#rail')!;
     const wrapper = document.createElement('div'); rail.replaceWith(wrapper); wrapper.append(rail);
     wrapper.style.display = 'none';
-    for (let step = 1; step < 5; step++) await r.click('Next');
-    expect(r.root.querySelector('.counter')?.textContent).toContain('5 of 6');
+    await r.click('Start tour');
+    for (let step = 2; step < 6; step++) await r.click('Next');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('6 of 7');
     expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
     wrapper.style.display = ''; await r.flush();
     expect(r.root.querySelector('.spotlight')).not.toBeNull();
     rail.remove(); await r.flush();
-    expect(r.root.querySelector('.counter')?.textContent).toContain('5 of 6');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('6 of 7');
     expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
-    await r.click('Next'); expect(r.root.querySelector('.counter')?.textContent).toContain('6 of 6');
+    await r.click('Next'); expect(r.root.querySelector('.counter')?.textContent).toContain('7 of 7');
   });
   it('docks missing-target cards on phones without dropping steps', async () => {
     vi.stubGlobal('innerWidth', 390);
     const r = await render(false, true, ['[data-mode-plate]', '#rail', '#scenario']);
     expect(r.root.querySelector('.coach')?.getAttribute('data-side')).toBe('docked');
     expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
-    for (let step = 1; step < 6; step++) await r.click('Next');
-    expect(r.root.querySelector('.counter')?.textContent).toContain('6 of 6');
+    await r.click('Start tour');
+    for (let step = 2; step < 7; step++) await r.click('Next');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('7 of 7');
     expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
   });
   it('supports Back, Next, polite announcements, Tab wrapping, Escape and focus return', async () => {
     const r = await render();
     expect(document.activeElement).toBe(r.root.querySelector('[role=dialog]'));
     expect(r.root.querySelector('[role=dialog]')?.getAttribute('aria-modal')).toBe('false');
-    await r.click('Next');
-    expect(r.root.querySelector('[aria-live]')?.textContent).toContain('Step 2 of 6: Watch events arrive');
-    await r.click('Back'); expect(r.root.querySelector('#tour-title')?.textContent).toBe('Reading the board');
+    await r.click('Start tour');
+    expect(r.root.querySelector('[aria-live]')?.textContent).toContain('Step 2 of 7: Reading the board');
+    await r.click('Back'); expect(r.root.querySelector('#tour-title')?.textContent).toBe('Welcome to SwarmDeck');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true }));
     expect(document.activeElement?.textContent).toBe('Skip tour');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
-    expect(document.activeElement?.textContent).toBe('Next');
+    expect(document.activeElement?.textContent).toBe('About this project');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    expect(document.activeElement?.textContent).toBe('Start tour');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await r.flush();
     expect(r.root.querySelector('.coach')).toBeNull(); expect(document.activeElement).toBe(r.trigger);
   });
@@ -144,6 +177,7 @@ describe('First-run tour', () => {
     const button = document.createElement('button'); button.textContent = 'Play';
     const pressed = vi.fn(); button.onclick = pressed; target.append(button);
     vi.spyOn(target, 'getBoundingClientRect').mockReturnValue({ left: 300, top: 600, right: 620, bottom: 648, width: 320, height: 48 } as DOMRect);
+    await r.click('Start tour');
     await r.click('Next');
     expect((r.root.querySelector('.spotlight') as HTMLElement).style.left).toBe('292px');
     button.click(); expect(pressed).toHaveBeenCalledOnce();
@@ -157,7 +191,7 @@ describe('First-run tour', () => {
     for (const [index, step] of expected.entries()) {
       expect(r.root.querySelector('#tour-title')?.textContent).toBe(step.title);
       expect(r.root.querySelector('#tour-body')?.textContent).toBe(step.body);
-      await r.click(index === expected.length - 1 ? 'Done' : 'Next');
+      await r.click(index === 0 ? 'Start tour' : index === expected.length - 1 ? 'Done' : 'Next');
     }
     expect(r.root.querySelector('.coach')).toBeNull();
   });

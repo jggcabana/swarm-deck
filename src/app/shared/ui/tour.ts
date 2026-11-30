@@ -43,9 +43,12 @@ export function tourPosition(target: Box | null, width: number, height: number, 
       <p class="counter">{{ index() + 1 }} of {{ steps().length }}</p>
       <h2 id="tour-title">{{ step.title }}</h2>
       <p id="tour-body">{{ step.body }}</p>
+      @if (step.link; as link) {
+        <p><a [href]="link.href" target="_blank" rel="noopener">{{ link.label }}</a></p>
+      }
       <div class="actions">
         <button type="button" [disabled]="index() === 0" (click)="move(-1)">Back</button>
-        <button type="button" (click)="move(1)">{{ index() === steps().length - 1 ? 'Done' : 'Next' }}</button>
+        <button type="button" (click)="move(1)">{{ index() === 0 && !step.target ? 'Start tour' : index() === steps().length - 1 ? 'Done' : 'Next' }}</button>
         <button type="button" (click)="finish()">Skip tour</button>
       </div>
     </section>
@@ -78,6 +81,7 @@ export class Tour {
   private get root(): ParentNode { return this.host.closest('app-root') ?? this.document; }
   private get window() { return this.document.defaultView!; }
   private target(step: TourStep): HTMLElement | null {
+    if (!step.target) return null;
     const target = this.root.querySelector<HTMLElement>(step.target);
     if (!target || target.closest('[inert],[hidden]')) return null;
     for (let element: HTMLElement | null = target; element; element = element.parentElement) {
@@ -176,8 +180,8 @@ export class Tour {
     if (!card?.contains(this.document.activeElement)) return;
     if (event.key === 'Escape') { event.preventDefault(); event.stopImmediatePropagation(); this.finish(); }
     if (event.key !== 'Tab') return;
-    const controls = [...card?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []];
-    const index = controls.indexOf(this.document.activeElement as HTMLButtonElement);
+    const controls = [...card.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)')];
+    const index = controls.indexOf(this.document.activeElement as HTMLElement);
     event.preventDefault(); event.stopImmediatePropagation();
     const next = index < 0 ? (event.shiftKey ? controls.length - 1 : 0) :
       (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
