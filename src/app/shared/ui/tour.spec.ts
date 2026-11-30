@@ -37,6 +37,8 @@ async function render(live = false, ready = true, absent: string[] = [], glossar
 }
 
 describe('First-run tour', () => {
+  // Other spec files share this jsdom storage in CI; start every case from a first visit.
+  beforeEach(() => { localStorage.removeItem(TOUR_KEYS.live); localStorage.removeItem(TOUR_KEYS.replay); });
   afterEach(() => {
     TestBed.resetTestingModule(); document.querySelectorAll('app-root').forEach(root => root.remove());
     vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.removeItem(TOUR_KEYS.live); localStorage.removeItem(TOUR_KEYS.replay);
