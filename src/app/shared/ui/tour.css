@@ -10,6 +10,7 @@
 .counter { font-variant-numeric: tabular-nums; color: var(--band-ink-2); }
 p { margin: 0 0 var(--space-3); }
 h2 { margin: 0 0 var(--space-2); font-size: var(--text-lg); }
+a { color: var(--band-ink); text-underline-offset: .2em; }
 .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 button { min-block-size: 2rem; padding: var(--space-1) var(--space-3); border: 1px solid var(--band-ink-2); border-radius: var(--radius-control);
   background: var(--band); color: var(--band-ink); font: inherit; cursor: pointer; }

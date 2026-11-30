@@ -62,7 +62,7 @@ describe('SwarmDeck shell', () => {
       expect(location.path()).toBe('/overview?at=4&filter=kept');
       expect(q('app-overview [data-tour="attention"]')).not.toBeNull();
       expect(q('app-overview [data-tour="lines"]')).not.toBeNull();
-      expect(q('.counter')?.textContent).toContain('1 of 6');
+      expect(q('.counter')?.textContent).toContain('1 of 7');
     });
   });
 
