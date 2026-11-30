@@ -21,4 +21,6 @@ button:disabled { color: var(--band-ink-2); cursor: default; }
   .coach { bottom: calc(var(--dock-height, 48px) + var(--space-2)); max-block-size: calc(100dvh - var(--dock-height, 48px) - var(--space-4)); }
   .pointer { display: none; }
 }
+/* Laid out (so the card can be measured and focused) but not shown until placed. */
+:host(.unplaced) > * { opacity: 0; transition: none; }
 @media (prefers-reduced-motion: reduce) { .spotlight { transition: none; } }

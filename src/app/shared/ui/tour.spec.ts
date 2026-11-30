@@ -109,6 +109,15 @@ describe('First-run tour', () => {
     expect(r.root.querySelector('.coach')).toBeNull();
     expect(r.root.querySelector('[data-tour="lines"]')).toBeNull();
   });
+  it('keeps the card invisible until its first placement, so it never flashes at the default corner', async () => {
+    localStorage.setItem(TOUR_KEYS.replay, 'done');
+    const r = await render();
+    r.trigger.click(); await Promise.resolve(); await Promise.resolve(); r.fixture.detectChanges();
+    expect(r.root.querySelector('.coach')).not.toBeNull();
+    expect(r.fixture.nativeElement.classList).toContain('unplaced');
+    await r.flush();
+    expect(r.fixture.nativeElement.classList).not.toContain('unplaced');
+  });
   it('waits for preparation to finish before showing the first card', async () => {
     const r = await render(false, false);
     let complete!: (value: boolean) => void;

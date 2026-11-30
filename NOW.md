@@ -34,6 +34,7 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication: decided 2026-11-29, published (see Decisions).
 
 ## Decisions
+- 2026-11-30 (owner: tour card flashes top-left for a frame in Edge before centering): the card rendered at the default plate (8, 8) until the next animation frame measured it. Fix (commander, trivial): the tour host carries `unplaced` until the first measurement and its layer stays at opacity 0 with no transition, so it can still be measured and focused. Spec added. Rejected: visibility:hidden (blocks the focus move). Reversible.
 - 2026-11-30 (owner: an intro before step 1 for people given the link directly): DCK-029 on sol worker …b9621e07d033. A targetless "Welcome to SwarmDeck" step opens both tours (replay 7, live 6) with an "About this project" link to the repo; Next reads "Start tour". Rejected: a separate welcome modal (second dismissal and storage key). Reversible.
 - 2026-11-30 (owner: Pages did not load): the 26ccfeb publish was built from Git Bash, whose path conversion turned `--base-href /swarm-deck/` into `C:/Program Files/Git/swarm-deck/`. Rebuilt from PowerShell and republished (gh-pages c7dbc10); verified logged out at https://jggcabana.github.io/swarm-deck/. Rule: build the Pages demo from PowerShell (or set MSYS_NO_PATHCONV=1) and check `<base href="/swarm-deck/">` in index.html before committing gh-pages.
 

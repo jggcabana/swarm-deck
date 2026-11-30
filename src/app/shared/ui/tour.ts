@@ -25,7 +25,9 @@ export function tourPosition(target: Box | null, width: number, height: number, 
       clamp(target.top + target.height / 2 - 4, top + 12, top + cardHeight - 20) : top - 4 };
 }
 
-@Component({ selector: 'app-tour', styleUrl: './tour.css', template: `
+@Component({ selector: 'app-tour', styleUrl: './tour.css',
+  // Until the first measurement places the card, render it invisibly: no flash at the default corner, no spotlight sweep.
+  host: { '[class.unplaced]': '!placed()' }, template: `
   @if (current(); as step) {
     @if (hasTarget()) {
     <div class="spotlight" aria-hidden="true" [style.left.px]="box().left" [style.top.px]="box().top"
@@ -67,6 +69,7 @@ export class Tour {
   protected readonly current = signal<TourStep | null>(null);
   protected readonly hasTarget = signal(false);
   protected readonly box = signal<Box>({ left: 0, top: 0, width: 0, height: 0 });
+  protected readonly placed = signal(false);
   protected readonly plate = signal({ left: 8, top: 8, width: 336, side: 'below', pointerLeft: 32, pointerTop: 4 });
   private readonly document = inject(DOCUMENT);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -145,6 +148,7 @@ export class Tour {
     const dockHeight = this.root.querySelector('app-service-dock')?.getBoundingClientRect().height ?? 48;
     const plate = tourPosition(target ? this.box() : null, this.window.innerWidth, this.window.innerHeight, card?.getBoundingClientRect().height || 220, dockHeight);
     if (JSON.stringify(plate) !== JSON.stringify(this.plate())) this.plate.set(plate);
+    if (card) this.placed.set(true);
     if (card && this.focused !== step) { card.focus({ preventScroll: true }); this.focused = step; }
   }
   async start(navigate = true) {
@@ -158,7 +162,7 @@ export class Tour {
       if ((navigate && !await this.prepare()()) || this.destroyed || !this.ready() || mode !== (this.live() ? 'live' : 'replay')) return;
       this.mode = mode;
       this.steps.set(tourSteps(mode));
-      this.index.set(0); this.focused = null; this.hasTarget.set(false); this.current.set(this.steps()[0]); this.queue();
+      this.index.set(0); this.focused = null; this.hasTarget.set(false); this.placed.set(false); this.current.set(this.steps()[0]); this.queue();
     } finally { this.starting = false; this.queue(); }
   }
   protected move(direction: number) {
