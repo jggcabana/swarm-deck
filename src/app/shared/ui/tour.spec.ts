@@ -39,7 +39,7 @@ async function render(live = false, ready = true, absent: string[] = [], glossar
 describe('First-run tour', () => {
   afterEach(() => {
     TestBed.resetTestingModule(); document.querySelectorAll('app-root').forEach(root => root.remove());
-    vi.restoreAllMocks(); localStorage.removeItem(TOUR_KEYS.live); localStorage.removeItem(TOUR_KEYS.replay);
+    vi.restoreAllMocks(); vi.unstubAllGlobals(); localStorage.removeItem(TOUR_KEYS.live); localStorage.removeItem(TOUR_KEYS.replay);
   });
   it('waits for a ready source, auto-starts once, remembers dismissal and allows the trigger to start again', async () => {
     const r = await render(false, false);
@@ -60,14 +60,59 @@ describe('First-run tour', () => {
     await r.click('Skip tour'); expect(localStorage.getItem(TOUR_KEYS.live)).toBe('done');
     expect(localStorage.getItem(TOUR_KEYS.replay)).toBe('done');
   });
-  it('waits while Glossary is open and skips absent targets without creating them', async () => {
+  it('waits while Glossary is open and keeps absent targets in the full live tour', async () => {
     const r = await render(true, true, ['[data-tour="lines"]', '[data-tour="attention"]', '#rail'], true);
     expect(r.root.querySelector('.coach')).toBeNull();
     r.root.querySelector('dialog')!.removeAttribute('open'); await r.flush();
-    expect(r.root.querySelector('.counter')?.textContent).toContain('1 of 2');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('1 of 5');
     await r.click('Next'); expect(r.root.querySelector('#tour-title')?.textContent).toBe('Check the connection');
-    await r.click('Done'); expect(r.root.querySelector('.coach')).toBeNull();
+    for (const [index, step] of LIVE_TOUR.slice(2).entries()) {
+      await r.click('Next');
+      expect(r.root.querySelector('#tour-title')?.textContent).toBe(step.title);
+      expect(r.root.querySelector('.counter')?.textContent).toContain(`${index + 3} of 5`);
+      expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
+      expect(r.root.querySelector('.coach')?.getAttribute('data-side')).toBe('centered');
+    }
+    await r.click('Back'); expect(r.root.querySelector('.counter')?.textContent).toContain('4 of 5');
+    await r.click('Next'); await r.click('Done');
+    expect(r.root.querySelector('.coach')).toBeNull();
     expect(r.root.querySelector('[data-tour="lines"]')).toBeNull();
+  });
+  it('waits for preparation to finish before showing the first card', async () => {
+    const r = await render(false, false);
+    let complete!: (value: boolean) => void;
+    const prepare = vi.fn(() => new Promise<boolean>(resolve => { complete = resolve; }));
+    r.fixture.componentRef.setInput('prepare', prepare);
+    r.fixture.componentRef.setInput('ready', true); await r.flush();
+    expect(prepare).toHaveBeenCalledOnce();
+    expect(r.root.querySelector('.coach')).toBeNull();
+    r.trigger.click(); await r.flush(); expect(prepare).toHaveBeenCalledOnce();
+    complete(true); await r.flush();
+    expect(r.root.querySelector('.counter')?.textContent).toContain('1 of 6');
+  });
+  it('keeps a hidden target on its step and restores its spotlight when revealed', async () => {
+    const r = await render();
+    const rail = r.root.querySelector<HTMLElement>('#rail')!;
+    const wrapper = document.createElement('div'); rail.replaceWith(wrapper); wrapper.append(rail);
+    wrapper.style.display = 'none';
+    for (let step = 1; step < 5; step++) await r.click('Next');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('5 of 6');
+    expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
+    wrapper.style.display = ''; await r.flush();
+    expect(r.root.querySelector('.spotlight')).not.toBeNull();
+    rail.remove(); await r.flush();
+    expect(r.root.querySelector('.counter')?.textContent).toContain('5 of 6');
+    expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
+    await r.click('Next'); expect(r.root.querySelector('.counter')?.textContent).toContain('6 of 6');
+  });
+  it('docks missing-target cards on phones without dropping steps', async () => {
+    vi.stubGlobal('innerWidth', 390);
+    const r = await render(false, true, ['[data-mode-plate]', '#rail', '#scenario']);
+    expect(r.root.querySelector('.coach')?.getAttribute('data-side')).toBe('docked');
+    expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
+    for (let step = 1; step < 6; step++) await r.click('Next');
+    expect(r.root.querySelector('.counter')?.textContent).toContain('6 of 6');
+    expect(r.root.querySelector('.spotlight, .pointer')).toBeNull();
   });
   it('supports Back, Next, polite announcements, Tab wrapping, Escape and focus return', async () => {
     const r = await render();
@@ -113,6 +158,8 @@ describe('First-run tour', () => {
     expect(r.root.querySelector('.coach')).toBeNull();
   });
   it('flips and clamps desktop plates, docks phone plates above the dock and disables reduced-motion transitions', () => {
+    expect(tourPosition(null, 1440, 900, 220, 56)).toMatchObject({ left: 552, top: 340, side: 'centered' });
+    expect(tourPosition(null, 390, 844, 220, 158)).toMatchObject({ left: 8, top: 458, side: 'docked' });
     const target = { left: 1300, top: 800, width: 100, height: 40 };
     const desktop = tourPosition(target, 1440, 900, 220, 56);
     expect(desktop.side).toBe('above'); expect(desktop.left + desktop.width).toBeLessThanOrEqual(1432);
