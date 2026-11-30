@@ -35,6 +35,9 @@ Open questions / decisions (recommended default in brackets)
 
 ## Decisions
 
+- 2026-11-30 (owner: tour showed 6 stops from Overview, 4 from Fleet, fewer on mobile; "provenance" is jargon): DCK-028 on sol worker 01a22b93…d25476e. Cause: steps were filtered to targets present on the current page (attention and lines exist only on Overview; rail and scenario can be hidden on phones). Chosen: Tour always opens on Overview (query kept) and the step list is fixed per mode; a hidden target shows the card without a spotlight. Rejected: per-page tours (more copy, counts still vary). Commander rewrote tour copy in plain language. Reversible.
+- 2026-11-30 (owner: READMEs too technical for a director audience): README now leads with the practical case, a proof-of-concept status line, how it was built (software factory) and What's next (v2, agent-native); the technical material is kept under "For engineers". Same change in SwarmRelay. Profile README published at jggcabana/jggcabana (public, no employer names or metrics per D2). Reversible.
+
 - 2026-11-29 (owner ask: a first-time tutorial with focused elements and overlay tooltips, with clear live/simulation bounds): DCK-027 on sol-b. The design comes from Impeccable's onboard playbook, which already names this pattern as the guided tour. It is in-house with no dependency: a spotlight rectangle with a scrim shadow and a band-material sign card, anchored on desktop and docked above the service dock below 768 px. There are two tours (replay, 6 steps; live, 5 steps), selected by deck.live() and remembered separately. Absent targets are skipped, never fabricated; live copy and targets are boundary-tested. Recorded in ADR 0004 and the surface brief.
   - Rejected: Driver.js or Shepherd (a dependency, and a look that fights the band world), one shared tour with mode copy (blurs the boundary), a sandbox tutorial mode.
   - Shipped: sol-b at 49d91a1. Orchestrator fixes (e82b470 and after):
