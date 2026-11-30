@@ -34,6 +34,7 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication: decided 2026-11-29, published (see Decisions).
 
 ## Decisions
+- 2026-11-30 (owner: an intro before step 1 for people given the link directly): DCK-029 on sol worker …b9621e07d033. A targetless "Welcome to SwarmDeck" step opens both tours (replay 7, live 6) with an "About this project" link to the repo; Next reads "Start tour". Rejected: a separate welcome modal (second dismissal and storage key). Reversible.
 - 2026-11-30 (owner: Pages did not load): the 26ccfeb publish was built from Git Bash, whose path conversion turned `--base-href /swarm-deck/` into `C:/Program Files/Git/swarm-deck/`. Rebuilt from PowerShell and republished (gh-pages c7dbc10); verified logged out at https://jggcabana.github.io/swarm-deck/. Rule: build the Pages demo from PowerShell (or set MSYS_NO_PATHCONV=1) and check `<base href="/swarm-deck/">` in index.html before committing gh-pages.
 
 - 2026-11-30 (owner: tour showed 6 stops from Overview, 4 from Fleet, fewer on mobile; "provenance" is jargon): DCK-028 on sol worker 01a22b93…d25476e. Cause: steps were filtered to targets present on the current page (attention and lines exist only on Overview; rail and scenario can be hidden on phones). Chosen: Tour always opens on Overview (query kept) and the step list is fixed per mode; a hidden target shows the card without a spotlight. Rejected: per-page tours (more copy, counts still vary). Commander rewrote tour copy in plain language. Reversible.
