@@ -1,5 +1,39 @@
 # SwarmDeck
 
+**A control-room screen for a team of AI coding agents.** When several machines are doing engineering work at once, SwarmDeck shows on one page who is working, what is stuck, and what needs a person, in plain sentences rather than logs.
+
+> **Status: proof of concept.** SwarmDeck is a working prototype built to explore how a team can supervise AI agents safely. It is not a commercial product. See [What's next](#whats-next).
+
+**Try it:** https://jggcabana.github.io/swarm-deck/ (a recording of a real run, clearly labelled as a simulation; nothing to install).
+
+## Why it exists
+
+AI coding agents are fast, but a team running many of them at once quickly loses track: which machine is busy, which task stalled, which agent ran out of its usage allowance, and which question is waiting for a human. SwarmDeck answers those questions at a glance:
+
+- **Problems come first.** The Overview page lists what went wrong, where, and since when, before anything else.
+- **Every machine is visible.** Each machine is drawn as a line and each task as a stop on it, so idle capacity and stuck work stand out.
+- **Live and recorded never mix.** A page is either watching real machines or replaying a recording, and it says which in large type at the top. Test data can never pass for real work.
+- **It only watches.** SwarmDeck cannot start, stop or change work, so it is safe to put in front of anyone.
+
+It is the companion screen for [SwarmRelay](https://github.com/jggcabana/swarm-relay), the service that hands out the work.
+
+## How it was built
+
+Both projects were built as an experiment in a *software factory*: I acted as the technical lead, writing the plans, design decisions and acceptance checks, while a small fleet of AI coding agents did most of the implementation, each in its own isolated copy of the code. Every change was reviewed and merged by me, and the project's decision records (`docs/adr/`) and `NOW.md` log show the reasoning behind each call.
+
+## What's next
+
+This version answered the question "can a small team of agents build and run a reliable tool under human direction?" A v2 would take it further:
+
+- **Agent-native SwarmDeck.** Rebuild the screen on a current agent-native framework so that agents and people share the same interface: you could ask the dashboard "why is this task stuck?" and get an answer, and agents could report and request help through the same channel.
+- **Act, not just watch.** Carefully scoped actions, such as pausing a machine or reassigning a task, with approval and an audit trail.
+- **Real workloads.** Connect to SwarmRelay v2 running real agents on real repositories, instead of simulated workers.
+- **Team views.** Usage and cost per team, and trends over days rather than a single run.
+
+---
+
+## For engineers
+
 SwarmDeck is a live monitor of a running SwarmRelay; the replay is the static demo build for Pages. Its six views derive status, counts and charts from the ordered event stream through a pure reducer. Deck is read-only.
 
 Live shows only real enrolled devices; mocks, feeders and recorded runs exist only in replay. A simulated event on a live stream raises a boundary alert; it is never quietly relabelled as live work. The recorded-run picker and the replay transport exist only in replay; live reaches recordings only through a full page load of `?replay=<id>`, so a page is always wholly live or wholly replay.
@@ -50,9 +84,9 @@ workers on attic-laptop. The presenter script is
 [SwarmRelay demo/STORY.md](https://github.com/jggcabana/swarm-relay/blob/6979564/demo/STORY.md).
 All work and verification results are simulated.
 
-**Public demo:** https://jggcabana.github.io/swarm-deck/ is this replay-only build (`ng build -c demo --base-href /swarm-deck/`, published to the `gh-pages` branch). Live is compiled out: it never contacts a relay, and every view is labelled SIMULATION / REPLAY.
+The [public demo](https://jggcabana.github.io/swarm-deck/) is this replay-only build (`ng build -c demo --base-href /swarm-deck/`, published to the `gh-pages` branch). Live is compiled out: it never contacts a relay, and every view is labelled SIMULATION / REPLAY.
 
-## Design
+### Design
 
 [PRODUCT.md](PRODUCT.md) describes the operator and the product constraints.
 [DESIGN.md](DESIGN.md) documents the built transit-information world: controller
@@ -61,7 +95,7 @@ route strips, lease-slot stops, hairline rules and colour reserved for state.
 The redesign used [Impeccable](https://github.com/pbakaus/impeccable) for its design
 workflow, surface briefs and review gates.
 
-## Run locally
+### Run locally
 
 Use Node.js 26 LTS (pinned in `.nvmrc`) and npm. With nvm, run `nvm install` and
 `nvm use` first; nvm-windows users can install and select Node 26 explicitly.
@@ -90,7 +124,7 @@ For a replay-only dev server, run `npx ng serve -c demo`.
 
 On Windows, use `npm.cmd` / `npx.cmd` if PowerShell wrappers fail.
 
-## Static build and local smoke
+### Static build and local smoke
 
 ```sh
 npx ng build -c demo
@@ -110,7 +144,7 @@ open its loopback URL. Confirm the shared **SIMULATION / REPLAY** header and
 scenario source above all six views, then use Step or Play to populate them.
 The app runs from local assets after the package restore.
 
-## Verify
+### Verify
 
 ```sh
 npm test -- --watch=false
