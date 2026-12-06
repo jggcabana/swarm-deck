@@ -34,12 +34,12 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication: decided 2026-11-29, published (see Decisions).
 
 ## Decisions
-- 2026-12-06 (owner: Deck work runs natively): Deck no longer uses sol workers. Opus plans, decides and merges; Sonnet implementer and reviewer subagents do the work in worktrees. **DCK-031 merged locally (68e9ff1), not pushed.** The Fleet page gains a SwarmViz `<svz-fleet>` stage above the table.
+- 2026-12-06 (owner: Deck work runs natively): Deck no longer uses sol workers. Opus plans, decides and merges; Sonnet implementer and reviewer subagents do the work in worktrees. **DCK-031 merged (68e9ff1) and pushed.** The Fleet page gains a SwarmViz `<svz-fleet>` stage above the table.
   - Envelopes go through `createRelayAdapter().ingest()` into `push()`. Catch-up and replacement fold through `fleetModel.reduce` into `data` (no motion).
   - Replay passes the replay clock as `options.now`. The stage hides in background tabs and is disposed on route leave.
   - `svz-select` selects the table node. Live mode reads only the live source.
   - Review REWORK on one P1: relative `file:../swarm-viz` deps break `npm ci` in CI and the Pages build. Decision: vendor `npm pack` tarballs in `vendor/swarmviz/`, pinned to swarm-viz 4384615, until npm publish. Rejected: a cross-repo CI checkout (a workflow edit, and fragile); publishing now (the owner deferred npm).
-  - **Not verified:** the test suite (`fleet-stage.spec.ts` has never run). The owner runs it before the push.
+  - **Pushed 2026-12-06 (5f65110) after the owner's "test it and push".** The first run failed 4 tests: the Fleet page spec's DeckState stub lacked `freshness()`, and the `<svz-fleet>` stub was order-dependent (spec files share a worker and module cache, each with a fresh DOM, so app-shell specs reaching the Fleet page registered the real element first). Fix: `src/test-setup.ts` (angular.json `setupFiles`) defines the stub before every spec file. Rejected: per-spec `beforeAll` (missed the app-shell specs); mocking `@swarmviz/elements` (mocks leak across a shared module cache). 537/537 locally (3 runs); CI, gitleaks and commit-identity green.
   - Known: the initial bundle is 590 kB, above the 500 kB warning budget (the 1 MB error limit is not hit); lazy-loading the stage is proposed.
   - SwarmViz API gaps are in docs/handoffs/DCK-031.md: no adapter clock option, no snapshot/hydrate helper, no intrinsic element height, no `prefers-color-scheme`.
   - Reversible.
