@@ -34,6 +34,15 @@ Open questions / decisions (recommended default in brackets)
 - Public Pages publication: decided 2026-11-29, published (see Decisions).
 
 ## Decisions
+- 2026-12-06 (owner: Deck work runs natively): Deck no longer uses sol workers. Opus plans, decides and merges; Sonnet implementer and reviewer subagents do the work in worktrees. **DCK-031 merged locally (68e9ff1), not pushed.** The Fleet page gains a SwarmViz `<svz-fleet>` stage above the table.
+  - Envelopes go through `createRelayAdapter().ingest()` into `push()`. Catch-up and replacement fold through `fleetModel.reduce` into `data` (no motion).
+  - Replay passes the replay clock as `options.now`. The stage hides in background tabs and is disposed on route leave.
+  - `svz-select` selects the table node. Live mode reads only the live source.
+  - Review REWORK on one P1: relative `file:../swarm-viz` deps break `npm ci` in CI and the Pages build. Decision: vendor `npm pack` tarballs in `vendor/swarmviz/`, pinned to swarm-viz 4384615, until npm publish. Rejected: a cross-repo CI checkout (a workflow edit, and fragile); publishing now (the owner deferred npm).
+  - **Not verified:** the test suite (`fleet-stage.spec.ts` has never run). The owner runs it before the push.
+  - Known: the initial bundle is 590 kB, above the 500 kB warning budget (the 1 MB error limit is not hit); lazy-loading the stage is proposed.
+  - SwarmViz API gaps are in docs/handoffs/DCK-031.md: no adapter clock option, no snapshot/hydrate helper, no intrinsic element height, no `prefers-color-scheme`.
+  - Reversible.
 - 2026-11-30 (owner: tour card flashes top-left for a frame in Edge before centering): the card rendered at the default plate (8, 8) until the next animation frame measured it. Fix (commander, trivial): the tour host carries `unplaced` until the first measurement and its layer stays at opacity 0 with no transition, so it can still be measured and focused. Spec added. Rejected: visibility:hidden (blocks the focus move). Reversible.
 - 2026-11-30 (owner: an intro before step 1 for people given the link directly): DCK-029 on sol worker …b9621e07d033. A targetless "Welcome to SwarmDeck" step opens both tours (replay 7, live 6) with an "About this project" link to the repo; Next reads "Start tour". Rejected: a separate welcome modal (second dismissal and storage key). Reversible.
 - 2026-11-30 (owner: Pages did not load): the 26ccfeb publish was built from Git Bash, whose path conversion turned `--base-href /swarm-deck/` into `C:/Program Files/Git/swarm-deck/`. Rebuilt from PowerShell and republished (gh-pages c7dbc10); verified logged out at https://jggcabana.github.io/swarm-deck/. Rule: build the Pages demo from PowerShell (or set MSYS_NO_PATHCONV=1) and check `<base href="/swarm-deck/">` in index.html before committing gh-pages.
