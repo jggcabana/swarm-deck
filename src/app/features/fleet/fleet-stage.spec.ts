@@ -6,18 +6,8 @@ import { ReplaySource } from '../replay/replay-source';
 import { parseScenario } from '../replay/scenario';
 import { Fleet } from './fleet';
 import { FleetStage, stageNode } from './fleet-stage';
+import { StubFleet } from './fleet-stage.stub';
 
-/** Stands in for the real element: the specs cover Deck's wiring, not SwarmViz rendering (SwarmViz tests that). */
-class StubFleet extends HTMLElement {
-  dataCalls: { machines: { id: string }[] }[] = [];
-  pushed: { type: string }[][] = [];
-  options: { motion?: string; now?: () => number; staleAfterMs?: number } = {};
-  state = { agents: new Map<string, unknown>() };
-  set data(value: { machines: { id: string }[] }) { this.dataCalls.push(value); }
-  push(...events: { type: string }[]): void { this.pushed.push(events); }
-  refreshTheme(): void { /* no theme to redraw */ }
-}
-if (!customElements.get('svz-fleet')) customElements.define('svz-fleet', StubFleet);
 
 const scenario = () => parseScenario(JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')));
 const stub = (root: HTMLElement) => root.querySelector('svz-fleet') as unknown as StubFleet;
