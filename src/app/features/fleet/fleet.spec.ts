@@ -10,7 +10,6 @@ import { selectViews } from '../../shared/ui/view-selectors';
 import { ReplaySource } from '../replay/replay-source';
 import { parseScenario } from '../replay/scenario';
 import { Fleet, FleetPage } from './fleet';
-import './fleet-stage.stub';
 import { fleetFixture } from './fleet-fixtures';
 
 function render(state = fleetFixture(), node: string | null = null) {

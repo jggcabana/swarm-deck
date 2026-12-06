@@ -6,7 +6,7 @@ import { ReplaySource } from '../replay/replay-source';
 import { parseScenario } from '../replay/scenario';
 import { Fleet } from './fleet';
 import { FleetStage, stageNode } from './fleet-stage';
-import { StubFleet } from './fleet-stage.stub';
+import type { StubFleet } from './fleet-stage.stub';
 
 
 const scenario = () => parseScenario(JSON.parse(readFileSync('public/demo/scenario.json', 'utf8')));
