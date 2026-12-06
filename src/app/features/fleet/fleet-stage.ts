@@ -65,6 +65,7 @@ export class FleetStage {
       const asOf = Date.parse(source.projection().asOf ?? '');
       return Number.isFinite(asOf) ? asOf : origin;
     };
+    element.style.blockSize = 'clamp(16rem, 42vh, 26rem)';
     element.options = { motion: 'auto', now, ...(staleAfterMs ? { staleAfterMs } : {}) };
     element.addEventListener('svz-select', event => {
       const node = stageNode((event as CustomEvent<EntityRef | null>).detail, element.state.agents);
