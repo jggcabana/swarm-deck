@@ -1,0 +1,6 @@
+:host { display: block; margin-block-end: var(--space-5); }
+.stage { background: var(--panel); border-block: 1px solid var(--hairline); }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); padding: var(--space-3); background: var(--ground); }
+h3 { margin: 0; font-size: var(--text-md); }
+.source { color: var(--ink-2); font-size: var(--text-sm); }
+.host { min-block-size: 18rem; }

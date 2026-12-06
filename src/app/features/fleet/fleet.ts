@@ -2,6 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DeckState } from '../../app.state';
+import { DeckSource } from '../../core/transports/deck-source';
 import { SimulationFinding } from '../../core/transports/simulation-guard';
 import { emptyProjection, ProjectionState } from '../../core/projections/state';
 import { EmptyState } from '../../shared/ui/empty-state';
@@ -15,11 +16,12 @@ import { Meter } from '../../shared/ui/meter';
 import { SlotStrip } from '../../shared/ui/slot-strip';
 import { StatusLabel } from '../../shared/ui/status-label';
 import { DeckViews } from '../../shared/ui/view-selectors';
+import { FleetStage } from './fleet-stage';
 import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet-selectors';
 
 @Component({
   selector: 'app-fleet',
-  imports: [HeartbeatMark, EmptyState, Inspector, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
+  imports: [FleetStage, HeartbeatMark, EmptyState, Inspector, MachineBullet, Meter, ReplayAddress, SlotStrip, StatusLabel],
   styleUrl: './fleet.css',
   template: `
     <h2>Fleet</h2>
@@ -34,6 +36,9 @@ import { heartbeatAge, inspectorFields, nodeAddress, selectFleet } from './fleet
       <p role="alert">Gap detected: expected #{{ gap.expected }}, received #{{ gap.received }}. Replay is incomplete; reload a consistent snapshot.</p>
     }
     @if (controller().snapshotRequired) { <p role="alert">Inconsistent stream. Reload a consistent snapshot.</p> }
+    @if (source(); as stageSource) {
+      <app-fleet-stage [source]="stageSource" [staleAfterMs]="staleAfterMs()" (selected)="pick($event)" />
+    }
     <div class="layout" [class.inspecting]="selected() !== null">
       <div class="lines">
         @for (machine of visible(); track machine.id) {
@@ -106,6 +111,9 @@ export class Fleet {
   readonly node = input<string | null>(null);
   readonly origin = input<string | null>(null);
   readonly picked = output<string | null>();
+  /** The event source behind the Stage view. Absent, the page is the table alone. */
+  readonly source = input<DeckSource | null>(null);
+  readonly staleAfterMs = input<number>();
   readonly live = input(false);
   readonly now = input<number>();
   readonly simulation = input<readonly SimulationFinding[]>([]);
@@ -136,6 +144,8 @@ export class Fleet {
   /** The control that opened the inspector, captured on its click so focus returns there. */
   protected readonly opener = signal<HTMLElement | null>(null);
   protected open(event: Event, node: string): void { this.opener.set(event.currentTarget as HTMLElement); this.picked.emit(node); }
+  /** A stage selection selects the same entity as the table: the inspector opens for it, with no opener to return focus to. */
+  protected pick(node: string): void { this.opener.set(null); this.picked.emit(node); }
   /** Machine IDs are opaque; the heading id keeps only characters that are safe in an id and a selector. */
   protected headingId(id: string): string { return `machine-${[...id].map(c => /[\w-]/.test(c) ? c : `_${c.codePointAt(0)!.toString(16)}`).join('')}`; }
   protected at(timestamp: string | null | undefined): string {
@@ -149,6 +159,7 @@ export class Fleet {
   imports: [Fleet],
   template: `<app-fleet [now]="deck.now()" [simulation]="deck.liveSimulation()" [live]="deck.source()?.kind === 'live'" [machines]="deck.views().machines" [controller]="deck.views().controller"
     [projection]="deck.source()?.projection() ?? empty" [events]="deck.views().communications"
+    [source]="deck.source()" [staleAfterMs]="deck.freshness().heartbeatTimeoutMs"
     [node]="params()?.get('node') ?? null" [origin]="deck.source()?.origin ?? null" (picked)="select($event)" (replayed)="deck.seek($event)" />`,
 })
 export class FleetPage {
