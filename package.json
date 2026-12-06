@@ -17,6 +17,9 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@swarmviz/core": "file:../swarm-viz/packages/core",
+    "@swarmviz/elements": "file:../swarm-viz/packages/elements",
+    "@swarmviz/relay": "file:../swarm-viz/packages/relay",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
